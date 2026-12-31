@@ -32,6 +32,7 @@ from backend.core.mysql_client import get_db
 from backend.models.document import Document
 from backend.models.user import User
 from backend.repositories.document import (
+    DocumentStateError,
     create_document,
     delete_document,
     get_document,
@@ -60,6 +61,7 @@ from backend.services.documents.ingestion_service import (
     AI_SERVICE_QUOTA_PUBLIC_MESSAGE,
     DocumentAIQuotaExceededError,
     DocumentIngestionError,
+    DocumentStateConflictError,
     PromptInjectionError,
     _conflict_scope_lock,
     ingest_uploaded_document,
@@ -820,17 +822,9 @@ def update_document_metadata(
                 admin_id=admin.id,
                 duration_ms=round((time.perf_counter() - started) * 1000, 2),
             )
-            validation_markers = (
-                "cannot be approved for AI retrieval",
-                "no stored original file",
-                "does not exist in the project catalogue",
-                "not ready",
-                "changed while",
-                "was reviewed while",
-            )
             error_status = (
                 status.HTTP_409_CONFLICT
-                if any(marker in str(exc) for marker in validation_markers)
+                if isinstance(exc, DocumentStateConflictError)
                 else status.HTTP_503_SERVICE_UNAVAILABLE
             )
             raise HTTPException(status_code=error_status, detail=str(exc)) from exc
@@ -860,21 +854,11 @@ def update_document_metadata(
         )
         sync_document_vector_metadata(document, is_current=False)
         db.commit()
+    except DocumentStateError as exc:
+        db.rollback()
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     except ValueError as exc:
         db.rollback()
-        if any(
-            marker in str(exc)
-            for marker in (
-                "already been reviewed",
-                "not ready for classification review",
-                "requires quarantine, conflict rescan and controlled re-indexing",
-                "requires a controlled conflict rescan",
-            )
-        ):
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail=str(exc),
-            ) from exc
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=str(exc),

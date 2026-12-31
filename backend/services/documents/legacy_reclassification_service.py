@@ -15,12 +15,10 @@ from __future__ import annotations
 import base64
 import hashlib
 import hmac
-import inspect
 import json
 import logging
 import re
 import time
-from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Any
@@ -218,10 +216,10 @@ def preview_document_reclassification(
         projects = db.query(Project).order_by(Project.id).all()
         project_catalog = classification_project_catalog(db)
         classification_units = chunk_sections(original.sections, document_category=None)
-        classification = _classify_with_project_catalog(
+        classification = classify_document(
             document.title,
             original.raw_text,
-            project_catalog,
+            project_catalog=project_catalog,
             content_units=[
                 {
                     "section_index": unit.index,
@@ -330,7 +328,6 @@ def apply_document_reclassification(
         if not chunks:
             raise LegacyReclassificationError("The proposed category produced no indexable chunks.")
 
-    # Quarantine the indexed version under its pre-reclassification labels.
     update_document_vector_metadata(
         document.id,
         review_status=_enum_value(document.review_status),
@@ -579,30 +576,6 @@ def resolve_project_candidates(
         requires_confirmation=requires_confirmation,
         warning=warning,
     )
-
-
-def _classify_with_project_catalog(
-    filename: str,
-    raw_text: str,
-    project_catalog: Sequence[Mapping[str, object]],
-    *,
-    content_units: Sequence[Mapping[str, object]] | None = None,
-) -> DocumentClassification:
-    """Use the catalogue-aware classifier when available, remaining test-compatible."""
-
-    signature = inspect.signature(classify_document)
-    accepts_catalog = "project_catalog" in signature.parameters or any(
-        parameter.kind == inspect.Parameter.VAR_KEYWORD for parameter in signature.parameters.values()
-    )
-    accepts_content_units = "content_units" in signature.parameters or any(
-        parameter.kind == inspect.Parameter.VAR_KEYWORD for parameter in signature.parameters.values()
-    )
-    kwargs: dict[str, Any] = {}
-    if accepts_catalog:
-        kwargs["project_catalog"] = project_catalog
-    if accepts_content_units:
-        kwargs["content_units"] = content_units
-    return classify_document(filename, raw_text, **kwargs)
 
 
 def _parse_original(document: Document) -> _ParsedOriginal:

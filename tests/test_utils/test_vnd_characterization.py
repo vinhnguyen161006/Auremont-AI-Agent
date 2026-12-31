@@ -13,13 +13,12 @@ decimal, while DOCUMENT accepts English unit names and reads printed thousands s
 import pytest
 
 from backend.services.chat import inventory_service
-from backend.services.documents import ingestion_service
+from backend.services.documents import conflict_rules
 from backend.utils.vnd import Profile, parse_vnd
 
 BILLION = 1_000_000_000
 MILLION = 1_000_000
 
-# (number, unit, expected_dong, what the old parsers did)
 FIXED = [
     ("3", "tỉ", 3 * BILLION, "was 3 đồng everywhere: only admin_observability's regex knew `tỉ`"),
     ("1.500", "trieu", 1_500 * MILLION, "inventory said 1,5 triệu and ingestion said 1,5 tỷ — 1000x apart"),
@@ -27,6 +26,7 @@ FIXED = [
     ("3", "million", 3 * MILLION, "inventory ignored the unit and returned 3 đồng"),
     ("3", "billion", 3 * BILLION, "inventory ignored the unit and returned 3 đồng"),
 ]
+"""Number, unit, expected value in đồng, and what the old parsers did."""
 
 
 @pytest.mark.parametrize(("number", "unit", "expected", "history"), FIXED)
@@ -49,25 +49,25 @@ def test_previously_divergent_inputs_now_have_one_answer(number, unit, expected,
     ],
 )
 def test_the_two_arithmetic_call_sites_agree(number, unit, expected):
-    """`inventory_service` and `ingestion_service` both delegate to the shared parser now,
+    """`inventory_service` and `conflict_rules` both delegate to the shared parser now,
     so the same sentence cannot mean two different prices depending on which read it."""
     assert inventory_service._price_to_vnd(number, unit) == float(expected)
-    assert ingestion_service._price_to_vnd(number, unit) == expected
+    assert conflict_rules.price_to_vnd(number, unit) == expected
 
 
 def test_document_thousands_separators_survived_the_unification():
     """Printed price tables were the one place the old ingestion parser got right, and its
     rules are unit-dependent: a lone group is thousands for triệu/đồng but not for tỷ."""
-    assert ingestion_service._price_to_vnd("500.000", "VND") == 500_000
-    assert ingestion_service._price_to_vnd("3.500", "triệu") == 3_500 * MILLION
-    assert ingestion_service._price_to_vnd("1.500", "tỷ") == 1_500 * MILLION
+    assert conflict_rules.price_to_vnd("500.000", "VND") == 500_000
+    assert conflict_rules.price_to_vnd("3.500", "triệu") == 3_500 * MILLION
+    assert conflict_rules.price_to_vnd("1.500", "tỷ") == 1_500 * MILLION
 
 
 def test_unparseable_input_no_longer_raises():
     """The old inventory parser raised ValueError from inside a regex loop, which would
     abort a whole document scan over one malformed match."""
     assert inventory_service._price_to_vnd("abc", "tỷ") == 0.0
-    assert ingestion_service._price_to_vnd("abc", "tỷ") == 0
+    assert conflict_rules.price_to_vnd("abc", "tỷ") == 0
 
 
 def test_every_budget_regex_shares_one_unit_vocabulary():
