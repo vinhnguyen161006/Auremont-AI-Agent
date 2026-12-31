@@ -64,7 +64,6 @@ def recorder(monkeypatch):
         "_embed_and_index",
         lambda doc, chunks, is_current=None: events.append(("index", is_current)),
     )
-    # Patch both the imported and source bindings.
     record_sync = lambda document_id, **kwargs: events.append(  # noqa: E731
         ("sync", kwargs["category"], kwargs["is_current"])
     )
@@ -73,7 +72,7 @@ def recorder(monkeypatch):
     monkeypatch.setattr(
         ingestion_service,
         "scan_conflicts_for",
-        lambda db, doc, raw_text=None, commit=True: events.append(("scan", doc.category)) or ConflictScanOutcome(),
+        lambda db, doc, **_kwargs: events.append(("scan", doc.category)) or ConflictScanOutcome(),
     )
     return events
 
@@ -188,7 +187,7 @@ class TestConflictOutcome:
         monkeypatch.setattr(
             ingestion_service,
             "scan_conflicts_for",
-            lambda db, doc, raw_text=None, commit=True: ConflictScanOutcome(conflict_ids=(7,)),
+            lambda db, doc, **_kwargs: ConflictScanOutcome(conflict_ids=(7,)),
         )
 
         result = reclassify_document(
@@ -205,7 +204,7 @@ class TestConflictOutcome:
         monkeypatch.setattr(
             ingestion_service,
             "scan_conflicts_for",
-            lambda db, doc, raw_text=None, commit=True: ConflictScanOutcome(duplicate_document_ids=(7,)),
+            lambda db, doc, **_kwargs: ConflictScanOutcome(duplicate_document_ids=(7,)),
         )
 
         result = reclassify_document(

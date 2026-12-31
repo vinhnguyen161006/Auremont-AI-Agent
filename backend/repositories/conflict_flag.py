@@ -21,6 +21,14 @@ DetectionMethod = Literal["rule", "llm", "hybrid"]
 _DETECTION_METHODS = frozenset({"rule", "llm", "hybrid"})
 
 
+class ConflictStateError(ValueError):
+    """The conflict or its documents changed, so this decision no longer applies."""
+
+
+class DocumentNotInConflictError(ValueError):
+    """The chosen document is not one of the two in this conflict."""
+
+
 def create_conflict(
     db: Session,
     document_id_a: int,
@@ -270,11 +278,13 @@ def resolve_conflict(
     if conflict is None:
         raise ValueError(f"ConflictFlag with id={conflict_id} not found.")
     if conflict.status != ConflictStatus.OPEN:
-        raise ValueError(f"ConflictFlag with id={conflict_id} has already been resolved.")
+        raise ConflictStateError(f"ConflictFlag with id={conflict_id} has already been resolved.")
 
     pair = (conflict.document_id_a, conflict.document_id_b)
     if keep_document_id not in pair:
-        raise ValueError(f"keep_document_id={keep_document_id} is not part of conflict {conflict_id} {pair}.")
+        raise DocumentNotInConflictError(
+            f"keep_document_id={keep_document_id} is not part of conflict {conflict_id} {pair}."
+        )
 
     superseded_id = conflict.document_id_b if keep_document_id == conflict.document_id_a else conflict.document_id_a
     retirement_relations = (
@@ -318,9 +328,9 @@ def resolve_conflict(
         LegalStatus.REPEALED,
         LegalStatus.REPLACED,
     }:
-        raise ValueError(f"Document {keep_document_id} is retired and not eligible to win a conflict.")
+        raise ConflictStateError(f"Document {keep_document_id} is retired and not eligible to win a conflict.")
     if kept.status != DocumentStatus.COMPLETED:
-        raise ValueError(f"Document {keep_document_id} is not an active completed document.")
+        raise ConflictStateError(f"Document {keep_document_id} is not an active completed document.")
 
     previous_vector_metadata: dict[int, dict[str, object]] = {
         document.id: document_vector_metadata_snapshot(document) for document in documents
@@ -401,7 +411,7 @@ def dismiss_conflict(
     if conflict is None:
         raise ValueError(f"ConflictFlag with id={conflict_id} not found.")
     if conflict.status != ConflictStatus.OPEN:
-        raise ValueError(f"ConflictFlag with id={conflict_id} has already been resolved.")
+        raise ConflictStateError(f"ConflictFlag with id={conflict_id} has already been resolved.")
 
     conflict.status = ConflictStatus.RESOLVED
     conflict.resolved_at = utcnow()

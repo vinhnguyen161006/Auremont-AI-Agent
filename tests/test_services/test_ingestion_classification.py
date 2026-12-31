@@ -14,7 +14,7 @@ from backend.core.enums import (
 from backend.models.conflict_flag import ConflictFlag
 from backend.models.document import Document, document_categories
 from backend.models.project import Project
-from backend.services.documents import ingestion_service, vector_store_service
+from backend.services.documents import conflict_rules, ingestion_service, vector_store_service
 from backend.services.documents.document_classification_service import ConflictFact, DocumentClassification
 from backend.services.documents.parser_service import ParsedSection
 
@@ -50,7 +50,7 @@ def _mock_external_services(
     monkeypatch.setattr(
         ingestion_service,
         "classify_document",
-        lambda _filename, _text: classification,
+        lambda _filename, _text, **_kwargs: classification,
     )
     monkeypatch.setattr(
         ingestion_service,
@@ -447,7 +447,7 @@ def test_prompt_injection_is_blocked_before_classification(
 
     classifier_called = False
 
-    def fake_classify(_filename: str, _text: str):
+    def fake_classify(_filename: str, _text: str, **_kwargs):
         nonlocal classifier_called
         classifier_called = True
         raise AssertionError("Classifier must not run for blocked content.")
@@ -518,7 +518,7 @@ def test_llm_classification_failure_marks_document_failed_before_indexing(
         lambda _filename, _data: [ParsedSection(text="Nội dung tài liệu hợp lệ.", page=1)],
     )
 
-    def fail_classification(_filename: str, _text: str):
+    def fail_classification(_filename: str, _text: str, **_kwargs):
         raise ingestion_service.DocumentClassificationError("provider unavailable")
 
     def record_index(**_kwargs):
@@ -568,7 +568,7 @@ def test_llm_quota_failure_is_retryable_safe_and_never_indexes(
         lambda _filename, _data: [ParsedSection(text="Nội dung tài liệu hợp lệ.", page=1)],
     )
 
-    def fail_classification(_filename: str, _text: str):
+    def fail_classification(_filename: str, _text: str, **_kwargs):
         raise ingestion_service.DocumentClassificationError("classification unavailable") from provider_error
 
     def record_index(*_args, **_kwargs):
@@ -630,7 +630,6 @@ def test_conflicting_document_vectors_remain_quarantined(db_session, monkeypatch
         "scan_conflicts_for",
         lambda *_args, **_kwargs: ingestion_service.ConflictScanOutcome(conflict_ids=(123,)),
     )
-    # Patch both the imported and source bindings.
     for _module in (ingestion_service, vector_store_service):
         monkeypatch.setattr(
             _module,
@@ -682,7 +681,6 @@ def test_exact_duplicate_is_blocked_without_an_open_conflict(db_session, monkeyp
         lambda sibling: text if sibling.id == old.id else "",
     )
     monkeypatch.setattr(ingestion_service, "index_document_chunks", lambda **kwargs: indexed.append(kwargs))
-    # Patch both the imported and source bindings.
     for _module in (ingestion_service, vector_store_service):
         monkeypatch.setattr(
             _module,
@@ -729,7 +727,6 @@ def test_conflict_scan_failure_fails_ingestion_and_keeps_vectors_quarantined(db_
         raise RuntimeError("MinIO unavailable")
 
     monkeypatch.setattr(ingestion_service, "scan_conflicts_for", fail_scan)
-    # Patch both the imported and source bindings.
     for _module in (ingestion_service, vector_store_service):
         monkeypatch.setattr(
             _module,
@@ -1154,7 +1151,7 @@ def test_price_code_separator_variants_are_semantic_duplicates(db_session, monke
 
 
 def test_table_labels_are_not_treated_as_price_scope_codes():
-    facts = ingestion_service._price_facts("LOAI-2 | 3.5 ty\nTANG2 | 4 ty\nSTT1 | 4.2 ty\nGIA1 | 4.5 ty")
+    facts = conflict_rules.price_facts("LOAI-2 | 3.5 ty\nTANG2 | 4 ty\nSTT1 | 4.2 ty\nGIA1 | 4.5 ty")
 
     assert set(facts) == {"__DOCUMENT_PRICES__"}
 
@@ -1288,7 +1285,7 @@ def test_unicode_comparison_operator_change_creates_conflict(db_session, monkeyp
 
 
 def test_short_building_codes_are_price_keys_without_matching_unit_types_or_years():
-    matches = ingestion_service._UNIT_CODE_RE.findall("BE1 ZU1 2PN 2026")
+    matches = conflict_rules.UNIT_CODE_RE.findall("BE1 ZU1 2PN 2026")
 
     assert matches == ["BE1", "ZU1"]
 
@@ -1418,7 +1415,7 @@ def test_shared_unchanged_code_links_projectless_price_lists_when_another_unit_i
 
 
 def test_price_facts_reject_non_unit_business_tokens():
-    facts = ingestion_service._price_facts(
+    facts = conflict_rules.price_facts(
         "DOT1 | 500.000 VND\nTHANG8 | 500.000 VND\nPN2 | 500.000 VND\nCSBH2026 | 500.000 VND\nVND2026 | 500.000 VND"
     )
 
@@ -1426,21 +1423,21 @@ def test_price_facts_reject_non_unit_business_tokens():
 
 
 def test_single_thousands_separator_in_vnd_is_not_a_decimal():
-    assert ingestion_service._price_to_vnd("500.000", "VND") == 500_000
+    assert conflict_rules.price_to_vnd("500.000", "VND") == 500_000
 
 
 def test_price_table_uses_vnd_unit_from_header_for_bare_row_amounts():
     old = "| Mã căn | Giá bán (VNĐ) |\n| BE1 | 3.500.000.000 |"
     new = "| Mã căn | Giá bán (VNĐ) |\n| BE1 | 3.800.000.000 |"
 
-    assert ingestion_service._price_differences(old, new) == [("BE1", {3_500_000_000}, {3_800_000_000})]
+    assert conflict_rules.price_differences(old, new) == [("BE1", {3_500_000_000}, {3_800_000_000})]
 
 
 def test_vietnamese_thousands_in_million_unit_and_compound_prices_are_normalised():
-    assert ingestion_service._price_to_vnd("3.500", "triệu") == 3_500_000_000
-    assert ingestion_service._price_facts("BE1 | 3 tỷ 500 triệu") == {"BE1": {3_500_000_000}}
+    assert conflict_rules.price_to_vnd("3.500", "triệu") == 3_500_000_000
+    assert conflict_rules.price_facts("BE1 | 3 tỷ 500 triệu") == {"BE1": {3_500_000_000}}
     assert (
-        ingestion_service._price_differences(
+        conflict_rules.price_differences(
             "BE1 | 3 tỷ 500 triệu",
             "BE1 | 3,5 tỷ",
         )
@@ -1472,7 +1469,7 @@ def test_identical_titles_with_changed_content_still_conflict(db_session, monkey
 
 
 def test_title_normalisation_ignores_extension_separators_and_version():
-    assert ingestion_service._title_key("Chinh-sach_Beverly_v1.pdf") == ingestion_service._title_key(
+    assert conflict_rules.title_key("Chinh-sach_Beverly_v1.pdf") == conflict_rules.title_key(
         "Chinh sach Beverly version 2.docx"
     )
 
@@ -1508,7 +1505,7 @@ def test_formatting_only_change_does_not_raise_same_title_conflict(db_session, m
 
 
 def test_swapping_multiple_values_between_clause_slots_is_a_conflict():
-    differences = ingestion_service._business_fact_differences(
+    differences = conflict_rules.business_fact_differences(
         "Đặt cọc 10%, thanh toán 20% trong 30 ngày",
         "Đặt cọc 20%, thanh toán 10% trong 30 ngày",
     )
@@ -1541,7 +1538,7 @@ def test_identical_content_is_a_duplicate_not_a_conflict(db_session, monkeypatch
 
 
 def test_a_project_document_is_never_compared_with_a_project_less_one(db_session, monkeypatch):
-    """Chính sách toàn công ty chỉ so được với chính sách toàn công ty khác."""
+    """A company-wide policy is only comparable with another company-wide policy."""
     _completed(
         db_session,
         "Chinh sach chung.pdf",
@@ -2180,7 +2177,6 @@ def test_an_unidentifiable_upload_waits_for_admin_without_indexing(db_session, m
         ),
     )
     monkeypatch.setattr(ingestion_service, "index_document_chunks", lambda **kwargs: indexed.append(kwargs))
-    # Patch both the imported and source bindings.
     for _module in (ingestion_service, vector_store_service):
         monkeypatch.setattr(
             _module,
