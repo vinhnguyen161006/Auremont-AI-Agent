@@ -25,10 +25,6 @@ class UserBase(BaseModel):
     role: UserRole = UserRole.SALE
 
 
-class UserCreate(UserBase):
-    password: str = Field(..., min_length=8)
-
-
 class UserResponse(UserBase):
     model_config = ConfigDict(from_attributes=True)
 

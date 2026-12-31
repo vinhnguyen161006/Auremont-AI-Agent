@@ -87,11 +87,6 @@ class PropertyListing(BaseModel):
     tower: str = ""
 
 
-class MessageCreate(BaseModel):
-    session_id: int | None = None
-    content: str
-
-
 class MessageResponse(BaseModel):
     id: int
     session_id: int | None = None
