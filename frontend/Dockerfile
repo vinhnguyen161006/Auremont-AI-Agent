@@ -1,5 +1,4 @@
-# ---- Stage 1: Build ----
-FROM node:20-slim AS builder
+FROM node:24-slim AS builder
 
 WORKDIR /app
 
@@ -8,14 +7,12 @@ RUN npm ci
 
 COPY . .
 
-# Vite requires build args to be exported before bundling.
 ARG VITE_API_URL
 ENV VITE_API_URL=$VITE_API_URL
 
 RUN npm run build
 
-# ---- Stage 2: Serve ----
-FROM nginx:1.27-alpine
+FROM nginx:1.30-alpine
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder /app/dist /usr/share/nginx/html
