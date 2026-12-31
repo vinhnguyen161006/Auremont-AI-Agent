@@ -240,12 +240,11 @@ def score_answer(query: str, draft_answer: str, retrieved_context: list[str]) ->
 
     Failing closed is deliberate: the pipeline then takes the "not enough information"
     branch instead of handing the Sale an unverified answer. Bad advice costs more than a
-    refusal does.
+    refusal does. Inputs are escaped so they cannot pose as instructions to the judge.
     """
     if not draft_answer.strip() or not retrieved_context:
         return _FAILED_VERIFICATION
 
-    # Escaped so a question or answer cannot close its own tag and pose as judge instructions.
     prompt = _JUDGE_PROMPT.format(
         query=html.escape(query, quote=False),
         context=html.escape("\n---\n".join(retrieved_context), quote=False),

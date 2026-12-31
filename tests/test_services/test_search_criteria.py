@@ -111,7 +111,7 @@ def test_supported_sort_language_is_parsed():
 
 
 def test_keeping_conditions_while_raising_price():
-    """The main regression case from cases.md §20.
+    """The main regression case from docs/customer-question-cases.md §20.
 
     Before this module, the second turn was parsed from scratch and lost 3PN entirely — the
     customer had to repeat every condition each turn, exactly what they had just asked to "keep".
@@ -138,7 +138,7 @@ def test_reset_clears_everything():
 
 
 def test_cheaper_resolves_against_the_existing_ceiling():
-    """'Rẻ hơn' chỉ có nghĩa khi đã có mức trần để bước xuống."""
+    """'Rẻ hơn' only means something when there is already a price ceiling to lower."""
     first = _criteria("căn 2PN dưới 5 tỷ")
     second = _criteria("có căn nào rẻ hơn không", first)
 
@@ -214,7 +214,7 @@ def test_identical_turns_do_not_fill_the_undo_stack(fake_redis):
 
 
 def test_conflicting_criteria_are_not_persisted(fake_redis):
-    """Giữ bản hợp lệ cuối để lượt sau khách trả lời 'ưu tiên giá' còn có cái để merge."""
+    """Keep the last valid criteria so a later 'ưu tiên giá' reply has something to merge with."""
     sc.resolve(1, "căn 2PN dưới 5 tỷ")
     sc.resolve(1, "căn 3PN dưới 40m2")
 
@@ -222,7 +222,7 @@ def test_conflicting_criteria_are_not_persisted(fake_redis):
 
 
 def test_no_session_means_no_state():
-    """`session_id=None` là đường fail-open ngay ở tầng chữ ký: hành vi stateless như cũ."""
+    """`session_id=None` keeps the old stateless behaviour."""
     criteria, _ = sc.resolve(None, "căn 3PN dưới 4 tỷ")
 
     assert criteria.get("unit_types").value == ["3PN"]

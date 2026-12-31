@@ -4,7 +4,7 @@ from backend.utils.text import strip_markdown
 
 
 def test_strips_bold_and_normalises_bullets():
-    """Đúng dạng câu trả lời hỏng đã gặp: '*   **Nhãn:**' hiện nguyên dấu sao trên chat."""
+    """A real broken answer: '*   **Nhãn:**' showed its asterisks in the chat."""
     raw = "*   **Tiện ích trong nhà (12 tiện ích):** Tập trung vào thư giãn."
 
     assert strip_markdown(raw) == "- Tiện ích trong nhà (12 tiện ích): Tập trung vào thư giãn."
@@ -49,7 +49,7 @@ def test_collapses_excess_blank_lines():
 
 @pytest.mark.parametrize("value", ["", "   ", "\n\n"])
 def test_blank_input_collapses_to_empty(value):
-    """_generate dựa vào kết quả rỗng để rơi vào nhánh lỗi thay vì gửi bong bóng trắng."""
+    """`_generate` relies on an empty result to take the error path instead of sending a blank bubble."""
     assert strip_markdown(value) == ""
 
 

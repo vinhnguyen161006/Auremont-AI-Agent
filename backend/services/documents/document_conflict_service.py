@@ -462,12 +462,6 @@ def _safe_fact_value(value: Any, *, depth: int) -> Any:
     return str(value)[:1_000]
 
 
-# Deterministic business severity for document-conflict alerts.
-#
-# Severity is derived from persisted detector evidence instead of presentation-layer
-# guesswork. This makes legacy and newly-created flags use the same classification without
-# requiring a database backfill.
-
 ConflictSeverity = Literal["low", "medium", "high"]
 
 _HIGH_IMPACT_TYPE_TOKENS = frozenset(

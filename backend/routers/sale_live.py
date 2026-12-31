@@ -308,7 +308,7 @@ def get_customer_summary(
     """
 
     session = _owned_live_session(db, session_id, user)
-    if session.customer_id is None:  # defensive invariant; _owned_live_session rejects this
+    if session.customer_id is None:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Phiên live không gắn với khách hàng.")
     summary = customer_summary_service.get_summary_response(db, session.customer_id)
     if summary is None:
@@ -325,7 +325,7 @@ def refresh_customer_summary(
     """Update the brief from messages after its checkpoint, or return the fresh cache."""
 
     session = _owned_live_session(db, session_id, user)
-    if session.customer_id is None:  # defensive invariant; _owned_live_session rejects this
+    if session.customer_id is None:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Phiên live không gắn với khách hàng.")
     try:
         summary = customer_summary_service.refresh_summary(db, session.customer_id)

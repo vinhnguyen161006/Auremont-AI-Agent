@@ -325,7 +325,7 @@ def test_rejected_document_is_removed_from_retrieval(client, db_session, conflic
 
 
 def test_the_two_choices_are_not_interchangeable(client, db_session, conflict):
-    """Giữ tài liệu A phải chặn B — ngược hẳn với lựa chọn kia."""
+    """Keeping document A must block B, the opposite of the other choice."""
     flag, old, new = conflict
 
     client.post(f"/api/v1/admin/conflicts/{flag.id}/resolve", json={"keep_document_id": old.id})

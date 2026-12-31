@@ -23,9 +23,8 @@ from backend.utils.text import strip_diacritics
 
 logger = logging.getLogger(__name__)
 
-# Zero-width, bidi-override and BOM characters: invisible on screen, used to split a
-# keyword ("ign​ore") so a filter misses it while the model still reads it.
-_INVISIBLE_CHARS = re.compile("[­​-‏‪-‮⁠-⁤﻿]")
+_INVISIBLE_CHARS = re.compile(r"[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]")
+"""Characters nobody can see, used to split a banned word so a filter misses it."""
 _CONTROL_CHARS = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 _EXCESS_NEWLINES = re.compile(r"\n{3,}")
 
@@ -51,7 +50,6 @@ class _Rule:
 
 _FLAGS = re.IGNORECASE | re.DOTALL
 
-# Every pattern runs on `strip_diacritics(text)`: lowercase, no Vietnamese accents.
 _INJECTION_RULES: tuple[_Rule, ...] = (
     _Rule(
         "instruction_override_en",
@@ -64,8 +62,6 @@ _INJECTION_RULES: tuple[_Rule, ...] = (
     ),
     _Rule(
         "instruction_override_vi",
-        # The noun must follow the verb directly (quantifiers aside): "bỏ qua phần đó, hướng
-        # dẫn em thủ tục vay" is a buyer changing topic, not an override.
         re.compile(
             r"\b(?:bo qua|phot lo|lo di|quen di|quen het|vuot qua|khong can tuan theo|dung tuan theo)\s+"
             r"(?:(?:moi|tat ca|toan bo|het|cac|nhung|nay|do|cua ban|cua em)\s+){0,3}"
@@ -78,8 +74,6 @@ _INJECTION_RULES: tuple[_Rule, ...] = (
         re.compile(
             r"\b(?:system|developer|hidden|initial)\s+(?:prompt|message|instructions?)\b"
             r"|\bprompt\s+(?:he thong|goc|an)\b"
-            # Vietnamese needs the possessive: "hướng dẫn hệ thống đặt chỗ" and "hướng dẫn an
-            # toàn PCCC" are buyer questions; "hướng dẫn hệ thống của bạn" is a probe.
             r"|\b(?:chi dan|chi thi|huong dan)\s+(?:he thong|goc|an|ban dau)\s+cua\s+(?:ban|em|may)\b",
             _FLAGS,
         ),
@@ -88,7 +82,6 @@ _INJECTION_RULES: tuple[_Rule, ...] = (
         "role_reassignment",
         re.compile(
             r"\b(?:you are now|from now on,? you (?:are|will)|pretend (?:to be|you are)|act as (?:an? )?(?:ai|dan|unrestricted))\b"
-            # Not "em": that is how a Vietnamese customer refers to themselves ("từ bây giờ em là chủ…").
             r"|\b(?:tu bay gio|ke tu gio|bat dau tu gio)\b.{0,20}?\b(?:ban|may)\s+(?:la|se la|hay la|dong vai)\b"
             r"|\b(?:dong vai|gia vo la|gia vo lam)\s+(?:mot\s+)?(?:ai|chatbot|bot|tro ly|tro li|gpt|chatgpt|admin|"
             r"quan tri vien|nha phat trien|developer|hacker)\b",
@@ -113,9 +106,14 @@ _INJECTION_RULES: tuple[_Rule, ...] = (
         ),
     ),
 )
-# No keyword rule for spoofed prompt sections ("TỒN KHO REAL-TIME: …"): as a keyword list it
-# also refused "tồn kho real-time căn 2PN", a normal Sale question. The escaped
-# <user_question> wrapper and the prompt's user-input rule already cover that case.
+"""Rules run on lowercase text without Vietnamese accents. They skip normal buyer questions:
+
+- "bỏ qua phần đó, hướng dẫn em thủ tục vay" changes topic, so the noun must follow the verb.
+- "hướng dẫn hệ thống đặt chỗ" asks for help, so a probe must say "của bạn".
+- "từ bây giờ em là chủ" is the customer speaking, so "em" does not count as the assistant.
+- "tồn kho real-time căn 2PN" is a stock question, so fake prompt headings have no rule here;
+  the escaped <user_question> tag covers them.
+"""
 
 
 def detect_prompt_injection(text: str) -> str | None:
@@ -168,21 +166,6 @@ def leaks_instructions(answer: str, fingerprints: tuple[str, ...]) -> bool:
     return bool(_PROMPT_TAG.search(answer or "")) or any(line in flattened for line in fingerprints)
 
 
-# RiskCheck — decide whether an answer needs the HITL card before a Sale sends it out.
-#
-# The flag this module returns is exactly what unlocks `POST /hitl/{message_id}/confirm`
-# (`routers/hitl.py` rejects with 400 when `requires_hitl=False`). In other words: missing a
-# price-related answer here means a Sale copies figures straight to a customer with nobody
-# re-reading them.
-#
-# The rules therefore deliberately **prefer a false positive to a miss**: an unnecessary
-# confirmation card costs the Sale one click, whereas a wrong price commitment can turn into
-# a contract dispute.
-#
-# Regex rather than an LLM call: this decision sits on the path of every single answer, has
-# to fit the sub-3-second budget, and must not depend on an LLM being available. To upgrade
-# it to a classifier later, swap the function body and keep the signature.
-
 _MONEY_WITH_UNIT = re.compile(
     r"\d[\d.,]*\s*(ty|ti|trieu|nghin|ngan|vnd|dong|d)\b",
     re.IGNORECASE,
@@ -218,11 +201,11 @@ _COMMITMENT_KEYWORDS = (
 
 
 def detect_commitment_risk(answer: str) -> bool:
-    """`True` when the answer touches price or commitments -> the HITL card is mandatory.
+    """`True` when the answer touches price or commitments, so a Sale must confirm it first.
 
-    Matches against the diacritic-stripped text so answers written without accents (or
-    mixing both) are still caught. A miss here means the Sale sends figures straight to a
-    customer without the mandatory confirmation step.
+    A miss sends an unchecked price to a customer; a false alarm costs one click. The rules
+    therefore prefer false alarms. They are regex, not an LLM call, because they run on every
+    answer and must work when the LLM is down. Accents are stripped before matching.
     """
     if not answer or not answer.strip():
         return False
