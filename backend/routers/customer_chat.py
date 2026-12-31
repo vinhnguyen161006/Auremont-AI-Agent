@@ -281,10 +281,8 @@ def ask_in_customer_session(
     """Public/customer counterpart to `sale_chat.ask_in_session` — always retrieves at
     PUBLIC clearance (see agent_pipeline.run_pipeline). There is no HITL confirm-before-send
     step here because there is no second human to perform it: the customer IS the one reading
-    the answer, and nobody signs off on a commitment made to themselves. A price/commitment
-    answer is therefore withheld rather than confirmed — anonymous visitors into the
-    registration funnel, logged-in customers to a real Sale — which is what keeps every
-    customer-visible message `requires_hitl=False`.
+    the answer. A price answer grounded in PUBLIC documents is therefore delivered as is and
+    stored with `requires_hitl=False`; it never opens a confirmation nobody could act on.
 
     Returns `None` once a live Sale is involved (WAITING_SALE/SALE_HANDLING): the message is
     still persisted, but the AI must stay completely silent from that point on so it never
@@ -307,7 +305,6 @@ def ask_in_customer_session(
     if memory_key is not None:
         memory_service.remember(memory_key, payload.content, session.project_id, db=db)
 
-    # The rule score is computed now; any LLM soft-signal pass overlaps the answer below.
     finish_lead_rescore = lead_service.start_rescore(db, session, payload.content)
 
     if session.status != SessionStatus.BOT_HANDLING:
@@ -366,26 +363,17 @@ def ask_in_customer_session(
         duration_ms = round((time.perf_counter() - started) * 1000, 2)
         used_cache = result.used_cache
 
-        if result.requires_hitl:
-            answer_text = result.draft_answer
-            verifier_score = result.verifier_score
-            faithfulness = result.faithfulness
-            answer_relevancy = result.answer_relevancy
-            requires_hitl = False
-            emotion = MessageEmotion(result.emotion) if result.emotion else emotion
-            quick_replies = result.quick_replies
-            listings = result.listings
-            suggested_questions = result.suggested_questions
-            images = result.images
-        else:
-            answer_text = result.draft_answer
-            verifier_score, requires_hitl = result.verifier_score, False
-            faithfulness, answer_relevancy = result.faithfulness, result.answer_relevancy
-            emotion = MessageEmotion(result.emotion) if result.emotion else None
-            quick_replies = result.quick_replies
-            listings = result.listings
-            suggested_questions = result.suggested_questions
-            images = result.images
+        answer_text = result.draft_answer
+        verifier_score, requires_hitl = result.verifier_score, False
+        faithfulness, answer_relevancy = result.faithfulness, result.answer_relevancy
+        if result.emotion:
+            emotion = MessageEmotion(result.emotion)
+        elif not result.requires_hitl:
+            emotion = None
+        quick_replies = result.quick_replies
+        listings = result.listings
+        suggested_questions = result.suggested_questions
+        images = result.images
 
     finish_lead_rescore()
 
