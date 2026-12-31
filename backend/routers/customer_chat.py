@@ -335,7 +335,7 @@ def ask_in_customer_session(
     daily_used = _consume_daily_question(db, session)
     over_daily_budget = daily_used > _daily_limit_for(session)
 
-    if is_anonymous and _anonymous_turn_count(db, session_id) >= settings.customer_anonymous_turn_limit:
+    if is_anonymous and _anonymous_turn_count(db, session_id) > settings.customer_anonymous_turn_limit:
         gate = "turn_limit"
         answer_text = _TURN_LIMIT_MESSAGE
         verifier_score, requires_hitl, faithfulness, answer_relevancy = 0.0, False, None, None
@@ -510,6 +510,7 @@ def return_to_ai(
 
 
 def _anonymous_turn_count(db: Session, session_id: int) -> int:
+    """Questions asked so far, including the one being handled now."""
     return sum(1 for m in list_messages_for_session(db, session_id) if m.sender == MessageSender.CUSTOMER)
 
 
@@ -528,18 +529,27 @@ def _consume_daily_question(db: Session, session: ChatSession) -> int:
     The day boundary is midnight UTC: a visitor told "hết lượt hôm nay" can predict when
     it resets, and rolling the date forward on write means no scheduled job has to zero
     anything.
+
+    The row is locked and read again, so two questions sent together are both counted.
     """
     today = utcnow().date()
 
-    counter = session
+    counter_id = session.id
     if session.customer_id is not None:
-        canonical = db.scalar(
-            select(ChatSession)
+        canonical_id = db.scalar(
+            select(ChatSession.id)
             .where(ChatSession.customer_id == session.customer_id, ChatSession.channel == SessionChannel.AI)
             .order_by(ChatSession.id)
             .limit(1)
         )
-        counter = canonical or session
+        counter_id = canonical_id or session.id
+
+    counter = db.scalars(
+        select(ChatSession)
+        .where(ChatSession.id == counter_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    ).one()
 
     if counter.ai_questions_date != today:
         counter.ai_questions_date = today

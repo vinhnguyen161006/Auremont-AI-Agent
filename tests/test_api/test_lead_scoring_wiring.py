@@ -91,7 +91,9 @@ def test_the_turn_limit_gated_turn_is_still_scored(anonymous_client, db_session)
     session_id, token = _start_anonymous(anonymous_client)
 
     for _ in range(limit):
-        assert _ask(anonymous_client, session_id, token, "còn căn 2PN nào không ạ").status_code == 201
+        answered = _ask(anonymous_client, session_id, token, "còn căn 2PN nào không ạ")
+        assert answered.status_code == 201
+        assert answered.json()["gate"] is None
 
     gated = _ask(anonymous_client, session_id, token, QUALIFIED_MESSAGE)
 
