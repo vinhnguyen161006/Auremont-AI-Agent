@@ -411,7 +411,7 @@ export function TopNavbar() {
               {username ? username.charAt(0).toUpperCase() : role === "admin" ? <ShieldCheckIcon size={14} /> : <ChatIcon size={14} />}
             </div>
             <div className="topnav-user-info">
-              <span className="topnav-user-name">{username ?? "—"}</span>
+              <span className="topnav-user-name">{username ?? "-"}</span>
               <span className="topnav-user-role">
                 {role === "admin" ? "Admin" : role === "customer" ? "Khách hàng" : "Sale"}
               </span>

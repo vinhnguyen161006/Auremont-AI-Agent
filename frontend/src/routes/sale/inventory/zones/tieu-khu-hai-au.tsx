@@ -34,9 +34,9 @@ const HAI_AU_UNIT_PHOTOS: ImageTab[] = [
 // Size/storey figures for Hải Âu villa types — sourced directly from pricing in
 // hai_au.json, no invented figures.
 const HAI_AU_UNIT_TYPES = [
-  { label: "Biệt thự đơn lập", size: "141,47 – 417,52m²", storeys: "3 tầng nổi và 1 tum" },
-  { label: "Biệt thự song lập", size: "148 – 154,61m²", storeys: "3 tầng nổi và 1 tum" },
-  { label: "Biệt thự liền kề", size: "89,96 – 145m²", storeys: "4 tầng nổi và 1 tum" },
+  { label: "Biệt thự đơn lập", size: "141,47 - 417,52m²", storeys: "3 tầng nổi và 1 tum" },
+  { label: "Biệt thự song lập", size: "148 - 154,61m²", storeys: "3 tầng nổi và 1 tum" },
+  { label: "Biệt thự liền kề", size: "89,96 - 145m²", storeys: "4 tầng nổi và 1 tum" },
 ];
 
 export function HaiAuZone() {

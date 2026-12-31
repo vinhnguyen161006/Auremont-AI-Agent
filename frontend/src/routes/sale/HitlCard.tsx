@@ -68,7 +68,7 @@ export function HitlCard({ message, onConfirmed }: HitlCardProps) {
       </div>
 
       <div className="hitl-body">
-        <MessageContent content={message.content} />
+        <MessageContent content={message.content} fromAi />
       </div>
 
       {message.citations && message.citations.length > 0 && (

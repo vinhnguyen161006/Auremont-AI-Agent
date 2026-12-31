@@ -15,10 +15,10 @@ const NGOC_TRAI_LOCATION_TABS: ImageTab[] = [
 // Size/storey figures for Ngọc Trai villa types — sourced directly from pricing
 // in ngoc_trai.json (size_min_sqm/size_max_sqm/storeys), no invented figures.
 const NGOC_TRAI_UNIT_TYPES = [
-  { label: "Biệt thự đơn lập", size: "227,5 – 347,5m²", storeys: "3 tầng nổi và 1 tum" },
-  { label: "Biệt thự song lập", size: "135 – 338m²", storeys: "3 tầng nổi và 1 tum" },
+  { label: "Biệt thự đơn lập", size: "227,5 - 347,5m²", storeys: "3 tầng nổi và 1 tum" },
+  { label: "Biệt thự song lập", size: "135 - 338m²", storeys: "3 tầng nổi và 1 tum" },
   { label: "Biệt thự liền kề", size: "70,8 - 121m²", storeys: "4 tầng nổi và 1 tum" },
-  { label: "Nhà phố shophouse", size: "67,2 – 102m²", storeys: "4 tầng nổi và 1 tum" },
+  { label: "Nhà phố shophouse", size: "67,2 - 102m²", storeys: "4 tầng nổi và 1 tum" },
 ];
 
 // Exterior rendering images for each Ngọc Trai villa type — a dedicated section

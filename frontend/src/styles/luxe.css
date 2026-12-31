@@ -167,12 +167,6 @@ p {
   color: var(--accent);
 }
 
-/* The logo PNG ships in the old brand blue; rotate it onto the gold palette until a
-   gold master exists. shortcut: CSS tint of a raster logo, replace with a gold asset. */
-img[src$="/logo.png"] {
-  filter: hue-rotate(178deg) saturate(0.55) brightness(1.05);
-}
-
 /* ── Buttons ──────────────────────────────────────────────── */
 .btn {
   padding: 12px 24px;

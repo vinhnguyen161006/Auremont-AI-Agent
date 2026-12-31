@@ -46,7 +46,7 @@ export function AiHistoryModal({ sessionId, open, onClose }: AiHistoryModalProps
         startTransition(() => setHistory({ sessionId, messages: result }));
       })
       .catch(() => {
-        if (!cancelled) setError("Không tải được hội thoại AI — vui lòng thử lại.");
+        if (!cancelled) setError("Không tải được hội thoại AI. Vui lòng thử lại.");
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -78,7 +78,7 @@ export function AiHistoryModal({ sessionId, open, onClose }: AiHistoryModalProps
           <div className="chat-topbar-info">
             <div>
               <div className="chat-topbar-name">Hội thoại với Auremont AI</div>
-              <div className="chat-topbar-status">Chỉ xem — trước khi khách yêu cầu gặp chuyên viên</div>
+              <div className="chat-topbar-status">Chỉ xem, trước khi khách yêu cầu gặp chuyên viên</div>
             </div>
           </div>
           <button className="btn btn-ghost btn-sm" type="button" onClick={onClose} aria-label="Đóng">
@@ -110,7 +110,7 @@ export function AiHistoryModal({ sessionId, open, onClose }: AiHistoryModalProps
                   <div className="chat-bubble-wrap">
                     {!isCustomer && <span className="chat-sale-label">Auremont AI</span>}
                     <div className={`chat-bubble ${isCustomer ? "chat-bubble--bot" : "chat-bubble--user"}`}>
-                      <MessageContent content={m.content} className="chat-bubble-text" />
+                      <MessageContent content={m.content} fromAi={m.sender === "agent"} className="chat-bubble-text" />
                       {!isCustomer && m.citations && m.citations.length > 0 && (
                         <CitationList citations={m.citations} className="chat-citations" label="Nguồn" />
                       )}

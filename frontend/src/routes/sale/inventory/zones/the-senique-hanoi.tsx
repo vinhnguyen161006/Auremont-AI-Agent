@@ -38,11 +38,11 @@ function SeniqueSpotlight() {
           <p className="page-sub" style={{ maxWidth: "none" }}>
             <strong className="zone-spotlight-lead">The Senique Hanoi</strong> là khu căn hộ cao cấp tọa lạc tại vị
             trí trung tâm Vinhomes Ocean Park, do <strong>CapitaLand Development</strong> (qua Công ty Cổ phần đầu tư
-            phát triển kinh doanh Bình Minh) phát triển — dự án đầu tiên theo mô hình{" "}
+            phát triển kinh doanh Bình Minh) phát triển, là dự án đầu tiên theo mô hình{" "}
             <strong>Compound (khu khép kín)</strong> tại Ocean Park.
           </p>
           <p className="page-sub" style={{ maxWidth: "none" }}>
-            Dự án gồm <strong>3 tòa</strong> căn hộ cao <strong>37 tầng</strong> — <strong>The Senique 1</strong>,{" "}
+            Dự án gồm <strong>3 tòa</strong> căn hộ cao <strong>37 tầng</strong>: <strong>The Senique 1</strong>,{" "}
             <strong>The Senique 2</strong> và <strong>The Senique Premier</strong>, tổng số khoảng{" "}
             <strong>2.152 căn</strong>.
           </p>

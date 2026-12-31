@@ -64,16 +64,6 @@ export function GraphNetworkIcon(p: IconProps) {
   )
 }
 
-export function SparklesIcon(p: IconProps) {
-  return (
-    <Icon {...p}>
-      <path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5z" />
-      <path d="M19 13l.75 2.25L22 16l-2.25.75L19 19l-.75-2.25L16 16l2.25-.75z" />
-      <path d="M5 17l.5 1.5L7 19l-1.5.5L5 21l-.5-1.5L3 19l1.5-.5z" />
-    </Icon>
-  )
-}
-
 export function WorkflowIcon(p: IconProps) {
   return (
     <Icon {...p}>
@@ -442,10 +432,6 @@ export function SendIcon(p: IconProps) {
 
 /* ── Auremont — additional icons ─────────────────────────────── */
 
-export function BotIcon(p: IconProps) {
-  return <Icon {...p}><rect x="3" y="11" width="18" height="10" rx="2" /><circle cx="12" cy="5" r="2" /><path d="M12 7v4" /><line x1="8" y1="16" x2="8" y2="16" /><line x1="16" y1="16" x2="16" y2="16" /></Icon>
-}
-
 export function ShieldIcon(p: IconProps) {
   return <Icon {...p}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></Icon>
 }
@@ -488,10 +474,6 @@ export function ThumbsUpIcon(p: IconProps) {
 
 export function ThumbsDownIcon(p: IconProps) {
   return <Icon {...p}><path d="M17 14V2" /><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z" /></Icon>
-}
-
-export function SparkleIcon(p: IconProps) {
-  return <Icon {...p}><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8" /></Icon>
 }
 
 export function InboxIcon(p: IconProps) {

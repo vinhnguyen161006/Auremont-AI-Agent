@@ -147,7 +147,7 @@ export function LiveInboxPage() {
       await saleLiveApi.claim(sessionId);
       navigate(`/live-inbox/${sessionId}`);
     } catch {
-      setError("Khách này vừa được chuyên viên khác tiếp nhận — danh sách đã được làm mới.");
+      setError("Khách này vừa được chuyên viên khác tiếp nhận. Danh sách đã được làm mới.");
       reload();
     } finally {
       setClaimingId(null);
@@ -173,7 +173,7 @@ export function LiveInboxPage() {
         <div>
           <h2 className="page-title">Khách đang chờ</h2>
           <p className="page-sub">
-            Khách đã được AI kết nối tới chuyên viên — bấm Tiếp nhận để đọc lại lịch sử và trả lời trực tiếp.
+            Khách đã được AI kết nối tới chuyên viên. Bấm Tiếp nhận để đọc lại lịch sử và trả lời trực tiếp.
           </p>
         </div>
         {!loading && stats.total > 0 && (

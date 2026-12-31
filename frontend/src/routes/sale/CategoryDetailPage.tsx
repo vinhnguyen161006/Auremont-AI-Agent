@@ -19,7 +19,6 @@ import {
   CheckIcon,
   LoaderIcon,
   SearchIcon,
-  SparkleIcon,
 } from "../../components/Icons";
 import { PROJECT_IMAGES_BASE_URL } from "../../config";
 
@@ -480,7 +479,7 @@ export function CategoryDetailPage() {
               <AmenityPhotoBanner
                 title="Hệ thống Tiện ích & Dịch vụ"
                 paragraphs={[
-                  "Khu biệt thự Vinhomes Ocean Park sở hữu hệ sinh thái tiện ích và dịch vụ mang thương hiệu Vinhomes vô cùng đa dạng và đẳng cấp — từ giáo dục, chăm sóc sức khỏe đến vui chơi, giải trí và thể dục thể thao.",
+                  "Khu biệt thự Vinhomes Ocean Park sở hữu hệ sinh thái tiện ích và dịch vụ mang thương hiệu Vinhomes vô cùng đa dạng và đẳng cấp, từ giáo dục, chăm sóc sức khỏe đến vui chơi, giải trí và thể dục thể thao.",
                 ]}
                 photos={BIET_THU_AMENITY_PHOTOS}
                 fit="contain"
@@ -497,8 +496,8 @@ export function CategoryDetailPage() {
                     Shop thương mại dịch vụ Vinhomes Ocean Park
                   </h3>
                   <p className="page-sub" style={{ maxWidth: "none" }}>
-                    Hệ thống Shop thương mại dịch vụ (Shop TMDV) gồm 4 dãy — San Hô 09 (SH09), Sao Biển 11A (SB11A),
-                    Hải Âu 08 (HA08) và Biển Hồ 9B (BH9B) — với tổng cộng{" "}
+                    Hệ thống Shop thương mại dịch vụ (Shop TMDV) gồm 4 dãy: San Hô 09 (SH09), Sao Biển 11A (SB11A),
+                    Hải Âu 08 (HA08) và Biển Hồ 9B (BH9B), với tổng cộng{" "}
                     <strong>{SHOP_TMDV_PROJECTS.reduce((sum, p) => sum + p.overview.totalUnits, 0)} căn</strong>,
                     đồng bộ 4 tầng nổi + 1 tum, mặt tiền rộng và cửa kính lớn, nằm rải khắp các phân khu để phục vụ
                     lượng lớn cư dân hiện hữu của Vinhomes Ocean Park.
@@ -549,7 +548,7 @@ export function CategoryDetailPage() {
               <AmenityPhotoBanner
                 title="Hệ tiện ích đẳng cấp sẵn có của Khu đô thị Ocean Park"
                 paragraphs={[
-                  "Mọi phân khu căn hộ tại Vinhomes Ocean Park đều thừa hưởng trọn vẹn hệ sinh thái tiện ích sẵn có của Đại đô thị — từ giáo dục, chăm sóc sức khỏe đến vui chơi, giải trí và thể dục thể thao.",
+                  "Mọi phân khu căn hộ tại Vinhomes Ocean Park đều thừa hưởng trọn vẹn hệ sinh thái tiện ích sẵn có của Đại đô thị, từ giáo dục, chăm sóc sức khỏe đến vui chơi, giải trí và thể dục thể thao.",
                 ]}
                 photos={DISTRICT_AMENITY_PHOTOS}
               />
@@ -572,7 +571,7 @@ export function CategoryDetailPage() {
                   <div className="detail-amenities">
                     {category.highlights.map((h) => (
                       <span key={h} className="detail-amenity-chip">
-                        <SparkleIcon size={13} />
+                        <CheckIcon size={13} />
                         {h}
                       </span>
                     ))}

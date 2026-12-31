@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { fetchAllProjects, type ProjectListItem } from "../../api/projects";
 import { findGroup } from "../../types/catalog";
-import { ArrowLeftIcon, BuildingHomeIcon, LoaderIcon, SearchIcon, SparkleIcon } from "../../components/Icons";
+import { ArrowLeftIcon, BuildingHomeIcon, FolderOpenIcon, LoaderIcon, SearchIcon } from "../../components/Icons";
 
 export function CatalogGroupPage() {
   const { groupSlug } = useParams();
@@ -58,7 +58,7 @@ export function CatalogGroupPage() {
         <div>
           <h2 className="page-title">{group.name}</h2>
           <p className="page-sub">
-            {mega.name} · {category.name}
+            {mega.name}, {category.name}
           </p>
         </div>
       </div>
@@ -66,7 +66,7 @@ export function CatalogGroupPage() {
       {group.projects.every((p) => !p.projectId) ? (
         <div className="empty-state">
           <div className="empty-state-icon">
-            <SparkleIcon size={26} />
+            <FolderOpenIcon size={26} />
           </div>
           <p className="empty-state-title">Chưa có dữ liệu</p>
           <p className="empty-state-text">Phân khu này đang chờ cập nhật dữ liệu, quay lại sau nhé.</p>

@@ -143,7 +143,7 @@ export function CreateSaleAccountModal({ isOpen, onClose, onCreated }: CreateSal
                 placeholder="Ví dụ: sale.ha"
                 required
               />
-              <span className="field-hint">3–50 ký tự; cho phép . _ và -</span>
+              <span className="field-hint">3-50 ký tự; cho phép . _ và -</span>
             </label>
 
             <label className="field">
@@ -216,7 +216,7 @@ export function CreateSaleAccountModal({ isOpen, onClose, onCreated }: CreateSal
           <footer className="sale-account-dialog-actions">
             <button type="button" className="btn btn-outline" onClick={close} disabled={submitting}>Hủy</button>
             <button type="submit" className="btn btn-primary" disabled={submitting}>
-              {submitting ? "Đang tạo…" : "Tạo tài khoản"}
+              {submitting ? "Đang tạo..." : "Tạo tài khoản"}
             </button>
           </footer>
         </form>

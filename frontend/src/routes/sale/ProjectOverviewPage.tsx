@@ -11,7 +11,6 @@ import {
   CheckIcon,
   LoaderIcon,
   SearchIcon,
-  SparkleIcon,
 } from "../../components/Icons";
 
 function ProjectBanner({ project }: { project: ProjectFullDetail }) {
@@ -168,7 +167,7 @@ export function ProjectOverviewPage() {
               <div className="detail-amenities">
                 {project.highlights.map((h) => (
                   <span key={h} className="detail-amenity-chip">
-                    <SparkleIcon size={13} />
+                    <CheckIcon size={13} />
                     {h}
                   </span>
                 ))}

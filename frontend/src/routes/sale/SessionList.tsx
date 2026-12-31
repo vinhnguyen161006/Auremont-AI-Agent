@@ -150,10 +150,10 @@ export function SessionList({ sessions, loading, onChange }: Props) {
           <p className="chat-conv-empty">
             Chưa có cuộc trò chuyện nào.
             <br />
-            Bấm &ldquo;Cuộc trò chuyện mới&rdquo; để bắt đầu.
+            Bấm "Cuộc trò chuyện mới" để bắt đầu.
           </p>
         ) : filteredSessions.length === 0 ? (
-          <p className="chat-conv-empty">Không tìm thấy cuộc trò chuyện nào khớp &ldquo;{historyQuery}&rdquo;.</p>
+          <p className="chat-conv-empty">Không tìm thấy cuộc trò chuyện nào khớp "{historyQuery}".</p>
         ) : (
           filteredSessions.map((s) => (
             // The delete control is a sibling of the link, not a child: a <button> inside

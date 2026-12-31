@@ -3,7 +3,7 @@ import { useLocation, useParams } from "react-router-dom";
 import { api } from "../../api/client";
 import type { MessageResponse } from "../../types";
 import { HitlCard } from "./HitlCard";
-import { BotIcon, LoaderIcon, SendIcon, TrashIcon, UserIcon } from "../../components/Icons";
+import { ChatIcon, LoaderIcon, SendIcon, TrashIcon, UserIcon } from "../../components/Icons";
 import { FeedbackButtons } from "../../components/FeedbackButtons";
 import { CitationList } from "../../components/CitationList";
 import { AuremontAvatar } from "../../components/AuremontAvatar";
@@ -96,7 +96,7 @@ export function ChatWindow({ onSessionsChange }: Props = {}) {
       setMessages((prev) => [...prev, reply]);
       if (isFirstMessage) onSessionsChange?.();
     } catch {
-      setError("Tạm thời không tra được tồn kho — vui lòng thử lại.");
+      setError("Tạm thời không tra được tồn kho. Vui lòng thử lại.");
     } finally {
       setLoading(false);
     }
@@ -141,7 +141,7 @@ export function ChatWindow({ onSessionsChange }: Props = {}) {
       <header className="chat-topbar">
         <div className="chat-topbar-info">
           <div className="chat-topbar-icon">
-            <BotIcon size={20} />
+            <ChatIcon size={20} />
           </div>
           <div>
             <div className="chat-topbar-name">Trợ lý tư vấn Auremont</div>
@@ -199,7 +199,7 @@ export function ChatWindow({ onSessionsChange }: Props = {}) {
 
                 <div className="chat-bubble-wrap">
                   <div className={`chat-bubble ${isUser ? "chat-bubble--user" : "chat-bubble--bot"}`}>
-                    <MessageContent content={m.content} className="chat-bubble-text" />
+                    <MessageContent content={m.content} fromAi={!isUser} className="chat-bubble-text" />
 
                     {!isUser && m.citations && m.citations.length > 0 && (
                       <CitationList citations={m.citations} className="chat-citations" label="Nguồn" />
@@ -272,7 +272,7 @@ export function ChatWindow({ onSessionsChange }: Props = {}) {
               {loading ? <LoaderIcon size={18} className="icon-spin" /> : <SendIcon size={18} />}
             </button>
           </div>
-          <p className="chat-input-hint">Enter để gửi · Shift + Enter để xuống dòng</p>
+          <p className="chat-input-hint">Enter để gửi, Shift + Enter để xuống dòng</p>
         </form>
       </div>
     </div>

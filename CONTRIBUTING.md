@@ -31,7 +31,7 @@ ruff check .
 ruff format --check .
 mypy backend
 pytest tests --cov=backend --cov-fail-under=80
-cd frontend && npm run lint && npm run build
+cd frontend && npm run lint && npm test && npm run build
 ```
 
 The tests need no running services and never call a paid API. Only `tests/test_e2e` uses a live backend, and it is

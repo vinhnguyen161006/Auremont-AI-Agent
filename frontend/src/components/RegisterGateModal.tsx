@@ -29,8 +29,8 @@ const GATE_COPY: Record<CustomerGate, { title: string; body: string }> = {
   human_request: {
     title: "Kết nối chuyên viên tư vấn",
     body:
-      "Để kết nối bạn với chuyên viên tư vấn, bạn vui lòng đăng ký/đăng nhập tài khoản nhé — " +
-      "mình sẽ báo ngay cho chuyên viên sau khi bạn hoàn tất.",
+      "Để kết nối bạn với chuyên viên tư vấn, bạn vui lòng đăng ký/đăng nhập tài khoản nhé. " +
+      "Mình sẽ báo ngay cho chuyên viên sau khi bạn hoàn tất.",
   },
 };
 
@@ -214,7 +214,7 @@ export function RegisterGateModal({ gate, sessionId, visitorToken, onClose, onAu
                 id="gate-password"
                 type={showPwd ? "text" : "password"}
                 className="login-input login-input--pwd"
-                placeholder="••••••••"
+                placeholder="Nhập mật khẩu"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete={mode === "register" ? "new-password" : "current-password"}

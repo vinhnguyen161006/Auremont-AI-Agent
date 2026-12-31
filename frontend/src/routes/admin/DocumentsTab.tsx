@@ -38,7 +38,7 @@ const STATUS_LABEL: Record<
     badge: "badge-success",
   },
   failed: { text: "Thất bại", badge: "badge-danger" },
-  blocked: { text: "Đã chặn — cần kiểm tra", badge: "badge-danger" },
+  blocked: { text: "Đã chặn: cần kiểm tra", badge: "badge-danger" },
 };
 
 function documentStatusLabel(document: DocumentResponse): { text: string; badge: string } {
@@ -47,7 +47,7 @@ function documentStatusLabel(document: DocumentResponse): { text: string; badge:
       return { text: "Trùng tài liệu", badge: "badge-warning" };
     }
     if (document.block_reason === "prompt_injection") {
-      return { text: "Đã chặn — nghi ngờ chỉ thị AI", badge: "badge-danger" };
+      return { text: "Đã chặn: nghi ngờ chỉ thị AI", badge: "badge-danger" };
     }
     return STATUS_LABEL.blocked;
   }
@@ -75,7 +75,7 @@ const CATEGORY_LABEL: { value: DocumentCategory; text: string }[] = [
   { value: "building_info", text: "Thông tin tòa" },
   { value: "contract_template", text: "Hợp đồng mẫu" },
   { value: "internal_guide", text: "Tài liệu nội bộ" },
-  { value: "other", text: "Khác — chưa phân loại" },
+  { value: "other", text: "Khác, chưa phân loại" },
 ];
 
 const ALLOWED_EXTENSIONS = [".pdf", ".docx"];
@@ -350,7 +350,7 @@ export function DocumentsTab() {
           value={projectId}
           onChange={(event) => setProjectId(event.target.value)}
         >
-          <option value="">— Để AI nhận diện dự án —</option>
+          <option value="">Để AI nhận diện dự án</option>
           {projects.map((project) => (
             <option key={project.id} value={project.id}>
               {project.name}
@@ -373,8 +373,8 @@ export function DocumentsTab() {
           value={uploadVisibility}
           onChange={(event) => setUploadVisibility(event.target.value as DocumentVisibility)}
         >
-          <option value="internal">Nội bộ — chỉ Sale/Admin</option>
-          <option value="public">Public — khách xem được</option>
+          <option value="internal">Nội bộ (chỉ Sale/Admin)</option>
+          <option value="public">Public (khách xem được)</option>
         </select>
         <span className="upload-project-hint">
           {uploadVisibility === "internal"
@@ -429,7 +429,7 @@ export function DocumentsTab() {
         </p>
 
         <p className="upload-zone-hint">
-          hoặc bấm để chọn từ máy tính · hỗ trợ PDF và DOCX · chọn/thả được nhiều file cùng lúc
+          hoặc bấm để chọn từ máy tính, hỗ trợ PDF và DOCX, chọn/thả được nhiều file cùng lúc
         </p>
       </div>
 
@@ -465,7 +465,7 @@ export function DocumentsTab() {
           <div><h3>Danh sách tài liệu</h3><p>
           Sale tra cứu được toàn bộ nội dung trong file, không phụ thuộc loại tài liệu chọn ở đây. Loại tài liệu
           chỉ quyết định cách hệ thống cắt nội dung (bảng giá giữ nguyên hàng, văn bản luật cắt theo Điều/Khoản)
-          và cách đối chiếu mâu thuẫn. File gồm nhiều phần thì chọn phần chiếm chính, hoặc để &ldquo;Khác&rdquo;.
+          và cách đối chiếu mâu thuẫn. File gồm nhiều phần thì chọn phần chiếm chính, hoặc để "Khác".
           </p></div>
           <span className="admin-count-badge">{filteredDocuments.length} tài liệu</span>
         </div>
@@ -512,7 +512,7 @@ export function DocumentsTab() {
                             <li key={`${finding.rule_id}-${finding.page ?? "document"}-${index}`}>
                               <span>
                                 {finding.description}
-                                {finding.page ? ` · Trang ${finding.page}` : ""}
+                                {finding.page ? `, trang ${finding.page}` : ""}
                               </span>
                               <q>{finding.excerpt}</q>
                             </li>

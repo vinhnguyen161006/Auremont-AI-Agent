@@ -1,5 +1,6 @@
 import type { LeadDetail } from "../../types";
 import { BuildingHomeIcon, TargetIcon, UsersIcon } from "../../components/Icons";
+import { plainAiText } from "../../utils/plainAiText";
 
 /** A short brief pinned above the transcript: what the AI already learned before handing
  * the customer over. Without it the Sale opens a claimed session and has to read the whole
@@ -10,13 +11,13 @@ export function LeadContextCard({ lead }: { lead: LeadDetail | null }) {
 
   const facts: { icon: React.ReactNode; label: string; value: string }[] = [];
   if (lead.budgets.length > 0) {
-    facts.push({ icon: <TargetIcon size={14} />, label: "Ngân sách", value: lead.budgets.join(" · ") });
+    facts.push({ icon: <TargetIcon size={14} />, label: "Ngân sách", value: lead.budgets.join(", ") });
   }
   if (lead.unit_types.length > 0) {
-    facts.push({ icon: <BuildingHomeIcon size={14} />, label: "Loại căn", value: lead.unit_types.join(" · ") });
+    facts.push({ icon: <BuildingHomeIcon size={14} />, label: "Loại căn", value: lead.unit_types.join(", ") });
   }
   if (lead.projects.length > 0) {
-    facts.push({ icon: <BuildingHomeIcon size={14} />, label: "Quan tâm", value: lead.projects.join(" · ") });
+    facts.push({ icon: <BuildingHomeIcon size={14} />, label: "Quan tâm", value: lead.projects.join(", ") });
   }
 
   // Nothing learned yet and nothing the model volunteered — a card saying "we know nothing"
@@ -42,7 +43,7 @@ export function LeadContextCard({ lead }: { lead: LeadDetail | null }) {
         </div>
       )}
 
-      {lead.llm_reason && <p className="lead-context-note">{lead.llm_reason}</p>}
+      {lead.llm_reason && <p className="lead-context-note">{plainAiText(lead.llm_reason)}</p>}
     </div>
   );
 }

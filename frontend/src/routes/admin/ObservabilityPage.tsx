@@ -5,12 +5,13 @@ import {
   ActivityIcon,
   AlertIcon,
   ApiIcon,
-  BotIcon,
   ChartIcon,
+  DatabaseIcon,
   RefreshIcon,
   ServerIcon,
   TerminalIcon,
   UsersIcon,
+  XIcon,
 } from "../../components/Icons";
 import { ApiTester } from "../../components/admin/ApiTester";
 import { SwaggerConsoleModal } from "../../components/admin/SwaggerConsoleModal";
@@ -108,7 +109,7 @@ function InteractiveBars({ rows, noun, onSelect }: InteractiveBarsProps) {
               <span><strong>{row.label}</strong><span>{number.format(row.count)} {noun}</span></span>
               <i className="business-progress"><i style={{ width: `${row.count / max * 100}%` }} /></i>
             </span>
-            <span className="business-row-tooltip">{share.toFixed(1)}% tổng dữ liệu · nhấn để xem</span>
+            <span className="business-row-tooltip">{share.toFixed(1)}% tổng dữ liệu, nhấn để xem</span>
           </button>
         );
       })}
@@ -231,8 +232,8 @@ export function ObservabilityPage() {
       </div>
 
       {error && <div className="business-notice">{error}</div>}
-      {loading && data && <div className="business-updating">Đang đồng bộ dữ liệu mới từ backend…</div>}
-      {!data ? <div className="ops-loading"><span /><strong>Đang tải trung tâm giám sát…</strong></div> : <>
+      {loading && data && <div className="business-updating">Đang đồng bộ dữ liệu mới từ backend...</div>}
+      {!data ? <div className="ops-loading"><span /><strong>Đang tải trung tâm giám sát...</strong></div> : <>
         <div className="business-kpi-grid ops-kpi-grid">
           <OpsKpi
             label="DAU / MAU"
@@ -265,10 +266,10 @@ export function ObservabilityPage() {
           <OpsKpi
             label="Tokens trong kỳ"
             value={number.format(data.tokens.input_tokens + data.tokens.output_tokens)}
-            hint={`${number.format(data.tokens.input_tokens)} input · ${number.format(data.tokens.output_tokens)} output`}
+            hint={`${number.format(data.tokens.input_tokens)} input, ${number.format(data.tokens.output_tokens)} output`}
             tooltip="Token được ghi từ phản hồi usage của Gemini, gồm chat, verifier, phân loại và kiểm tra xung đột."
             badge={`${days} ngày`}
-            icon={<BotIcon size={21} />}
+            icon={<DatabaseIcon size={21} />}
             onClick={() => showDetail("Mức tiêu thụ token", `Dữ liệu provider trong ${days} ngày gần nhất.`, [
               { label: "Input token", value: number.format(data.tokens.input_tokens) },
               { label: "Output token", value: number.format(data.tokens.output_tokens) },
@@ -315,8 +316,8 @@ export function ObservabilityPage() {
                     ]);
                   }}
                 >
-                  <span className="tool-row-title"><strong>{tool.name}</strong><span>{tool.calls} calls · {tool.errors} errors</span></span>
-                  <span className="tool-progress"><i><span className={tool.success_rate != null && tool.success_rate < 90 ? "is-warning" : ""} style={{ width: `${tool.success_rate ?? 0}%` }} /></i><strong>{tool.success_rate == null ? "—" : `${tool.success_rate}%`}</strong></span>
+                  <span className="tool-row-title"><strong>{tool.name}</strong><span>{tool.calls} calls, {tool.errors} errors</span></span>
+                  <span className="tool-progress"><i><span className={tool.success_rate != null && tool.success_rate < 90 ? "is-warning" : ""} style={{ width: `${tool.success_rate ?? 0}%` }} /></i><strong>{tool.success_rate == null ? "-" : `${tool.success_rate}%`}</strong></span>
                   <span className="tool-latency">{tool.average_latency_ms == null ? "Chưa đo latency" : `${number.format(tool.average_latency_ms)} ms avg`}</span>
                   <span className="ops-row-hover">Nhấn để xem chi tiết</span>
                 </button>
@@ -359,25 +360,25 @@ export function ObservabilityPage() {
 
         <section className="business-panel ops-panel fallback-panel ops-fallback-panel">
           <div className="business-panel-head"><div><h3>AI Fallback & Intervention</h3><p>Câu trả lời dưới ngưỡng Verifier cần người kiểm tra hoặc Sale tiếp quản.</p></div><span className={`admin-count-badge ${data.fallback_alerts.length ? "is-danger" : ""}`}>{data.fallback_alerts.length} cảnh báo</span></div>
-          {data.fallback_alerts.length === 0 ? <div className="ops-empty-state compact"><AlertIcon size={23} /><strong>Không có fallback cần can thiệp</strong><span>Hệ thống đang vận hành trong ngưỡng an toàn.</span></div> : <div className="fallback-list">{data.fallback_alerts.map((alert) => <article className={`fallback-row fallback-row--${alert.severity}`} key={alert.message_id}><AlertIcon size={18} /><div><strong>{alert.customer_question ?? `Phiên #${alert.session_id ?? "—"}`}</strong><span>{alert.failure_mode ?? "low_confidence"} · score {alert.verifier_score.toFixed(2)} · {dateTime.format(parseServerDate(alert.created_at))}</span></div><Link className="btn btn-sm btn-outline" to="/sales#sessions">Điều phối Sale</Link></article>)}</div>}
+          {data.fallback_alerts.length === 0 ? <div className="ops-empty-state compact"><AlertIcon size={23} /><strong>Không có fallback cần can thiệp</strong><span>Hệ thống đang vận hành trong ngưỡng an toàn.</span></div> : <div className="fallback-list">{data.fallback_alerts.map((alert) => <article className={`fallback-row fallback-row--${alert.severity}`} key={alert.message_id}><AlertIcon size={18} /><div><strong>{alert.customer_question ?? `Phiên #${alert.session_id ?? "-"}`}</strong><span>{alert.failure_mode ?? "low_confidence"} | score {alert.verifier_score.toFixed(2)} | {dateTime.format(parseServerDate(alert.created_at))}</span></div><Link className="btn btn-sm btn-outline" to="/sales#sessions">Điều phối Sale</Link></article>)}</div>}
         </section>
 
         <div className="admin-two-column admin-two-column--wide-left ops-trace-grid">
           <section className="business-panel ops-panel">
-            <div className="business-panel-head"><div><h3>Audit Trace Visualizer</h3><p>Prompt → Retrieval → Tool Call → Response; không lưu nội dung prompt.</p></div><span className="ops-panel-icon"><TerminalIcon size={19} /></span></div>
-            <div className="trace-layout"><div className="trace-list">{data.traces.length === 0 ? <span className="ops-empty-inline">Chưa có trace mới.</span> : data.traces.map((trace) => <button type="button" key={trace.run_id} className={selectedTrace?.run_id === trace.run_id ? "is-active" : ""} onClick={() => setSelectedTrace(trace)}><code>{trace.run_id}</code><span>{parseServerDate(trace.started_at).toLocaleTimeString("vi-VN")} · {Math.round(trace.duration_ms)} ms</span></button>)}</div><TraceTimeline trace={selectedTrace} /></div>
+            <div className="business-panel-head"><div><h3>Audit Trace Visualizer</h3><p>Prompt, Retrieval, Tool Call, Response. Không lưu nội dung prompt.</p></div><span className="ops-panel-icon"><TerminalIcon size={19} /></span></div>
+            <div className="trace-layout"><div className="trace-list">{data.traces.length === 0 ? <span className="ops-empty-inline">Chưa có trace mới.</span> : data.traces.map((trace) => <button type="button" key={trace.run_id} className={selectedTrace?.run_id === trace.run_id ? "is-active" : ""} onClick={() => setSelectedTrace(trace)}><code>{trace.run_id}</code><span>{parseServerDate(trace.started_at).toLocaleTimeString("vi-VN")} | {Math.round(trace.duration_ms)} ms</span></button>)}</div><TraceTimeline trace={selectedTrace} /></div>
           </section>
           <section className="business-panel ops-panel"><div className="business-panel-head"><div><h3>Most Used Modules</h3><p>Tần suất business audit event theo module.</p></div><span className="ops-caption-badge">Audit events</span></div><InteractiveBars rows={data.most_used_modules.map((item) => ({ label: item.module, count: item.calls }))} noun="events" onSelect={(row, rank) => showDetail(`Module ${row.label}`, "Tần suất audit event trong khoảng thời gian đang chọn.", [{ label: "Xếp hạng", value: `#${rank}` }, { label: "Số event", value: number.format(row.count) }, { label: "Khoảng thời gian", value: `${days} ngày` }])} /></section>
         </div>
 
         <section className="business-panel ops-panel ops-log-panel">
           <div className="business-panel-head"><div><h3>Log Stream</h3><p>Business audit log có thể lọc và mở chi tiết từng sự kiện.</p></div><div className="log-filters"><select value={severity} onChange={(event) => setSeverity(event.target.value)} aria-label="Lọc severity"><option value="ALL">Mọi severity</option><option>INFO</option><option>WARN</option><option>ERROR</option></select><select value={module} onChange={(event) => setModule(event.target.value)} aria-label="Lọc module"><option value="ALL">Mọi module</option>{modules.map((value) => <option key={value}>{value}</option>)}</select></div></div>
-          <div className="log-stream">{filteredLogs.length === 0 ? <div className="ops-empty-inline">Không có log khớp bộ lọc.</div> : filteredLogs.map((log) => <button type="button" className="log-row ops-log-row" key={log.id} onClick={() => showDetail(log.event, "Chi tiết business audit event.", [{ label: "Thời gian", value: dateTime.format(parseServerDate(log.timestamp)) }, { label: "Severity", value: log.severity }, { label: "Module", value: log.module }, { label: "Người dùng", value: log.username ?? "system" }, { label: "Request ID", value: log.request_id ?? "—" }])}><time>{dateTime.format(parseServerDate(log.timestamp))}</time><span className={`log-level log-level--${log.severity.toLowerCase()}`}>{log.severity}</span><code>{log.module}</code><strong>{log.event}</strong><span>{log.username ?? "system"}</span><code>{log.request_id?.slice(0, 8) ?? "—"}</code></button>)}</div>
+          <div className="log-stream">{filteredLogs.length === 0 ? <div className="ops-empty-inline">Không có log khớp bộ lọc.</div> : filteredLogs.map((log) => <button type="button" className="log-row ops-log-row" key={log.id} onClick={() => showDetail(log.event, "Chi tiết business audit event.", [{ label: "Thời gian", value: dateTime.format(parseServerDate(log.timestamp)) }, { label: "Severity", value: log.severity }, { label: "Module", value: log.module }, { label: "Người dùng", value: log.username ?? "system" }, { label: "Request ID", value: log.request_id ?? "-" }])}><time>{dateTime.format(parseServerDate(log.timestamp))}</time><span className={`log-level log-level--${log.severity.toLowerCase()}`}>{log.severity}</span><code>{log.module}</code><strong>{log.event}</strong><span>{log.username ?? "system"}</span><code>{log.request_id?.slice(0, 8) ?? "-"}</code></button>)}</div>
         </section>
 
         <section className="business-panel ops-panel ops-api-panel"><div className="business-panel-head"><div><h3>Interactive API Tester</h3><p>Gọi nhanh RAG, Chat và Lead routing bằng token Admin hiện tại.</p></div><span className="ops-panel-icon"><ApiIcon size={19} /></span></div><ApiTester /></section>
 
-        {detail && <aside className="business-detail-drawer ops-detail-drawer" aria-live="polite"><div><div><p>Chi tiết giám sát</p><h3>{detail.title}</h3><span>{detail.subtitle}</span></div><button type="button" onClick={() => setDetail(null)} aria-label="Đóng chi tiết">×</button></div><dl>{detail.rows.map((row) => <div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}</dl></aside>}
+        {detail && <aside className="business-detail-drawer ops-detail-drawer" aria-live="polite"><div><div><p>Chi tiết giám sát</p><h3>{detail.title}</h3><span>{detail.subtitle}</span></div><button type="button" onClick={() => setDetail(null)} aria-label="Đóng chi tiết"><XIcon size={16} /></button></div><dl>{detail.rows.map((row) => <div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}</dl></aside>}
       </>}
       <SwaggerConsoleModal open={swaggerOpen} onClose={() => setSwaggerOpen(false)} />
     </div>

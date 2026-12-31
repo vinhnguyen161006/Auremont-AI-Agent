@@ -233,7 +233,7 @@ export function ChatWidget() {
           id: -Date.now() - 1,
           session_id: sessionId,
           sender: "agent",
-          content: "Tạm thời không gửi được câu hỏi — vui lòng thử lại.",
+          content: "Tạm thời không gửi được câu hỏi. Vui lòng thử lại.",
           citations: null,
           images: null,
           verifier_score: null,
@@ -286,7 +286,7 @@ export function ChatWidget() {
       setGate(null);
       setSessionStatus("bot_handling");
     } catch {
-      window.alert("Tạm thời chưa xóa được lịch sử trò chuyện — vui lòng thử lại.");
+      window.alert("Tạm thời chưa xóa được lịch sử trò chuyện. Vui lòng thử lại.");
     } finally {
       setClearingHistory(false);
     }
@@ -362,7 +362,7 @@ export function ChatWidget() {
                 <div className="chat-widget-suggestions">
                   {suggestions.map((s) => (
                     <button key={s} type="button" className="chat-widget-suggestion" onClick={() => sendMessage(s)}>
-                      &ldquo;{s}&rdquo;
+                      "{s}"
                     </button>
                   ))}
                 </div>
@@ -404,7 +404,7 @@ export function ChatWidget() {
                         <div
                           className={`chat-widget-msg ${m.sender === "sale" || m.sender === "customer" ? "chat-widget-msg--user" : ""}`}
                         >
-                          <MessageContent content={m.content} />
+                          <MessageContent content={m.content} fromAi={m.sender === "agent"} />
                         </div>
                         {showQuickReplies && (
                           <div className="chat-quick-replies">

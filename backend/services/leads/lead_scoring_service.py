@@ -407,15 +407,15 @@ def suggest_next_action(
     dial is worse than saying nothing.
     """
     if not has_phone:
-        return "Chưa có số điện thoại — xin số để chuyên viên gọi lại xác nhận nhu cầu."
+        return "Chưa có số điện thoại, xin số để chuyên viên gọi lại xác nhận nhu cầu."
     if tier is LeadTier.HOT:
         if wants_human:
-            return "Khách đã chủ động xin gặp người thật — nên gọi ngay trong vài phút tới."
-        return "Lead nóng, đã có số — gọi sớm để chốt lịch xem nhà trước khi khách nguội."
+            return "Khách đã chủ động xin gặp người thật, nên gọi ngay trong vài phút tới."
+        return "Lead nóng, đã có số, gọi sớm để chốt lịch xem nhà trước khi khách nguội."
     if tier is LeadTier.WARM:
         if not has_budget:
             return "Hỏi rõ ngân sách và thời điểm dự kiến mua để xếp đúng nhóm căn."
-        return "Đã biết ngân sách — gửi 2-3 căn khớp nhất rồi mời đi xem thực tế."
+        return "Đã biết ngân sách, gửi 2-3 căn khớp nhất rồi mời đi xem thực tế."
     if turn_count <= 1:
-        return "Khách mới bắt đầu tìm hiểu — hỏi nhu cầu ở hay đầu tư để định hướng tư vấn."
-    return "Khách chưa để lộ nhu cầu rõ — gợi ý vài phân khu tiêu biểu xem phản ứng."
+        return "Khách mới bắt đầu tìm hiểu, hỏi nhu cầu ở hay đầu tư để định hướng tư vấn."
+    return "Khách chưa để lộ nhu cầu rõ, gợi ý vài phân khu tiêu biểu xem phản ứng."

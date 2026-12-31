@@ -3,13 +3,13 @@ import { Link } from "react-router-dom";
 import { adminDashboardApi } from "../../api/adminDashboard";
 import {
   ActivityIcon,
-  BotIcon,
   ChatIcon,
   DocumentIcon,
   RefreshIcon,
+  SearchIcon,
   ShieldCheckIcon,
-  SparklesIcon,
   UsersIcon,
+  XIcon,
 } from "../../components/Icons";
 import { LegacyReclassificationModal } from "../../components/admin/LegacyReclassificationModal";
 import { useAuth } from "../../hooks/useAuth";
@@ -80,13 +80,13 @@ const number = (value: number) => new Intl.NumberFormat("vi-VN").format(value);
 const percent = (value: number | null) => value == null ? "Chưa có dữ liệu" : `${Math.round(value * 100)}%`;
 
 function shortDate(value: string) {
-  if (!value) return "—";
+  if (!value) return "-";
   const parsed = new Date(`${value}T00:00:00`);
   return `${parsed.getDate()}/${parsed.getMonth() + 1}`;
 }
 
 function fullDate(value: string) {
-  if (!value) return "—";
+  if (!value) return "-";
   return new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" })
     .format(new Date(`${value}T00:00:00`));
 }
@@ -98,9 +98,9 @@ function countTrend(current: number, previous: number): Trend {
   }
   const change = (current - previous) / previous * 100;
   const tone: TrendTone = change > 0 ? "up" : change < 0 ? "down" : "neutral";
-  const arrow = change > 0 ? "↑" : change < 0 ? "↓" : "";
+  const sign = change > 0 ? "+" : change < 0 ? "-" : "";
   return {
-    label: `${arrow}${Math.abs(change).toLocaleString("vi-VN", { maximumFractionDigits: 1 })}%`,
+    label: `${sign}${Math.abs(change).toLocaleString("vi-VN", { maximumFractionDigits: 1 })}%`,
     tone,
     description: `${current >= previous ? "Tăng" : "Giảm"} ${Math.abs(current - previous)} so với kỳ trước (${number(previous)})`,
   };
@@ -112,9 +112,9 @@ function scoreTrend(current: number | null, previous: number | null): Trend {
   }
   const points = Math.round((current - previous) * 100);
   const tone: TrendTone = points > 0 ? "up" : points < 0 ? "down" : "neutral";
-  const arrow = points > 0 ? "↑" : points < 0 ? "↓" : "";
+  const sign = points > 0 ? "+" : points < 0 ? "-" : "";
   return {
-    label: `${arrow}${Math.abs(points)} điểm`,
+    label: `${sign}${Math.abs(points)} điểm`,
     tone,
     description: `Kỳ trước ${percent(previous)}`,
   };
@@ -152,7 +152,7 @@ function KpiCard({ title, value, caption, tooltip, trend, icon, dark, loading, o
         {trend && <span className={`business-trend business-trend--${trend.tone}`}>{trend.label}</span>}
       </span>
       <span className="business-kpi-title">{title}</span>
-      <strong>{loading ? "—" : value}</strong>
+      <strong>{loading ? "-" : value}</strong>
       <small>{caption}</small>
       <span className="business-kpi-tooltip" role="tooltip">
         <b>{tooltip}</b>
@@ -518,7 +518,7 @@ export function AdminHome() {
   const readyCategories = data.document_coverage.reduce((sum, project) => sum + project.ready_count, 0);
   const resetFilters = () => { setDays(14); setProjectId(""); setSaleId(""); setDetail(null); };
   const showDetail = (title: string, subtitle: string, rows: DashboardDetail["rows"]) => setDetail({ title, subtitle, rows });
-  const comparisonPeriod = `${fullDate(data.period.previous_start)} – ${fullDate(data.period.previous_end)}`;
+  const comparisonPeriod = `${fullDate(data.period.previous_start)} - ${fullDate(data.period.previous_end)}`;
 
   const kpis = useMemo(() => {
     const current = data.summary;
@@ -548,7 +548,7 @@ export function AdminHome() {
         caption: "Gom theo ngày gửi thực tế",
         tooltip: "Tin nhắn do Sale gửi tới AI, tính theo thời điểm gửi trong múi giờ nghiệp vụ.",
         trend: countTrend(current.questions, previous.questions),
-        icon: <BotIcon size={21} />,
+        icon: <SearchIcon size={21} />,
         rows: [{ label: "Kỳ hiện tại", value: current.questions }, { label: "Kỳ trước", value: previous.questions }],
       },
       {
@@ -571,7 +571,7 @@ export function AdminHome() {
       },
       {
         title: "Điểm tin cậy AI",
-        value: current.verifier_avg == null ? "—" : percent(current.verifier_avg),
+        value: current.verifier_avg == null ? "-" : percent(current.verifier_avg),
         caption: "Verifier trung bình trong kỳ",
         tooltip: "Điểm verifier trung bình trên các câu trả lời có chạy đánh giá.",
         trend: scoreTrend(current.verifier_avg, previous.verifier_avg),
@@ -591,7 +591,7 @@ export function AdminHome() {
           <p className="page-sub">Chào {username ?? "bạn"}, đây là dữ liệu tư vấn và chất lượng AI đang ghi nhận trong SalesMate.</p>
         </div>
         <div className="business-head-actions">
-          <span className="business-period">{fullDate(data.period.current_start)} – {fullDate(data.period.current_end)}</span>
+          <span className="business-period">{fullDate(data.period.current_start)} - {fullDate(data.period.current_end)}</span>
           <button type="button" className="business-refresh" onClick={() => setRefreshKey((value) => value + 1)} disabled={loading}>
             <RefreshIcon size={16} />{loading ? "Đang cập nhật" : "Làm mới"}
           </button>
@@ -607,8 +607,8 @@ export function AdminHome() {
         {(days !== 14 || projectId || saleId) && <button type="button" className="business-reset" onClick={resetFilters}>Đặt lại</button>}
       </div>
 
-      {failed && <div className="business-notice">Không thể tải số liệu từ máy chủ. Hãy kiểm tra backend rồi bấm “Làm mới”.</div>}
-      {loading && dashboard && <div className="business-updating" role="status">Đang lấy số liệu mới theo bộ lọc…</div>}
+      {failed && <div className="business-notice">Không thể tải số liệu từ máy chủ. Hãy kiểm tra backend rồi bấm "Làm mới".</div>}
+      {loading && dashboard && <div className="business-updating" role="status">Đang lấy số liệu mới theo bộ lọc...</div>}
 
       <div className="business-kpi-grid">
         {kpis.map((kpi) => (
@@ -630,7 +630,7 @@ export function AdminHome() {
           <div className="business-chart-summary">
             <span>Tổng câu hỏi <strong>{number(data.summary.questions)}</strong></span>
             <span>Phiên mới <strong>{number(data.summary.sessions)}</strong></span>
-            <span>TB câu hỏi/phiên <strong>{data.summary.sessions ? (data.summary.questions / data.summary.sessions).toLocaleString("vi-VN", { maximumFractionDigits: 1 }) : "—"}</strong></span>
+            <span>TB câu hỏi/phiên <strong>{data.summary.sessions ? (data.summary.questions / data.summary.sessions).toLocaleString("vi-VN", { maximumFractionDigits: 1 }) : "-"}</strong></span>
           </div>
           <ActivityChart
             points={data.activity}
@@ -654,7 +654,7 @@ export function AdminHome() {
         <div className="business-panel-head">
           <div>
             <h3>Lead theo mức độ sẵn sàng</h3>
-            <p>Chấm sau mỗi lượt khách hỏi — HOT là sẵn sàng mua, không phải chi nhiều tiền</p>
+            <p>Chấm sau mỗi lượt khách hỏi. HOT là sẵn sàng mua, không phải chi nhiều tiền</p>
           </div>
         </div>
         <LeadPanel leads={leads} />
@@ -698,11 +698,11 @@ export function AdminHome() {
       </div>
 
       <section className="business-panel business-coverage-panel">
-        <div className="business-panel-head"><div><h3>Độ phủ tài liệu theo dự án</h3><p>Metadata xác định ô liên quan; ô xanh chỉ khi tài liệu đã duyệt, ingest xong và project_id khớp để AI truy xuất</p></div><div className="business-coverage-actions"><div className="business-coverage-legend"><span><i className="coverage-ready" />Sẵn sàng</span><span><i className="coverage-pending_review" />Chờ duyệt</span><span><i className="coverage-unavailable" />Chưa sẵn sàng</span><span><i className="coverage-missing" />Chưa có</span></div><button className="btn btn-sm btn-outline business-reclassify-button" type="button" onClick={() => setReclassificationOpen(true)}><SparklesIcon size={15} />Phân loại lại bằng AI</button></div></div>
-        {data.document_coverage.length === 0 ? <div className="business-empty">Chưa có dữ liệu dự án.</div> : <div className="business-coverage-table"><div className="business-coverage-head"><span>Dự án</span>{Object.values(CATEGORY_LABELS).map((label) => <span key={label}>{label}</span>)}</div>{data.document_coverage.map((project) => <div className="business-coverage-row" key={project.project_id}><strong>{project.name}</strong>{Object.keys(CATEGORY_LABELS).map((category) => { const state = project.categories[category] ?? "missing"; const stateLabel = COVERAGE_STATE_LABELS[state]; return <Link key={category} to={`/documents?coverage_scope=${encodeURIComponent(project.project_id)}&category=${category}`} className={`coverage-cell coverage-${state}`} title={`${CATEGORY_LABELS[category]} · ${stateLabel}`} aria-label={`${CATEGORY_LABELS[category]} của ${project.name}: ${stateLabel}`}><i /></Link>; })}</div>)}</div>}
+        <div className="business-panel-head"><div><h3>Độ phủ tài liệu theo dự án</h3><p>Metadata xác định ô liên quan; ô sẵn sàng chỉ hiện khi tài liệu đã duyệt, ingest xong và project_id khớp để AI truy xuất</p></div><div className="business-coverage-actions"><div className="business-coverage-legend"><span><i className="coverage-ready" />Sẵn sàng</span><span><i className="coverage-pending_review" />Chờ duyệt</span><span><i className="coverage-unavailable" />Chưa sẵn sàng</span><span><i className="coverage-missing" />Chưa có</span></div><button className="btn btn-sm btn-outline business-reclassify-button" type="button" onClick={() => setReclassificationOpen(true)}><RefreshIcon size={15} />Phân loại lại bằng AI</button></div></div>
+        {data.document_coverage.length === 0 ? <div className="business-empty">Chưa có dữ liệu dự án.</div> : <div className="business-coverage-table"><div className="business-coverage-head"><span>Dự án</span>{Object.values(CATEGORY_LABELS).map((label) => <span key={label}>{label}</span>)}</div>{data.document_coverage.map((project) => <div className="business-coverage-row" key={project.project_id}><strong>{project.name}</strong>{Object.keys(CATEGORY_LABELS).map((category) => { const state = project.categories[category] ?? "missing"; const stateLabel = COVERAGE_STATE_LABELS[state]; return <Link key={category} to={`/documents?coverage_scope=${encodeURIComponent(project.project_id)}&category=${category}`} className={`coverage-cell coverage-${state}`} title={`${CATEGORY_LABELS[category]}: ${stateLabel}`} aria-label={`${CATEGORY_LABELS[category]} của ${project.name}: ${stateLabel}`}><i /></Link>; })}</div>)}</div>}
       </section>
 
-      {detail && <aside className="business-detail-drawer" aria-live="polite"><div><div><p>Chi tiết dashboard</p><h3>{detail.title}</h3><span>{detail.subtitle}</span></div><button type="button" onClick={() => setDetail(null)} aria-label="Đóng chi tiết">×</button></div><dl>{detail.rows.map((row) => <div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}</dl></aside>}
+      {detail && <aside className="business-detail-drawer" aria-live="polite"><div><div><p>Chi tiết dashboard</p><h3>{detail.title}</h3><span>{detail.subtitle}</span></div><button type="button" onClick={() => setDetail(null)} aria-label="Đóng chi tiết"><XIcon size={16} /></button></div><dl>{detail.rows.map((row) => <div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}</dl></aside>}
 
       <LegacyReclassificationModal
         open={reclassificationOpen}

@@ -62,15 +62,15 @@ function LumiereOrientPearlSpotlight() {
           </p>
           <ul className="zone-spotlight-list">
             <li>
-              <strong>The Palma 1:</strong> tòa tháp thứ nhất, tầng 2 – 30.
+              <strong>The Palma 1:</strong> tòa tháp thứ nhất, tầng 2 - 30.
             </li>
             <li>
-              <strong>The Palma 2:</strong> tòa tháp thứ hai, tầng 2 – 30.
+              <strong>The Palma 2:</strong> tòa tháp thứ hai, tầng 2 - 30.
             </li>
           </ul>
           <p className="page-sub" style={{ maxWidth: "none" }}>
-            Căn hộ tại The Palma có diện tích từ khoảng <strong>28,6 – 93,9m²</strong> với đa dạng loại hình Studio,
-            1PN, 1PN+, 2PN, 2PN+, 3PN, Duplex, Penthouse — giá bán từ khoảng <strong>3 tỷ đồng</strong>, dự kiến bàn
+            Căn hộ tại The Palma có diện tích từ khoảng <strong>28,6 - 93,9m²</strong> với đa dạng loại hình Studio,
+            1PN, 1PN+, 2PN, 2PN+, 3PN, Duplex, Penthouse, giá bán từ khoảng <strong>3 tỷ đồng</strong>, dự kiến bàn
             giao Quý 3/2027.
           </p>
         </div>

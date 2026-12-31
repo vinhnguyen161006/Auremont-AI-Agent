@@ -159,7 +159,7 @@ export function PriceTable({ projectId }: { projectId: string }) {
     <section className="price-table-brown">
       <h3 className="price-table-brown-title">Bảng giá {detail.name}</h3>
       <p className="price-table-brown-note">
-        Bảng giá {detail.name} dưới đây chỉ là <strong>khoảng giá Min – Max</strong> được chủ đầu tư công bố để Quý
+        Bảng giá {detail.name} dưới đây chỉ là <strong>khoảng giá Min - Max</strong> được chủ đầu tư công bố để Quý
         khách hàng cân đối đưa ra quyết định đặt chỗ. Giá bán chi tiết từng căn hộ sẽ phụ thuộc vào vị trí tòa,
         khoảng tầng, hướng ban công, thời điểm ra hàng và sẽ chỉ được công bố tại thời điểm ra mắt chính thức dự án.
       </p>

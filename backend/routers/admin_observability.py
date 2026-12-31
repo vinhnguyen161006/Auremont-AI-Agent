@@ -290,7 +290,7 @@ def _budget_intents(db: Session, cutoff: datetime) -> list[IntentBucketMetric]:
         .filter(Message.sender == MessageSender.CUSTOMER, Message.created_at >= cutoff)
         .all()
     ]
-    counts = Counter({"Dưới 3 tỷ": 0, "3–5 tỷ": 0, "5–10 tỷ": 0, "Trên 10 tỷ": 0})
+    counts = Counter({"Dưới 3 tỷ": 0, "3 - 5 tỷ": 0, "5 - 10 tỷ": 0, "Trên 10 tỷ": 0})
     for content in contents:
         match = _BUDGET_PATTERN.search(content)
         if match is None:
@@ -302,9 +302,9 @@ def _budget_intents(db: Session, cutoff: datetime) -> list[IntentBucketMetric]:
         if value < 3:
             counts["Dưới 3 tỷ"] += 1
         elif value < 5:
-            counts["3–5 tỷ"] += 1
+            counts["3 - 5 tỷ"] += 1
         elif value <= 10:
-            counts["5–10 tỷ"] += 1
+            counts["5 - 10 tỷ"] += 1
         else:
             counts["Trên 10 tỷ"] += 1
     return [IntentBucketMetric(label=label, count=value) for label, value in counts.items()]

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { fetchNewsArticle, type NewsArticle } from "../api/news";
-import { ClockIcon, GlobeIcon } from "../components/Icons";
+import { ArrowLeftIcon, ClockIcon, GlobeIcon } from "../components/Icons";
 
 const TOPIC_LABELS: Record<string, string> = {
   official_update: "Thông tin chính thức",
@@ -36,12 +36,12 @@ export function NewsDetailPage() {
       .finally(() => setLoading(false));
   }, [articleId]);
 
-  if (loading) return <main className="news-detail-page"><div className="news-state">Đang tải bài viết…</div></main>;
+  if (loading) return <main className="news-detail-page"><div className="news-state">Đang tải bài viết...</div></main>;
   if (error || !article) return <main className="news-detail-page"><div className="news-state news-state--error"><p>{error || "Không tìm thấy bài viết."}</p><Link to="/news">Quay lại Tin tức</Link></div></main>;
 
   return (
     <main className="news-detail-page">
-      <Link className="news-detail-back" to="/news">← Quay lại Tin tức</Link>
+      <Link className="news-detail-back" to="/news"><ArrowLeftIcon size={15} /> Quay lại Tin tức</Link>
       <article className="news-detail-article">
         <header>
           <span className="news-topic">{TOPIC_LABELS[article.topic]}</span>

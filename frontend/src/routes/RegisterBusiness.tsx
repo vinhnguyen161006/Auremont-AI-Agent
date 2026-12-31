@@ -181,7 +181,7 @@ export function RegisterBusiness() {
               <form className="login-form" onSubmit={goToReview}>
                 <div className="register-business-chosen">
                   <span>
-                    Gói <strong>{selectedPlan.name}</strong> — {formatVnd(selectedPlan.price_per_seat_vnd)}/seat/tháng
+                    Gói <strong>{selectedPlan.name}</strong>: {formatVnd(selectedPlan.price_per_seat_vnd)}/seat/tháng
                   </span>
                   <button type="button" className="link-button" onClick={() => setStep("plan")}>
                     Đổi gói

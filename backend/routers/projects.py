@@ -216,7 +216,7 @@ def get_category_detail(project_id: str, category_slug: str, db: Session = Depen
             size_range=(
                 f"{t['size_min_sqm']} - {t['size_max_sqm']} m²"
                 if t.get("size_min_sqm") is not None and t.get("size_max_sqm") is not None
-                else "—"
+                else "-"
             ),
             price_range=(
                 f"{_billions(t['price_min'])} - {_billions(t['price_max'])}"

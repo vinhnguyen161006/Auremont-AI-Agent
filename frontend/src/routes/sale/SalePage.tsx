@@ -52,7 +52,7 @@ export function SalePage() {
                     <AuremontAvatar size={64} emotion="greeting" className="chat-landing-mascot" />
                     <h2 className="chat-empty-title">Hỏi Auremont bằng câu nói của bạn</h2>
                     <p className="chat-empty-text">
-                      Chào {username ?? "bạn"}, mô tả điều cần tra cứu — bảng giá, mặt bằng, chính sách bán hàng —
+                      Chào {username ?? "bạn"}, mô tả điều cần tra cứu (bảng giá, mặt bằng, chính sách bán hàng).
                       Auremont sẽ tự mở cuộc trò chuyện mới và trả lời kèm trích nguồn.
                     </p>
                     <ChatSuggestions onPick={startSession} />

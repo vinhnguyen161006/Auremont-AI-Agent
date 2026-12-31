@@ -131,7 +131,7 @@ export function NewsPage() {
         </div>
         <div className="news-trust-card">
           <span>QUY TRÌNH XÁC MINH</span>
-          <strong>Sale biên soạn · Admin phê duyệt</strong>
+          <strong>Sale biên soạn, Admin phê duyệt</strong>
           <p>Bản nháp và bài đang chờ duyệt không xuất hiện trên website.</p>
         </div>
       </section>
@@ -144,7 +144,7 @@ export function NewsPage() {
         </div>
         <form className="news-search" onSubmit={submitSearch}>
           <SearchIcon size={16} />
-          <input value={queryInput} onChange={(event) => setQueryInput(event.target.value)} placeholder="Tìm dự án, chủ đề…" aria-label="Tìm tin tức" />
+          <input value={queryInput} onChange={(event) => setQueryInput(event.target.value)} placeholder="Tìm dự án, chủ đề..." aria-label="Tìm tin tức" />
           <button type="submit">Tìm</button>
         </form>
       </section>
@@ -167,7 +167,7 @@ export function NewsPage() {
           </Link>
           <div className="news-section-heading"><div><span>MỚI CẬP NHẬT</span><h2>Các tin tức khác</h2></div><strong>{total} bản tin</strong></div>
           <div className="news-grid">{remaining.map((article) => <NewsCard key={article.id} article={article} />)}</div>
-          {items.length < total && <button className="news-load-more" type="button" disabled={loadingMore} onClick={() => void load(items.length)}>{loadingMore ? "Đang tải…" : "Xem thêm tin tức"}</button>}
+          {items.length < total && <button className="news-load-more" type="button" disabled={loadingMore} onClick={() => void load(items.length)}>{loadingMore ? "Đang tải..." : "Xem thêm tin tức"}</button>}
         </>
       )}
     </main>

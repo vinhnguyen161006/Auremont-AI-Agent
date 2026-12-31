@@ -173,16 +173,16 @@ function MetropolitanSpotlight() {
           </p>
           <ul className="zone-spotlight-list zone-spotlight-list--light">
             <li>
-              <strong>The Beverly:</strong> 4 tòa (BE1 – BE4)
+              <strong>The Beverly:</strong> 4 tòa (BE1 - BE4)
             </li>
             <li>
-              <strong>The London:</strong> 3 tòa (LD1 – LD3)
+              <strong>The London:</strong> 3 tòa (LD1 - LD3)
             </li>
             <li>
               <strong>The Paris:</strong> 5 tòa (PR1, PR2, PR3, PR5, PR6)
             </li>
             <li>
-              <strong>The Zurich:</strong> 3 tòa (ZR1 – ZR3)
+              <strong>The Zurich:</strong> 3 tòa (ZR1 - ZR3)
             </li>
           </ul>
           <p className="page-sub zone-spotlight-text--light" style={{ maxWidth: "none" }}>
@@ -296,7 +296,7 @@ export function TheMetropolitanZone() {
         <FloorPlanTabs title="Tổng mặt bằng & Tiện ích The Beverly" tabs={BEVERLY_MASTER_PLANS} />
         <AmenityPhotoBanner
           title="Tiện ích nội khu The Beverly"
-          paragraphs={["Bể bơi Santa Monica, game room, gym & sauna cùng chuỗi sân chơi và vườn đọc sách phục vụ cư dân bốn toà BE1 – BE4."]}
+          paragraphs={["Bể bơi Santa Monica, game room, gym & sauna cùng chuỗi sân chơi và vườn đọc sách phục vụ cư dân bốn toà BE1 - BE4."]}
           photos={BEVERLY_AMENITY_PHOTOS}
         />
       </div>
@@ -322,7 +322,7 @@ export function TheMetropolitanZone() {
         />
         <AmenityPhotoBanner
           title="Tiện ích nội khu The London"
-          paragraphs={["Ba toà LD1 – LD3 chia sẻ hệ tiện ích gồm phòng gym, phòng karaoke và khu vui chơi trẻ em."]}
+          paragraphs={["Ba toà LD1 - LD3 chia sẻ hệ tiện ích gồm phòng gym, phòng karaoke và khu vui chơi trẻ em."]}
           photos={LONDON_AMENITY_PHOTOS}
         />
       </div>

@@ -98,7 +98,7 @@ export function Login() {
                 id="password"
                 type={showPwd ? "text" : "password"}
                 className="login-input login-input--pwd"
-                placeholder="••••••••"
+                placeholder="Nhập mật khẩu"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete="current-password"

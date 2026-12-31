@@ -5,6 +5,7 @@ import { ChevronLeftIcon, ChevronRightIcon, HomeIcon } from "../components/Icons
 import { ZONES } from "./sale/inventory/registry";
 import { markCameFromChat } from "../components/BackToChatButton";
 import { useCarouselActiveIndex } from "../hooks/useCarouselActiveIndex";
+import { plainAiText } from "../utils/plainAiText";
 
 interface Props {
   listings: PropertyListing[];
@@ -287,9 +288,9 @@ function ListingCardSlide({ listing, brokenUrls, onBroken, onZoom }: SlideProps)
       <p className="listing-card-title">{listing.project_name}</p>
       {listing.unit_code && <p className="listing-card-unit-code">{listing.unit_code}</p>}
       <p className="listing-card-meta">
-        {listing.unit_type} · {listing.area_range}
+        {listing.unit_type}, {plainAiText(listing.area_range)}
       </p>
-      <p className="listing-card-price">{listing.price_range}</p>
+      <p className="listing-card-price">{plainAiText(listing.price_range)}</p>
       {listing.amenities.length > 0 && (
         <div className="listing-card-amenities">
           {listing.amenities.map((amenity) => (

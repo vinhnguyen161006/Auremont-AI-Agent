@@ -294,7 +294,7 @@ export function DocumentReviewTab() {
       </div>
 
       {loading ? (
-        <div className="empty-state"><LoaderIcon size={24} className="icon-spin" /><p>Đang tải tài liệu…</p></div>
+        <div className="empty-state"><LoaderIcon size={24} className="icon-spin" /><p>Đang tải tài liệu...</p></div>
       ) : documents.length === 0 ? (
         <div className="empty-state"><div className="empty-state-icon"><InboxIcon size={26} /></div><p>Chưa có tài liệu nào đã ingest xong.</p></div>
       ) : (
@@ -312,7 +312,7 @@ export function DocumentReviewTab() {
                 return <button className={`review-item ${selected?.id === document.id ? "review-item--active" : ""}`} type="button" key={document.id} onClick={() => select(document)} title={document.title}>
                   <span className="review-item-heading"><span className="data-row-title">{displayName.name}</span>{displayName.extension ? <span className="review-file-type">{displayName.extension}</span> : null}</span>
                   <span className="data-row-meta">
-                    {(document.categories.length ? document.categories : [document.category]).map((category) => CATEGORIES.find(([key]) => key === category)?.[1] ?? "Khác").join(" + ")} · {document.classification_confidence !== null ? `${Math.round(document.classification_confidence * 100)}%` : "Chưa rõ"} · {document.review_status === "pending" ? "Cần duyệt" : "Đã duyệt"}
+                    {(document.categories.length ? document.categories : [document.category]).map((category) => CATEGORIES.find(([key]) => key === category)?.[1] ?? "Khác").join(" + ")} | {document.classification_confidence !== null ? `${Math.round(document.classification_confidence * 100)}%` : "Chưa rõ"} | {document.review_status === "pending" ? "Cần duyệt" : "Đã duyệt"}
                   </span>
                 </button>;
               })}
@@ -324,8 +324,8 @@ export function DocumentReviewTab() {
               <div className="business-panel-head review-editor-head"><div><h3 title={selected.title}>{selectedDisplayName?.name}</h3><p>Đối chiếu đề xuất AI với nội dung nguồn trước khi duyệt.</p></div><div className="review-editor-actions">{selected.file_path ? <button className="btn btn-sm btn-outline" type="button" disabled={openingSource} onClick={() => void openSource()}>{openingSource ? <LoaderIcon size={14} className="icon-spin" /> : <ExternalLinkIcon size={14} />} Mở tài liệu gốc</button> : null}<span className="ops-caption-badge">Document #{selected.id}</span></div></div>
               <p className="review-original-name">Tên tệp gốc: <code>{selected.title}</code></p>
               <p className="review-reason">
-                Project: <strong>{selected.project_id ?? "Chưa xác định"}</strong> · Bộ phân loại: <strong>{selected.classification_version ?? "Legacy"}</strong>
-                {selected.classification_requires_admin_review ? " · LLM yêu cầu Admin kiểm tra" : ""}
+                Project: <strong>{selected.project_id ?? "Chưa xác định"}</strong> | Bộ phân loại: <strong>{selected.classification_version ?? "Legacy"}</strong>
+                {selected.classification_requires_admin_review ? " | LLM yêu cầu Admin kiểm tra" : ""}
               </p>
               {selected.classification_reason && <p className="review-reason">Đề xuất hệ thống: {selected.classification_reason}</p>}
               <p className="review-reason">
@@ -361,7 +361,7 @@ export function DocumentReviewTab() {
               <div className="review-multi-category">
                 <div className="review-multi-category-head"><strong>Nội dung có trong tài liệu</strong><span>Tự động tổng hợp từ nhãn của từng section; loại chính luôn được giữ.</span></div>
                 <div className="review-category-options">
-                  {draft.categories.map((value) => <span key={value} className="is-selected">{CATEGORIES.find(([key]) => key === value)?.[1] ?? value}{value === draft.category ? " · Chính" : ""}</span>)}
+                  {draft.categories.map((value) => <span key={value} className="is-selected">{CATEGORIES.find(([key]) => key === value)?.[1] ?? value}{value === draft.category ? " (Chính)" : ""}</span>)}
                 </div>
               </div>
 
@@ -369,7 +369,7 @@ export function DocumentReviewTab() {
                 <div className="review-multi-category-head"><strong>Phân loại theo section</strong><span>Mỗi phần chỉ embedding một lần với category riêng.</span></div>
                 <div className="review-section-list">
                   {draft.section_classifications.map((section: DocumentSectionClassification) => <article key={section.section_index} className="review-section-item">
-                    <div><strong>Section #{section.section_index + 1}{section.page ? ` · Trang ${section.page}` : ""}</strong><span>{section.content_type === "table" ? "Bảng" : "Văn bản"} · {Math.round(section.confidence * 100)}%</span></div>
+                    <div><strong>Section #{section.section_index + 1}{section.page ? `, trang ${section.page}` : ""}</strong><span>{section.content_type === "table" ? "Bảng" : "Văn bản"} | {Math.round(section.confidence * 100)}%</span></div>
                     <select value={section.category} onChange={(event) => updateSectionCategory(section.section_index, event.target.value as DocumentCategory)}>{CATEGORIES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
                     <p>{section.excerpt || section.reason || "Không có nội dung xem trước."}</p>
                   </article>)}

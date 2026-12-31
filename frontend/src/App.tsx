@@ -42,7 +42,7 @@ const NewsWorkspacePage = lazyPage(() => import("./routes/NewsWorkspacePage"), "
 
 const pageFallback = (
   <p className="empty-state" role="status">
-    Đang tải…
+    Đang tải...
   </p>
 );
 

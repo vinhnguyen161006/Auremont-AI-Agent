@@ -41,7 +41,7 @@ export function Footer() {
 
         <div className="site-footer-col site-footer-contact">
           <h4>Liên hệ</h4>
-          <p className="site-footer-note">Thông tin bên dưới là placeholder — cập nhật khi có dữ liệu thật.</p>
+          <p className="site-footer-note">Thông tin bên dưới là dữ liệu mẫu, sẽ cập nhật khi có dữ liệu thật.</p>
           <div className="site-footer-fact">
             <span>Hotline / Zalo</span>
             <strong>Đang cập nhật</strong>
@@ -52,7 +52,7 @@ export function Footer() {
           </div>
           <div className="site-footer-fact">
             <span>Giờ hỗ trợ</span>
-            <strong>08:30 – 21:00 hằng ngày</strong>
+            <strong>08:30 - 21:00 hằng ngày</strong>
           </div>
         </div>
       </div>

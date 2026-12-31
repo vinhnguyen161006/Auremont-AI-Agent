@@ -44,7 +44,7 @@ export function GroupCard({ group, projectsById }: Props) {
         </div>
         <h3 className="project-card-title">{group.name}</h3>
         <p className="project-card-desc">
-          {group.projects.length > 1 ? group.projects.map((p) => p.name).join(" · ") : "Xem chi tiết"}
+          {group.projects.length > 1 ? group.projects.map((p) => p.name).join(", ") : "Xem chi tiết"}
         </p>
         {priceLine && (
           <div className="project-card-footer">

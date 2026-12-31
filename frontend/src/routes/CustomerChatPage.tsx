@@ -287,7 +287,7 @@ export function CustomerChatPage({ mode = "ai" }: { mode?: CustomerChatMode } = 
           if (reply.gate) setGate(reply.gate);
         }
       } catch {
-        setError("Tạm thời không gửi được câu hỏi — vui lòng thử lại.");
+        setError("Tạm thời không gửi được câu hỏi. Vui lòng thử lại.");
       } finally {
         setLoading(false);
       }
@@ -316,7 +316,7 @@ export function CustomerChatPage({ mode = "ai" }: { mode?: CustomerChatMode } = 
       // back; go straight through in that case instead of making the customer click again.
       if (reply.status === "sale_handling") navigate("/chat/tu-van");
     } catch {
-      setError("Tạm thời không kết nối được chuyên viên — vui lòng thử lại.");
+      setError("Tạm thời không kết nối được chuyên viên. Vui lòng thử lại.");
     } finally {
       setRequestingHuman(false);
     }
@@ -362,7 +362,7 @@ export function CustomerChatPage({ mode = "ai" }: { mode?: CustomerChatMode } = 
       // rendered below, cleared once the customer sends a message or re-requests a Sale.
       setJustReturnedToAi(true);
     } catch {
-      setError("Tạm thời không quay lại được — vui lòng thử lại.");
+      setError("Tạm thời không quay lại được. Vui lòng thử lại.");
     } finally {
       setReturningToAi(false);
     }
@@ -385,7 +385,7 @@ export function CustomerChatPage({ mode = "ai" }: { mode?: CustomerChatMode } = 
       setSessionStatus("bot_handling");
       setJustReturnedToAi(false);
     } catch {
-      setError("Tạm thời chưa xóa được lịch sử trò chuyện — vui lòng thử lại.");
+      setError("Tạm thời chưa xóa được lịch sử trò chuyện. Vui lòng thử lại.");
     } finally {
       setClearingHistory(false);
     }
@@ -492,7 +492,7 @@ export function CustomerChatPage({ mode = "ai" }: { mode?: CustomerChatMode } = 
       {!isHumanMode && liveStatus === "waiting_sale" && (
         <div className="chat-live-banner chat-live-banner--waiting">
           <ClockIcon size={15} />
-          <span>Đang kết nối chuyên viên tư vấn — bạn vẫn có thể tiếp tục hỏi Auremont AI ở đây.</span>
+          <span>Đang kết nối chuyên viên tư vấn. Bạn vẫn có thể tiếp tục hỏi Auremont AI ở đây.</span>
         </div>
       )}
       {!isHumanMode && liveStatus === "sale_handling" && (
@@ -608,7 +608,7 @@ export function CustomerChatPage({ mode = "ai" }: { mode?: CustomerChatMode } = 
                 <div className="chat-bubble-wrap">
                   {isSaleAgent && <span className="chat-sale-label">Chuyên viên tư vấn</span>}
                   <div className={`chat-bubble ${isUser ? "chat-bubble--user" : "chat-bubble--bot"}`}>
-                    <MessageContent content={m.content} className="chat-bubble-text" />
+                    <MessageContent content={m.content} fromAi={m.sender === "agent"} className="chat-bubble-text" />
 
                     {/* No source citations here, by design — that's a Sale-facing feature
                         (checking which internal doc backs an answer), not something a customer
@@ -696,7 +696,7 @@ export function CustomerChatPage({ mode = "ai" }: { mode?: CustomerChatMode } = 
               {loading ? <LoaderIcon size={18} className="icon-spin" /> : <SendIcon size={18} />}
             </button>
           </div>
-          <p className="chat-input-hint">Enter để gửi · Shift + Enter để xuống dòng</p>
+          <p className="chat-input-hint">Enter để gửi, Shift + Enter để xuống dòng</p>
         </form>
       </div>
 

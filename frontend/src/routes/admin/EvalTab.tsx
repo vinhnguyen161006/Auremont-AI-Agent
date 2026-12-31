@@ -9,7 +9,6 @@ import {
   ClockIcon,
   RefreshIcon,
   ShieldCheckIcon,
-  SparklesIcon,
   XIcon,
 } from "../../components/Icons";
 
@@ -110,7 +109,7 @@ function metricLabel(name: string): string {
 }
 
 function percent(value: number | null): string {
-  return value == null ? "—" : `${Math.round(value * 100)}%`;
+  return value == null ? "-" : `${Math.round(value * 100)}%`;
 }
 
 function scoreTone(value: number | null): "success" | "warning" | "danger" {
@@ -126,7 +125,7 @@ function formatGeneratedAt(value: string | null): string {
 }
 
 function formatLatency(value: number | null): string {
-  return value == null ? "—" : `${Math.round(value).toLocaleString("vi-VN")} ms`;
+  return value == null ? "-" : `${Math.round(value).toLocaleString("vi-VN")} ms`;
 }
 
 function QualityGauge({ label, value, description }: { label: string; value: number | null; description: string }) {
@@ -136,7 +135,7 @@ function QualityGauge({ label, value, description }: { label: string; value: num
   return (
     <article className={`eval-gauge ${tone}`}>
       <div className="eval-gauge-ring" style={{ "--score": `${score * 3.6}deg` } as CSSProperties}>
-        <div><strong>{value == null ? "—" : `${score}%`}</strong><span>trung bình</span></div>
+        <div><strong>{value == null ? "-" : `${score}%`}</strong><span>trung bình</span></div>
       </div>
       <div className="eval-gauge-copy"><h3>{label}</h3><p>{description}</p><span>Nguồn: Verifier Agent</span></div>
     </article>
@@ -237,7 +236,7 @@ export function EvalTab() {
       <div className="admin-metric-grid admin-workspace-metrics">
         <AdminMetricCard label="Bám sát nguồn" value={percent(scores?.faithfulness_avg ?? null)} hint="Live Evaluation" icon={<ShieldCheckIcon size={20} />} tone={scoreTone(scores?.faithfulness_avg ?? null)} tooltip="Điểm trung bình từ Verifier Agent trên các câu trả lời thực tế." />
         <AdminMetricCard label="Độ liên quan" value={percent(scores?.answer_relevancy_avg ?? null)} hint="Live Evaluation" icon={<ChartIcon size={20} />} tone={scoreTone(scores?.answer_relevancy_avg ?? null)} tooltip="Mức độ câu trả lời đáp ứng đúng trọng tâm câu hỏi." />
-        <AdminMetricCard label="DeepEval quality gate" value={percent(deepGateRate)} hint={deepReport ? `${deepReport.passed}/${deepReport.runs} lượt đạt toàn bộ` : "Golden cases"} icon={<SparklesIcon size={20} />} tone={scoreTone(deepGateRate)} tooltip="Tỷ lệ vượt qua các gate xác định (Đủ thông tin bắt buộc, Không có nội dung cấm, Kỷ luật gợi ý căn). Đây là con số đáng tin cậy nhất vì không do LLM chấm." />
+        <AdminMetricCard label="DeepEval quality gate" value={percent(deepGateRate)} hint={deepReport ? `${deepReport.passed}/${deepReport.runs} lượt đạt toàn bộ` : "Golden cases"} icon={<ShieldCheckIcon size={20} />} tone={scoreTone(deepGateRate)} tooltip="Tỷ lệ vượt qua các gate xác định (Đủ thông tin bắt buộc, Không có nội dung cấm, Kỷ luật gợi ý căn). Đây là con số đáng tin cậy nhất vì không do LLM chấm." />
         <AdminMetricCard label="Pipeline pass rate" value={percent(pipelineReport?.pass_rate ?? null)} hint={pipelineReport ? `${pipelineReport.passed}/${pipelineReport.runs} trace đạt` : "Deterministic graders"} icon={<ActivityIcon size={20} />} tone={scoreTone(pipelineReport?.pass_rate ?? null)} tooltip="Tỷ lệ trace vượt qua các grader grounding, tool-call, retry và latency." />
       </div>
 
@@ -252,7 +251,7 @@ export function EvalTab() {
 
         <section className="business-panel admin-ui-panel eval-priority-panel">
           <div className="business-panel-head"><div><h3>Ưu tiên cải thiện</h3><p>Các câu trả lời nhận feedback tiêu cực từ Sale.</p></div><span className={`admin-count-badge ${failed.length ? "is-danger" : ""}`}>{failed.length} câu</span></div>
-          {loading && !scores ? <div className="admin-empty compact">Đang tải điểm đánh giá…</div> : failed.length === 0 ? (
+          {loading && !scores ? <div className="admin-empty compact">Đang tải điểm đánh giá...</div> : failed.length === 0 ? (
             <div className="ops-empty-state compact"><CheckIcon size={24} /><strong>Chưa có câu hỏi thất bại</strong><span>Feedback tiêu cực mới sẽ xuất hiện tại đây.</span></div>
           ) : (
             <div className="eval-failed-list">
@@ -268,21 +267,21 @@ export function EvalTab() {
 
       <section className="business-panel admin-ui-panel eval-report-panel">
         <div className="business-panel-head">
-          <div><h3>DeepEval · Golden cases</h3><p>LLM-as-judge và quality gate xác định trên bộ câu hỏi chuẩn.</p></div>
+          <div><h3>DeepEval: Golden cases</h3><p>LLM-as-judge và quality gate xác định trên bộ câu hỏi chuẩn.</p></div>
           <span className={`eval-report-status ${deepReport?.complete ? "is-ready" : "is-warning"}`}>{deepReport ? (deepReport.complete ? "Hoàn tất" : "Chưa đủ cases") : "Chưa có report"}</span>
         </div>
-        {!deepReport ? <ArtifactEmpty message={deepArtifact?.message ?? null} icon={<SparklesIcon size={25} />} /> : (
+        {!deepReport ? <ArtifactEmpty message={deepArtifact?.message ?? null} icon={<ChartIcon size={25} />} /> : (
           <>
             <div className="eval-report-meta">
               <span><ClockIcon size={14} />{formatGeneratedAt(deepArtifact?.generated_at ?? null)}</span>
-              <span>Answer: <strong>{deepReport.answer_model || "—"}</strong></span>
-              <span>Judge: <strong>{deepReport.judge_model || "—"}</strong></span>
+              <span>Answer: <strong>{deepReport.answer_model || "-"}</strong></span>
+              <span>Judge: <strong>{deepReport.judge_model || "-"}</strong></span>
               <span>{deepReport.independent_judge ? "Judge độc lập" : "Judge cùng model"}</span>
             </div>
             {selfGraded ? (
               <div className="alert alert-warning">
-                Judge dùng chung model với model sinh câu trả lời ({deepReport.answer_model || "—"}), nên các metric
-                LLM-as-judge bên dưới đo mức độ tự nhất quán chứ không phải chất lượng — mô hình từng chấm 1.00 cho
+                Judge dùng chung model với model sinh câu trả lời ({deepReport.answer_model || "-"}), nên các metric
+                LLM-as-judge bên dưới đo mức độ tự nhất quán chứ không phải chất lượng. Mô hình từng chấm 1.00 cho
                 câu trả lời có lỗi đã xác nhận. Hãy căn cứ vào các gate xác định (Deterministic) và chạy lại với
                 <code> --judge-model</code> khác để có ý kiến độc lập.
               </div>
@@ -305,7 +304,7 @@ export function EvalTab() {
                 <h4>Cases cần chú ý</h4>
                 {deepCasesNeedingAttention.length === 0 ? <div className="ops-empty-state compact"><CheckIcon size={22} /><strong>Tất cả case đều đạt</strong></div> : (
                   <div className="eval-case-list">
-                    {deepCasesNeedingAttention.map(([caseId, stats]) => <div key={caseId}><span>{stats.flaky ? "Flaky" : "Fail"}</span><strong>{caseId}</strong><em>{stats.passed}/{stats.attempts} đạt · {percent(stats.pass_rate)}</em></div>)}
+                    {deepCasesNeedingAttention.map(([caseId, stats]) => <div key={caseId}><span>{stats.flaky ? "Flaky" : "Fail"}</span><strong>{caseId}</strong><em>{stats.passed}/{stats.attempts} đạt, {percent(stats.pass_rate)}</em></div>)}
                   </div>
                 )}
               </div>

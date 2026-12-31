@@ -97,7 +97,7 @@ export function PricingSection() {
             Trả theo số Sale đang dùng
           </h2>
           <p className="business-pricing-subtitle">
-            Mọi gói đều có toàn bộ tính năng AI. Không tính theo tổng hội thoại toàn công ty —
+            Mọi gói đều có toàn bộ tính năng AI. Không tính theo tổng hội thoại toàn công ty:
             chi phí tăng đúng theo quy mô đội ngũ thực tế, chỉ khác nhau về hạn mức và mức hỗ trợ.
           </p>
         </header>

@@ -216,7 +216,7 @@ function toPricingRow(row: ApiPricingRow): ProjectPricingRow {
   const sizeRange =
     row.size_min_sqm != null && row.size_max_sqm != null
       ? `${row.size_min_sqm} - ${row.size_max_sqm} m²`
-      : row.size_note ?? "—";
+      : row.size_note ?? "-";
   const priceRange =
     row.price_min != null && row.price_max != null
       ? `${billions(row.price_min)} - ${billions(row.price_max)}`

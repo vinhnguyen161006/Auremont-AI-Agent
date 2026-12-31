@@ -1,14 +1,17 @@
 import type { ReactNode } from "react";
+import { plainAiText } from "../utils/plainAiText";
 
 interface MessageContentProps {
   content: string;
   className?: string;
+  /** Clean generated text; what a person typed is always shown as typed. */
+  fromAi?: boolean;
 }
 
 const LIST_ITEM = /^(?:[-•]\s+|\d+[.)]\s+)(.+)$/;
 
 /** Render the assistant's safe plain-text bullets as a semantic, scannable list. */
-export function MessageContent({ content, className = "" }: MessageContentProps) {
+export function MessageContent({ content, className = "", fromAi = false }: MessageContentProps) {
   const nodes: ReactNode[] = [];
   let listItems: string[] = [];
 
@@ -25,7 +28,7 @@ export function MessageContent({ content, className = "" }: MessageContentProps)
     );
   };
 
-  for (const rawLine of content.replace(/\r\n/g, "\n").split("\n")) {
+  for (const rawLine of (fromAi ? plainAiText(content) : content).replace(/\r\n/g, "\n").split("\n")) {
     const line = rawLine.trim();
     if (!line) {
       flushList();

@@ -78,7 +78,7 @@ export function SalesManagementPage() {
       sales: [...current.sales, sale].sort((left, right) => left.username.localeCompare(right.username, "vi")),
     } : current);
     setError(null);
-    setNotice(`Đã tạo tài khoản Sale “${sale.username}” thành công.`);
+    setNotice(`Đã tạo tài khoản Sale "${sale.username}" thành công.`);
     setCreateOpen(false);
     void load();
   }, [load]);
@@ -112,7 +112,7 @@ export function SalesManagementPage() {
 
       {error && <div className="alert alert-danger">{error}</div>}
       {notice ? <div className="alert alert-success" role="status">{notice}</div> : null}
-      {!board ? <div className="admin-empty">Đang tải bảng điều phối Sale…</div> : (
+      {!board ? <div className="admin-empty">Đang tải bảng điều phối Sale...</div> : (
         <>
           <div className="admin-metric-grid">
             <AdminMetricCard label="Tài khoản Sale" value={board.summary.total_sales} hint={`${board.summary.active_accounts} đang kích hoạt`} icon={<UsersIcon size={20} />} tooltip="Tổng tài khoản Sale hợp lệ trong hệ thống." />
@@ -160,9 +160,9 @@ export function SalesManagementPage() {
             {board.live_sessions.length === 0 ? <div className="admin-empty compact">Không có khách chờ hoặc phiên live đang hoạt động.</div> : (
               <div className="routing-list">{board.live_sessions.map((session) => (
                 <article className="routing-row" key={session.session_id}>
-                  <div className="routing-customer"><strong>{session.customer_label}</strong><span>#{session.session_id} · {session.project_id ?? "Chưa chọn dự án"}</span><p>{session.last_message_preview || "Chưa có tin nhắn"}</p></div>
+                  <div className="routing-customer"><strong>{session.customer_label}</strong><span>#{session.session_id} | {session.project_id ?? "Chưa chọn dự án"}</span><p>{session.last_message_preview || "Chưa có tin nhắn"}</p></div>
                   <span className={`status-chip status-chip--${session.status === "waiting_sale" ? "warning" : "success"}`}>{session.status === "waiting_sale" ? "Đang chờ" : `Đang cùng ${session.current_sale_name ?? "Sale"}`}</span>
-                  <div className="routing-action"><select value={assignments[session.session_id] ?? ""} onChange={(event) => setAssignments((prev) => ({ ...prev, [session.session_id]: event.target.value }))}><option value="">Chọn Sale nhận khách</option>{board.sales.filter((sale) => sale.is_active).map((sale) => <option key={sale.id} value={sale.id}>{sale.username} · {sale.presence}</option>)}</select><button className="btn btn-sm btn-primary" type="button" disabled={!assignments[session.session_id] || busyKey === `session-${session.session_id}`} onClick={() => void reassign(session.session_id)}>Chuyển khách</button></div>
+                  <div className="routing-action"><select value={assignments[session.session_id] ?? ""} onChange={(event) => setAssignments((prev) => ({ ...prev, [session.session_id]: event.target.value }))}><option value="">Chọn Sale nhận khách</option>{board.sales.filter((sale) => sale.is_active).map((sale) => <option key={sale.id} value={sale.id}>{sale.username} ({sale.presence})</option>)}</select><button className="btn btn-sm btn-primary" type="button" disabled={!assignments[session.session_id] || busyKey === `session-${session.session_id}`} onClick={() => void reassign(session.session_id)}>Chuyển khách</button></div>
                 </article>
               ))}</div>
             )}

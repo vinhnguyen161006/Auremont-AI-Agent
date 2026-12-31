@@ -103,8 +103,8 @@ export function DocumentRelationsTab() {
       <section className="review-form business-panel admin-ui-panel relation-create-panel">
         <div className="business-panel-head"><div><h3>Tạo quan hệ mới</h3><p>Chọn chiều phiên bản chính xác trước khi gửi duyệt.</p></div><span className="ops-caption-badge">New relation</span></div>
         <div className="review-grid">
-          <label>Tài liệu mới<select value={sourceId} onChange={(event) => setSourceId(event.target.value)}><option value="">— Chọn tài liệu —</option>{documents.map((doc) => <option key={doc.id} value={doc.id}>{doc.title}</option>)}</select></label>
-          <label>Tài liệu cũ<select value={targetId} onChange={(event) => setTargetId(event.target.value)}><option value="">— Chọn tài liệu —</option>{documents.filter((doc) => String(doc.id) !== sourceId).map((doc) => <option key={doc.id} value={doc.id}>{doc.title}</option>)}</select></label>
+          <label>Tài liệu mới<select value={sourceId} onChange={(event) => setSourceId(event.target.value)}><option value="">Chọn tài liệu</option>{documents.map((doc) => <option key={doc.id} value={doc.id}>{doc.title}</option>)}</select></label>
+          <label>Tài liệu cũ<select value={targetId} onChange={(event) => setTargetId(event.target.value)}><option value="">Chọn tài liệu</option>{documents.filter((doc) => String(doc.id) !== sourceId).map((doc) => <option key={doc.id} value={doc.id}>{doc.title}</option>)}</select></label>
           <label>Loại quan hệ<select value={relationType} onChange={(event) => setRelationType(event.target.value as DocumentRelationType)}>{RELATIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
           <label>Phạm vi / ghi chú<input value={scopeNote} onChange={(event) => setScopeNote(event.target.value)} placeholder="Ví dụ: chỉ áp dụng phân khu The Beverly" /></label>
         </div>

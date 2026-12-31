@@ -50,9 +50,9 @@ const FILTERS: Array<{ value: RequestStatus | "all"; label: string }> = [
 ];
 
 function formatDate(value: string | null): string {
-  if (!value) return "—";
+  if (!value) return "-";
   const parsed = new Date(value);
-  return Number.isNaN(parsed.getTime()) ? "—" : parsed.toLocaleString("vi-VN");
+  return Number.isNaN(parsed.getTime()) ? "-" : parsed.toLocaleString("vi-VN");
 }
 
 export function BillingRequestsTab() {
@@ -156,7 +156,7 @@ export function BillingRequestsTab() {
 
       <section className="business-panel admin-ui-panel">
         {loading && rows.length === 0 ? (
-          <div className="admin-empty compact">Đang tải yêu cầu…</div>
+          <div className="admin-empty compact">Đang tải yêu cầu...</div>
         ) : rows.length === 0 ? (
           <div className="ops-empty-state compact">
             <CheckIcon size={24} />
@@ -184,7 +184,7 @@ export function BillingRequestsTab() {
                       <strong>{row.company_name}</strong>
                       <br />
                       <small>
-                        {row.contact_name} · {row.contact_email}
+                        {row.contact_name} | {row.contact_email}
                       </small>
                     </td>
                     <td>{row.plan_id}</td>
@@ -243,7 +243,7 @@ export function BillingRequestsTab() {
             <div>
               <dt>Gói / seat</dt>
               <dd>
-                {selected.plan_id} · {selected.seats} seat
+                {selected.plan_id} | {selected.seats} seat
               </dd>
             </div>
             <div>
@@ -256,11 +256,11 @@ export function BillingRequestsTab() {
             </div>
             <div>
               <dt>Mã số thuế</dt>
-              <dd>{selected.tax_code ?? "—"}</dd>
+              <dd>{selected.tax_code ?? "-"}</dd>
             </div>
             <div>
               <dt>Địa chỉ hoá đơn</dt>
-              <dd>{selected.billing_address ?? "—"}</dd>
+              <dd>{selected.billing_address ?? "-"}</dd>
             </div>
             {selected.note ? (
               <div>

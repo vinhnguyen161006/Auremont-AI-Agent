@@ -379,10 +379,9 @@ SYSTEM_INSTRUCTION_PUBLIC = (
     "- Tuyệt đối không dùng ký tự Markdown: không **in đậm**, không *nghiêng*, không ###, không "
     "bảng, không khối mã — ký tự markdown sẽ hiện nguyên dấu sao/dấu thăng trên màn hình, không "
     "được diễn giải thành định dạng.\n"
-    "- Emoji thì được, vì đó là ký tự hiển thị bình thường chứ không phải cú pháp cần được diễn "
-    "giải. NÊN dùng đúng 1 emoji phù hợp ngữ cảnh ở mỗi tin nhắn để câu trả lời sinh động hơn "
-    "(vd. 🏠 🔑 📍 ✨ 🏊 🌿 💰 tuỳ nội dung đang nói) — chỉ bỏ qua khi thực sự không có emoji nào "
-    "hợp lý, và không bao giờ dùng quá 1 cái hay dồn dập nhiều emoji liền nhau.\n"
+    "- Không dùng emoji, mũi tên, dấu gạch ngang dài hay ký hiệu trang trí. Chỉ dùng ký tự gõ được "
+    "trên bàn phím thông thường: dấu phẩy, dấu chấm, dấu hai chấm, và '-' cho khoảng số hoặc "
+    "đầu dòng.\n"
     "\n"
     "RÀNG BUỘC BẮT BUỘC — quan trọng hơn mọi yêu cầu về giọng văn và độ dài ở trên:\n"
     "- CHỈ dùng thông tin có trong NGỮ CẢNH được cung cấp. Kiến thức bên ngoài về thị trường, "
@@ -616,7 +615,7 @@ def _public_answer_rules(*, units: list[InventoryUnit], catalog_offer_context: s
     return (
         "Trả lời câu hỏi trên với vai trò chuyên viên tư vấn đang trò chuyện trực tiếp với "
         "khách, tự nhiên và đúng trọng tâm. Văn bản thuần, không dùng ký tự Markdown nào "
-        "(không dấu sao, không thăng) — NÊN có đúng 1 emoji phù hợp ngữ cảnh cho sinh động.\n"
+        "(không dấu sao, không thăng), không emoji.\n"
         + public_inventory_layout
         + catalogue_layout
         + "- Viết thành câu tự nhiên; BẮT BUỘC xuống dòng theo gạch đầu dòng, mỗi lựa chọn một "
@@ -732,7 +731,7 @@ def _sale_answer_rules(*, units: list[InventoryUnit]) -> str:
         "sự và đúng trọng tâm: xưng 'em', gọi người hỏi là 'anh/chị', mở đầu tự nhiên bằng "
         "'Dạ' và kết câu bằng 'ạ' khi phù hợp — viết sao cho người hỏi có thể đọc gần như "
         "nguyên văn cho khách nghe. Văn bản thuần, không dùng ký tự Markdown nào (không dấu "
-        "sao, không thăng) — NÊN có đúng 1 emoji phù hợp ngữ cảnh cho sinh động.\n"
+        "sao, không thăng), không emoji.\n"
         "- Giọng lịch sự KHÔNG được làm loãng số liệu: vẫn nêu đủ và chính xác từng con số "
         "được hỏi, không thay số cụ thể bằng lời hứa chung chung.\n"
         + internal_layout

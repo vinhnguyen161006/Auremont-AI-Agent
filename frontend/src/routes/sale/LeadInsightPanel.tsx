@@ -6,15 +6,16 @@ import {
   ClockIcon,
   CopyIcon,
   FlameIcon,
+  InfoIcon,
   PhoneIcon,
-  SparklesIcon,
   TargetIcon,
   UserIcon,
 } from "../../components/Icons";
+import { plainAiText } from "../../utils/plainAiText";
 
 const TIER_META: Record<LeadTier, { label: string; subtitle: string; icon: React.ReactNode }> = {
-  hot: { label: "HOT", subtitle: "Rất sẵn sàng — nên liên hệ ngay", icon: <FlameIcon size={22} /> },
-  warm: { label: "WARM", subtitle: "Đang cân nhắc — nên theo dõi sát", icon: <TargetIcon size={20} /> },
+  hot: { label: "HOT", subtitle: "Rất sẵn sàng, nên liên hệ ngay", icon: <FlameIcon size={22} /> },
+  warm: { label: "WARM", subtitle: "Đang cân nhắc, nên theo dõi sát", icon: <TargetIcon size={20} /> },
   cold: { label: "COLD", subtitle: "Mới bắt đầu tìm hiểu", icon: <TargetIcon size={20} /> },
 };
 
@@ -184,8 +185,8 @@ export function LeadInsightPanel({ lead, loading }: Props) {
 
         {lead.llm_reason && (
           <div className="lead-panel-ai-note">
-            <SparklesIcon size={14} />
-            <p>{lead.llm_reason}</p>
+            <InfoIcon size={14} />
+            <p>{plainAiText(lead.llm_reason)}</p>
           </div>
         )}
 
@@ -208,7 +209,7 @@ export function LeadInsightPanel({ lead, loading }: Props) {
         <div className="lead-panel-meta">
           <ClockIcon size={12} />
           <span>
-            Đã hỏi {lead.turn_count} lượt · Chấm lúc {formatScoredAt(lead.scored_at)}
+            Đã hỏi {lead.turn_count} lượt, chấm lúc {formatScoredAt(lead.scored_at)}
           </span>
         </div>
       </div>

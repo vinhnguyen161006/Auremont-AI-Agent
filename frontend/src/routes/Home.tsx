@@ -11,10 +11,10 @@ import {
   ArrowRightIcon,
   ChatIcon,
   DatabaseIcon,
+  FileTextIcon,
   LayersIcon,
   SearchIcon,
   ShieldCheckIcon,
-  SparklesIcon,
 } from "../components/Icons";
 import { PROJECT_IMAGES_BASE_URL } from "../config";
 
@@ -47,7 +47,7 @@ const STATS = [
 const FEATURES = [
   {
     title: "Tìm đúng thông tin trong kho tài liệu",
-    desc: "Auremont hiểu ngữ cảnh câu hỏi và tìm đúng đoạn thông tin liên quan nhất trong bảng giá, mặt bằng, chính sách bán hàng — không cần nhớ chính xác từ khoá.",
+    desc: "Auremont hiểu ngữ cảnh câu hỏi và tìm đúng đoạn thông tin liên quan nhất trong bảng giá, mặt bằng, chính sách bán hàng, không cần nhớ chính xác từ khoá.",
     iconClass: "fi-emerald",
     icon: <SearchIcon size={22} />,
   },
@@ -61,7 +61,7 @@ const FEATURES = [
     title: "Trả lời tức thì, kèm nguồn trích dẫn",
     desc: "AI tổng hợp câu trả lời rõ ràng và luôn dẫn tới đúng tài liệu gốc, giúp bạn kiểm tra lại nhanh chóng khi cần.",
     iconClass: "fi-accent",
-    icon: <SparklesIcon size={22} />,
+    icon: <FileTextIcon size={22} />,
   },
   {
     title: "Kiểm chứng trước khi gửi khách",
@@ -134,7 +134,7 @@ export function Home() {
           </h1>
 
           <p className="hero-subtitle">
-            Chào {username ?? "bạn"}, giá bán, mặt bằng, tồn kho — không cần lục nhiều nguồn, mọi thứ ở ngay đây.
+            Chào {username ?? "bạn"}, giá bán, mặt bằng, tồn kho đều ở ngay đây, không cần lục nhiều nguồn.
           </p>
 
           <div className="hero-nav-cards home-action-grid">
@@ -267,7 +267,7 @@ export function Home() {
               <p className="section-eyebrow">Cách Auremont hỗ trợ bạn</p>
               <h2 className="home-section-title">Bốn điều Auremont làm cho bạn</h2>
               <p className="section-subtitle">
-                Không chỉ tìm theo từ khoá — Auremont hiểu ngữ cảnh câu hỏi, đối chiếu tồn kho thực tế và tự kiểm
+                Không chỉ tìm theo từ khoá, Auremont còn hiểu ngữ cảnh câu hỏi, đối chiếu tồn kho thực tế và tự kiểm
                 chứng câu trả lời trước khi đưa tới bạn.
               </p>
             </div>

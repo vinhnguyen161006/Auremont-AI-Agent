@@ -66,7 +66,7 @@ export function SettingsTab() {
 
       <div className="admin-two-column settings-layout">
         <section className="business-panel admin-ui-panel settings-threshold-panel">
-          <div className="business-panel-head"><div><h3>Ngưỡng tin cậy — Sale</h3><p>Giá trị backend đang sử dụng tại thời điểm hiện tại.</p></div><span className="ops-caption-badge">Safety gate</span></div>
+          <div className="business-panel-head"><div><h3>Ngưỡng tin cậy cho Sale</h3><p>Giá trị backend đang sử dụng tại thời điểm hiện tại.</p></div><span className="ops-caption-badge">Safety gate</span></div>
           <div className="settings-score-hero"><strong>{score}</strong><span>/ 100</span></div>
           <div className="settings-threshold-track" aria-label={`Ngưỡng verifier ${score}%`}><i style={{ width: `${score}%` }} /><b style={{ left: `${score}%` }} /></div>
           <div className="settings-threshold-labels"><span>Thấp</span><span>Cân bằng</span><span>Nghiêm ngặt</span></div>
@@ -80,7 +80,7 @@ export function SettingsTab() {
             <li><span>2</span><div><strong>Khởi động lại backend</strong><p>Dịch vụ đọc cấu hình một lần khi process bắt đầu.</p></div></li>
             <li><span>3</span><div><strong>Kiểm tra lại dashboard</strong><p>Giá trị mới sẽ xuất hiện tại trang này sau khi backend sẵn sàng.</p></div></li>
           </ol>
-          <div className="admin-inline-note">UI cố ý không hiển thị nút “Lưu” để tránh tạo cảm giác thay đổi đã có hiệu lực khi backend chưa lưu runtime settings.</div>
+          <div className="admin-inline-note">UI cố ý không hiển thị nút "Lưu" để tránh tạo cảm giác thay đổi đã có hiệu lực khi backend chưa lưu runtime settings.</div>
         </section>
       </div>
     </div>

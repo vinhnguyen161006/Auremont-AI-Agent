@@ -14,10 +14,10 @@ const SAO_BIEN_LOCATION_TABS: ImageTab[] = [
 // Size/storey figures for Sao Biển villa types — sourced directly from pricing
 // in sao_bien.json, no invented figures.
 const SAO_BIEN_UNIT_TYPES = [
-  { label: "Biệt thự đơn lập", size: "148,5 – 368,6m²", storeys: "3 tầng nổi và 1 tum" },
-  { label: "Biệt thự song lập", size: "127,5 – 150m²", storeys: "3 tầng nổi và 1 tum" },
-  { label: "Biệt thự liền kề", size: "71,3 – 151,9m²", storeys: "4 tầng nổi và 1 tum" },
-  { label: "Nhà phố shophouse", size: "67,5 – 173m²", storeys: "4 tầng nổi và 1 tum" },
+  { label: "Biệt thự đơn lập", size: "148,5 - 368,6m²", storeys: "3 tầng nổi và 1 tum" },
+  { label: "Biệt thự song lập", size: "127,5 - 150m²", storeys: "3 tầng nổi và 1 tum" },
+  { label: "Biệt thự liền kề", size: "71,3 - 151,9m²", storeys: "4 tầng nổi và 1 tum" },
+  { label: "Nhà phố shophouse", size: "67,5 - 173m²", storeys: "4 tầng nổi và 1 tum" },
 ];
 
 export function SaoBienZone() {

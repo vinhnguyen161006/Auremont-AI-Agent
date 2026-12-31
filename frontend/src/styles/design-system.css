@@ -39,13 +39,19 @@
   --accent-light: #e2cda0;
   --accent-soft: rgba(var(--accent-rgb), 0.14);
   --accent-softer: rgba(var(--accent-rgb), 0.08);
-  /* Secondary series colour for charts/legends only — a muted sage, never a second brand accent. */
-  --teal: #9fb4ad;
+  /* Secondary series colour for charts/legends only: a cream far from the accent in lightness. */
+  --teal: #e0d0b2;
   --cyan: var(--teal);
-  --sage: #6f9a85;
-  --emerald: #3f9b78;
-  --amber: #c9933a;
-  --rose: #b4233f;
+  /* Status colours share the warm half of the wheel with the accent: olive, ochre, clay, brick. */
+  --emerald-rgb: 127, 138, 71;
+  --amber-rgb: 201, 147, 58;
+  --clay-rgb: 208, 122, 60;
+  --rose-rgb: 203, 95, 67;
+  --emerald: rgb(var(--emerald-rgb));
+  --sage: var(--emerald);
+  --amber: rgb(var(--amber-rgb));
+  --clay: rgb(var(--clay-rgb));
+  --rose: rgb(var(--rose-rgb));
 
   --grad-primary: linear-gradient(135deg, #b08d55 0%, #8a6a38 55%, #6f5229 100%);
   --grad-wide: linear-gradient(120deg, #6f5229 0%, #d4b47c 45%, #a9874f 70%, #6f5229 100%);
@@ -111,8 +117,11 @@
   --accent-light: #d9c39a;
   --accent-soft: rgba(var(--accent-rgb), 0.12);
   --accent-softer: rgba(var(--accent-rgb), 0.06);
-  --teal: #4f6f66;
-  --sage: #3f6f5b;
+  --teal: #4a3826;
+  --emerald-rgb: 95, 106, 44;
+  --amber-rgb: 150, 96, 10;
+  --clay-rgb: 176, 78, 23;
+  --rose-rgb: 160, 58, 38;
   --grad-primary: linear-gradient(135deg, #a07a41 0%, #7c5c2e 60%, #5e4521 100%);
   --glow-accent: 0 0 40px rgba(var(--accent-rgb), 0.10);
   --glow-accent-2: 0 0 40px rgba(var(--ink-rgb), 0.08);
@@ -1255,8 +1264,8 @@ code {
 }
 
 .fi-emerald {
-  --icon-grad: linear-gradient(135deg, #10b981, #4f7a6e);
-  --icon-border: rgba(16, 185, 129, 0.25);
+  --icon-grad: linear-gradient(135deg, var(--accent), var(--accent-2));
+  --icon-border: rgba(var(--accent-rgb), 0.25);
   color: var(--emerald);
 }
 
@@ -1335,7 +1344,7 @@ code {
 }
 .upload-project-select {
   padding: 7px 10px;
-  border: 1px solid var(--border-1);
+  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--bg-2);
   color: var(--text-1);
@@ -1365,12 +1374,12 @@ code {
 }
 
 .btn-danger {
-  background: rgba(190,18,60,0.12);
-  border: 1px solid rgba(190,18,60,0.25);
+  background: rgba(var(--rose-rgb),0.12);
+  border: 1px solid rgba(var(--rose-rgb),0.25);
   color: var(--rose);
   transition: all var(--t-fast);
 }
-.btn-danger:hover { background: rgba(190,18,60,0.2); border-color: var(--rose); }
+.btn-danger:hover { background: rgba(var(--rose-rgb),0.2); border-color: var(--rose); }
 
 @media (max-width: 600px) {
 
@@ -1523,7 +1532,7 @@ code {
   border: 1px solid var(--border-h);
   transition: background var(--t-fast), color var(--t-fast), border-color var(--t-fast), box-shadow var(--t-fast), transform var(--t-fast);
 }
-.chat-clear-btn:hover { color: var(--rose); border-color: rgba(190,18,60,0.3); background: rgba(190,18,60,0.06); }
+.chat-clear-btn:hover { color: var(--rose); border-color: rgba(var(--rose-rgb),0.3); background: rgba(var(--rose-rgb),0.06); }
 .chat-clear-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
 
 /* Messages scroll area */
@@ -2229,7 +2238,7 @@ code {
 .chat-conv-row:hover .chat-conv-delete { opacity: 1; }
 /* Hidden-until-hover controls are unreachable by keyboard unless focus reveals them too. */
 .chat-conv-delete:focus-visible { opacity: 1; }
-.chat-conv-delete:hover { background: rgba(190,18,60,0.1); color: var(--rose); }
+.chat-conv-delete:hover { background: rgba(var(--rose-rgb),0.1); color: var(--rose); }
 
 .chat-conv-empty {
   padding: 24px 12px;
@@ -2422,8 +2431,8 @@ code {
 .login-eye:hover { color: var(--text-1); }
 .login-error {
   padding: 10px 14px;
-  background: rgba(190,18,60,0.08);
-  border: 1px solid rgba(190,18,60,0.2);
+  background: rgba(var(--rose-rgb),0.08);
+  border: 1px solid rgba(var(--rose-rgb),0.2);
   border-radius: var(--radius-sm);
   font-size: 0.875rem;
   color: var(--rose);
@@ -2547,7 +2556,7 @@ code {
   flex: 1;
   width: 100%;
   border: none;
-  background: #525659;
+  background: var(--bg-3);
 }
 
 /* ══════════════════════════════════════════════════════════

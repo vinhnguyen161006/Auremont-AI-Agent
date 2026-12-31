@@ -8,6 +8,7 @@ cp .env.example .env     # VITE_API_URL, default http://localhost:8000/api/v1
 npm ci
 npm run dev              # http://localhost:5173
 npm run lint
+npm test
 npm run build            # type-check, then build into dist/
 ```
 

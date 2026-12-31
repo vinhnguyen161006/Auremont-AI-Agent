@@ -46,7 +46,7 @@ export const ZONES: ZoneMeta[] = [
   {
     slug: "the-metropolitan",
     name: "The Metropolitan",
-    tagline: "Điểm đến thượng lưu quận Ocean — 4 tiểu khu, 15 tòa căn hộ",
+    tagline: "Điểm đến thượng lưu quận Ocean, 4 tiểu khu, 15 tòa căn hộ",
     categorySlug: "chung-cu",
     cover: "/vi-tri-the-metropolitan-vinhomes-ocean-park.jpg",
     render: () => <TheMetropolitanZone />,
@@ -60,7 +60,7 @@ export const ZONES: ZoneMeta[] = [
   {
     slug: "the-ocean-view",
     name: "The Ocean View",
-    tagline: "Thiên đường nghỉ dưỡng sinh thái — 3 tiểu khu, 12 tòa căn hộ",
+    tagline: "Thiên đường nghỉ dưỡng sinh thái, 3 tiểu khu, 12 tòa căn hộ",
     categorySlug: "chung-cu",
     cover: `${PROJECT_IMAGES_BASE_URL}/the-ocean-view/the-ocean-view.jpg`,
     render: () => <TheOceanViewZone />,
@@ -72,7 +72,7 @@ export const ZONES: ZoneMeta[] = [
   {
     slug: "the-sapphire",
     name: "The Sapphire",
-    tagline: "Tâm điểm của thành phố biển hồ — 27 tòa căn hộ",
+    tagline: "Tâm điểm của thành phố biển hồ, 27 tòa căn hộ",
     categorySlug: "chung-cu",
     cover: `${PROJECT_IMAGES_BASE_URL}/the-sapphire/phan-khu-sapphire-vinhomes-ocean-park.jpg`,
     render: () => <TheSapphireZone />,
@@ -84,7 +84,7 @@ export const ZONES: ZoneMeta[] = [
   {
     slug: "the-senique-hanoi",
     name: "The Senique Hanoi",
-    tagline: "Compound khép kín đầu tiên tại Ocean Park — 3 tòa, 2.152 căn",
+    tagline: "Compound khép kín đầu tiên tại Ocean Park, 3 tòa, 2.152 căn",
     categorySlug: "chung-cu",
     cover: `${PROJECT_IMAGES_BASE_URL}/the-senique-hanoi/the-senique-hanoi-phoi-canh.jpg`,
     render: () => <TheSeniqueHanoiZone />,
