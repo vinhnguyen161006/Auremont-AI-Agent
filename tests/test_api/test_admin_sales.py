@@ -2,6 +2,7 @@ from datetime import timedelta
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import event
 
 from backend.core.deps import get_current_user
 from backend.core.enums import MessageSender, SessionStatus, UserRole
@@ -159,3 +160,94 @@ def test_admin_can_assign_waiting_customer_to_an_active_sale(client, db_session,
     assert waiting.sale_id == second.id
     assert waiting.status == SessionStatus.SALE_HANDLING
     assert response.json()["current_sale_name"] == second.username
+
+
+def test_sales_board_attributes_activity_across_many_sessions(client, db_session, users):
+    """Old sessions still date a Sale's last activity, but only recent ones count as handled."""
+    _admin, first, second, customer = users
+    now = utcnow().replace(microsecond=0)
+
+    def session_with(messages, **fields):
+        session = ChatSession(customer_id=customer.id, **fields)
+        db_session.add(session)
+        db_session.commit()
+        db_session.add_all(
+            Message(session_id=session.id, sender=sender, content=content, created_at=at)
+            for sender, content, at in messages
+        )
+        db_session.commit()
+        return session
+
+    replied = session_with(
+        [
+            (MessageSender.CUSTOMER, "older question", now - timedelta(days=2)),
+            (MessageSender.SALE, "reply", now - timedelta(days=1)),
+        ],
+        sale_id=first.id,
+        created_at=now - timedelta(days=3),
+    )
+    session_with(
+        [(MessageSender.CUSTOMER, "never answered", now - timedelta(days=4))],
+        sale_id=first.id,
+        created_at=now - timedelta(days=4),
+    )
+    session_with(
+        [(MessageSender.SALE, "long ago", now - timedelta(days=60))],
+        sale_id=second.id,
+        created_at=now - timedelta(days=61),
+    )
+    waiting = session_with(
+        [
+            (MessageSender.CUSTOMER, "second", now - timedelta(minutes=1)),
+            (MessageSender.CUSTOMER, "first", now - timedelta(minutes=2)),
+        ],
+        status=SessionStatus.WAITING_SALE,
+        handoff_requested_at=now - timedelta(minutes=2),
+    )
+    sale_test_session = ChatSession(sale_id=first.id, customer_name="Internal rehearsal")
+    db_session.add(sale_test_session)
+    db_session.add(AuditLog(event="login", user_id=second.id, username=second.username, created_at=now))
+    db_session.commit()
+
+    body = client.get("/api/v1/admin/sales").json()
+
+    rows = {row["id"]: row for row in body["sales"]}
+    assert rows[first.id]["handled_sessions"] == 2
+    assert rows[first.id]["interaction_rate"] == 50.0
+    assert rows[first.id]["active_chat_sessions"] == 0
+    assert rows[first.id]["presence"] == "offline"
+    assert rows[first.id]["last_activity_at"].startswith((now - timedelta(days=1)).isoformat())
+    assert rows[second.id]["handled_sessions"] == 0
+    assert rows[second.id]["interaction_rate"] is None
+    assert rows[second.id]["presence"] == "online"
+    assert [(row["session_id"], row["last_message_preview"]) for row in body["live_sessions"]] == [
+        (waiting.id, "second")
+    ]
+    assert replied.id not in {row["session_id"] for row in body["live_sessions"]}
+
+
+def test_sales_board_does_not_load_the_message_history(client, db_session, users):
+    """The board is polled; its cost must follow the number of live chats, not all history."""
+    _admin, first, _second, customer = users
+    session = ChatSession(sale_id=first.id, customer_id=customer.id)
+    db_session.add(session)
+    db_session.commit()
+    messages = [
+        Message(session_id=session.id, sender=MessageSender.CUSTOMER, content=f"message {i}") for i in range(20)
+    ]
+    db_session.add_all(messages)
+    db_session.commit()
+    for message in messages:
+        db_session.expunge(message)
+
+    loaded = []
+
+    def record_load(target, _context):
+        loaded.append(target)
+
+    event.listen(Message, "load", record_load)
+    try:
+        assert client.get("/api/v1/admin/sales").status_code == 200
+    finally:
+        event.remove(Message, "load", record_load)
+    assert loaded == []
