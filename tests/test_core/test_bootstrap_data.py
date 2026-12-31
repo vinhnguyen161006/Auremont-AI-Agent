@@ -1,7 +1,11 @@
+import json
 from types import SimpleNamespace
 
-from backend.core import bootstrap_data
-from scripts._gallery import gallery_by_slug
+from sqlalchemy.orm import sessionmaker
+
+from backend.core import bootstrap_data, catalogue_loader
+from backend.core.catalogue_loader import gallery_by_slug
+from backend.models.project import Project
 
 
 class _Query:
@@ -82,7 +86,7 @@ def test_catalogue_gallery_sync_preserves_other_project_details(monkeypatch):
     )
     session = _Session([project])
     monkeypatch.setattr(bootstrap_data, "SessionLocal", lambda: session)
-    monkeypatch.setattr("scripts._gallery.gallery_by_slug", lambda: {"the-beverly": new_gallery})
+    monkeypatch.setattr(bootstrap_data, "gallery_by_slug", lambda: {"the-beverly": new_gallery})
 
     assert bootstrap_data._sync_catalogue_galleries() == 1
     assert session.commits == 1
@@ -101,3 +105,29 @@ def test_beverly_manifest_exposes_all_room_layouts():
         "mat-bang-can-ho-2pn1-beverly-vinhomes-ocean-park.jpg",
         "mat-bang-can-ho-3pn-beverly-vinhomes-ocean-park.jpg",
     } <= filenames
+
+
+def test_every_seed_project_is_loaded_and_a_second_run_adds_nothing(db_session, monkeypatch):
+    monkeypatch.setattr(catalogue_loader, "SessionLocal", sessionmaker(bind=db_session.get_bind()))
+    expected = bootstrap_data._expected_catalogue_ids()
+
+    assert catalogue_loader.load_catalogue() == len(expected)
+    assert catalogue_loader.load_catalogue() == len(expected)
+
+    rows = {row.id: row for row in db_session.query(Project).all()}
+    assert set(rows) == expected
+    assert rows["hai-au"].name == "Hải Âu - Vinhomes Ocean Park"
+    assert rows["the-palma"].name == "The Palma - Lumière Orient Pearl"
+    assert rows["vinhomes-ocean-park"].details["images"]["gallery"]
+
+
+def test_one_broken_seed_file_does_not_hide_the_other_projects(db_session, monkeypatch, tmp_path):
+    broken = tmp_path / "broken.json"
+    broken.write_text("{not json", encoding="utf-8")
+    good = tmp_path / "good.json"
+    good.write_text(json.dumps({"project": {"id": "good", "name": "Good"}}), encoding="utf-8")
+    monkeypatch.setattr(catalogue_loader, "SessionLocal", sessionmaker(bind=db_session.get_bind()))
+    monkeypatch.setattr(catalogue_loader, "catalogue_files", lambda: [broken, good])
+
+    assert catalogue_loader.load_catalogue() == 1
+    assert [row.id for row in db_session.query(Project).all()] == ["good"]
