@@ -151,14 +151,3 @@ class SubscriptionChangeRequest(BaseModel):
 
     plan_id: PlanId | None = None
     seats: int | None = Field(default=None, ge=1, le=1000)
-
-
-class OrganizationMemberResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    user_id: int
-    username: str
-    email: str
-    full_name: str | None = None
-    role: MemberRoleValue
-    created_at: datetime

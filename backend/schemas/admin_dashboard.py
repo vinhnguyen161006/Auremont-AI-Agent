@@ -184,12 +184,6 @@ class ObservabilityOverviewResponse(BaseModel):
     fallback_alerts: list[FallbackAlertResponse]
 
 
-class ApiTestRequest(BaseModel):
-    method: Literal["GET", "POST", "PATCH", "PUT", "DELETE"] = "GET"
-    path: str = Field(min_length=1, max_length=500)
-    body: dict | list | None = None
-
-
 class BusinessPeriod(BaseModel):
     current_start: str
     current_end: str
