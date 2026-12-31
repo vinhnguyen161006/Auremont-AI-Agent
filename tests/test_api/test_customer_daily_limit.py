@@ -12,14 +12,17 @@ budget was gone.
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
 
 from backend.core.config import settings
 from backend.core.deps import get_current_user, get_optional_current_user
 from backend.core.enums import SessionStatus, UserRole
-from backend.core.mysql_client import get_db
+from backend.core.mysql_client import Base, get_db
 from backend.main import app
 from backend.models.chat_session import ChatSession
 from backend.models.user import User
+from backend.routers.customer_chat import _consume_daily_question
 from backend.services.chat import agent_pipeline
 from backend.services.chat.agent_pipeline import PipelineResult
 
@@ -177,3 +180,23 @@ def test_the_blocked_turn_is_still_recorded_but_costs_no_model_call(anonymous_cl
 
     assert "Câu bị chặn" in customer_texts
     assert len(calls) == 1
+
+
+def test_overlapping_requests_are_each_charged(tmp_path):
+    """Two requests that both loaded the counter before either wrote it must cost two
+    questions; charging the stale value would let parallel requests stretch the budget."""
+    engine = create_engine(f"sqlite:///{tmp_path / 'counter.db'}")
+    Base.metadata.create_all(engine)
+    open_session = sessionmaker(bind=engine, autoflush=False)
+
+    with open_session() as setup:
+        session_id = _anonymous_session(setup, "racing-visitor").id
+
+    with open_session() as first, open_session() as second:
+        seen_by_first = first.get(ChatSession, session_id)
+        assert seen_by_first.ai_questions_today == 0
+
+        assert _consume_daily_question(second, second.get(ChatSession, session_id)) == 1
+        assert _consume_daily_question(first, seen_by_first) == 2
+
+    engine.dispose()
