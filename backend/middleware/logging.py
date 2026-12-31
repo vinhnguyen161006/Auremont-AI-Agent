@@ -7,6 +7,7 @@ it in the very task that goes on to run the route handler.
 """
 
 import logging
+import re
 import time
 import uuid
 
@@ -17,6 +18,9 @@ from backend.core.context import reset_request_id, set_request_id
 logger = logging.getLogger(__name__)
 
 REQUEST_ID_HEADER = "x-request-id"
+
+_USABLE_REQUEST_ID = re.compile(r"[A-Za-z0-9._-]{1,64}")
+"""Must fit `audit_logs.request_id`. A longer id would make the audit row fail silently."""
 
 _QUIET_PATHS = frozenset({"/health", "/health/live", "/health/ready", "/metrics"})
 
@@ -43,7 +47,8 @@ class RequestContextMiddleware:
             return
 
         headers = {key.decode("latin-1").lower(): value.decode("latin-1") for key, value in scope.get("headers", [])}
-        request_id = headers.get(REQUEST_ID_HEADER) or uuid.uuid4().hex
+        inbound_id = headers.get(REQUEST_ID_HEADER, "")
+        request_id = inbound_id if _USABLE_REQUEST_ID.fullmatch(inbound_id) else uuid.uuid4().hex
 
         scope.setdefault("state", {})["request_id"] = request_id
 
