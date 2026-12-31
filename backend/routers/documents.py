@@ -288,7 +288,7 @@ def apply_llm_reclassification(
     response_model=IngestResponse,
     status_code=status.HTTP_201_CREATED,
 )
-async def upload_document(
+def upload_document(
     file: UploadFile = File(...),
     project_id: str | None = Form(default=None),
     visibility: DocumentVisibility = Form(
@@ -312,12 +312,18 @@ async def upload_document(
             detail="Only PDF and DOCX files are supported.",
         )
 
-    file_bytes = await file.read()
+    file_bytes = file.file.read(settings.upload_max_bytes + 1)
 
     if not file_bytes:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Uploaded file is empty.",
+        )
+
+    if len(file_bytes) > settings.upload_max_bytes:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail=(f"File exceeds the maximum allowed size of {settings.upload_max_bytes} bytes."),
         )
 
     if not _content_matches_extension(suffix, file_bytes):
@@ -331,12 +337,6 @@ async def upload_document(
         raise HTTPException(
             status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
             detail="File content does not match its extension.",
-        )
-
-    if len(file_bytes) > settings.upload_max_bytes:
-        raise HTTPException(
-            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-            detail=(f"File exceeds the maximum allowed size of {settings.upload_max_bytes} bytes."),
         )
 
     project_id = _validate_project_id(db, project_id)
@@ -406,8 +406,6 @@ async def upload_document(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Document ingestion failed. Check server logs.",
         ) from exc
-    finally:
-        await file.close()
 
     duplicate_quarantined = document.status == DocumentStatus.BLOCKED
     log_event(
