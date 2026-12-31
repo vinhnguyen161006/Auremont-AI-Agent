@@ -6,13 +6,17 @@ frontend/src/
 ├── types/admin.ts
 ├── components/admin/
 │   ├── AdminMetricCard.tsx
+│   ├── AdminPageHeader.tsx
 │   ├── ApiTester.tsx
+│   ├── CreateSaleAccountModal.tsx
+│   ├── LegacyReclassificationModal.tsx
 │   ├── SwaggerConsoleModal.tsx
 │   └── TraceTimeline.tsx
 └── routes/admin/
     ├── SalesManagementPage.tsx
     ├── ObservabilityPage.tsx
-    └── ConflictsTab.tsx
+    ├── ConflictsTab.tsx
+    └── ...
 
 backend/
 ├── routers/

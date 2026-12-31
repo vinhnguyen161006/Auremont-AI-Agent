@@ -5,12 +5,12 @@ How to run the project in dev mode, use the mock inventory API, manage migration
 ## Requirements
 
 - Python 3.11
-- Node.js 20+ and npm
+- Node.js 24 and npm
 - Docker Desktop (to run with Docker Compose)
 
 ## Mock inventory API
 
-Unit stock is looked up **in real time over HTTP**, never ingested into Qdrant — availability changes constantly, so vectorising it would answer with stale numbers. During the build phase a mock API on [mockapi.io](https://mockapi.io) uses the same shape as the internal production API, so switching to the real API only means changing environment variables, not code.
+Unit stock is looked up over HTTP and never indexed in Qdrant, because it changes too often. For now a mock API on [mockapi.io](https://mockapi.io) uses the same shape as the internal production API, so switching to the real API only means changing environment variables, not code.
 
 **Step 1 — Create the resource on mockapi.io**
 
@@ -78,8 +78,9 @@ pytest tests/test_services/test_inventory_service.py -v
 python -m venv .venv
 source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.ps1
 
-pip install -r requirements.txt
-alembic upgrade head               # REQUIRED before the first run
+pip install -r requirements-dev.txt
+mkdir -p data                      # SQLite lives here when DATABASE_URL is empty
+alembic upgrade head               # required before the first run
 
 uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
 # or: make run
@@ -95,7 +96,7 @@ The floor-plan and perspective images on the catalogue pages are not stored in t
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev          # dev server at http://localhost:5173
 npm run build        # production build into frontend/dist
 npm run preview      # preview the build
@@ -136,12 +137,13 @@ docker compose up -d && pytest tests/test_e2e    # E2E against the real stack
 E2E tests **skip** themselves when the backend is not running, so `pytest tests/` is always safe.
 
 ```bash
-make test        # pytest with a 70% coverage floor
-make lint        # ruff check backend/ tests/ eval/
-make format      # ruff format backend/ tests/ eval/
-make typecheck   # mypy backend/
-make check       # lint + format + typecheck + test
-make clean       # remove __pycache__, .pytest_cache, .ruff_cache
+make test        # pytest with an 80% coverage floor
+make lint        # ruff check and format check
+make format      # apply ruff fixes and formatting
+make typecheck   # mypy
+make check       # lint + typecheck + test
+make lock        # rebuild requirements*.txt from requirements*.in (needs uv)
+make clean       # remove caches
 ```
 
 ## Access after startup
@@ -154,7 +156,7 @@ make clean       # remove __pycache__, .pytest_cache, .ruff_cache
 | Health check | `http://localhost:8000/health` | — |
 | Qdrant Dashboard | `http://localhost:6333/dashboard` | — |
 | MinIO Console | `http://localhost:9001` | `minioadmin` / `minioadmin` |
-| MySQL | `localhost:3306` | `salesmate` / `salesmate` (db: `salesmate_db`) |
+| MySQL | `localhost:3307` | `salesmate` / `salesmate` (db: `salesmate_db`) |
 | Redis (long-term memory) | `localhost:6379` | — (`redis-cli KEYS "memory:*"`) |
 
 Outside production, the backend seeds two test accounts on every start (`SEED_USERS` in `backend/core/seed.py`), so anyone who clones the repo and runs `docker compose up` can log in straight away. Seeding is **idempotent**: an existing account is reset to the password/role/active state above. It **never** runs when `APP_ENV` is a production value — these passwords are public. Shared accounts added to `SEED_USERS` need an email domain that `EmailStr` accepts (avoid `.local`, `.test`), or `/auth/login` fails with a 500 while serialising the response.
