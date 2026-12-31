@@ -1,7 +1,7 @@
 """Alembic environment.
 
-Lấy connection string và metadata trực tiếp từ app, để migration không bao giờ
-lệch với `backend/core/config.py` hay danh sách model đang dùng.
+Reads the connection string and metadata from the app, so migrations always match
+`backend/core/config.py` and the current models.
 """
 
 from logging.config import fileConfig
@@ -11,7 +11,6 @@ from sqlalchemy import engine_from_config, pool
 
 from backend.core.config import get_settings
 from backend.core.mysql_client import Base
-
 from backend.models import (  # noqa: F401
     audit_log,
     billing,
@@ -48,7 +47,7 @@ def get_url() -> str:
 
 
 def run_migrations_offline() -> None:
-    """Sinh SQL ra stdout mà không cần kết nối DB (`alembic upgrade --sql`)."""
+    """Print the SQL without connecting to a database (`alembic upgrade --sql`)."""
     context.configure(
         url=get_url(),
         target_metadata=target_metadata,
@@ -62,7 +61,7 @@ def run_migrations_offline() -> None:
 
 
 def run_migrations_online() -> None:
-    """Chạy migration trực tiếp trên DB."""
+    """Run the migrations against the database."""
     configuration = config.get_section(config.config_ini_section, {})
     configuration["sqlalchemy.url"] = get_url()
 

@@ -97,7 +97,11 @@ def build_the_beverly() -> dict[str, Any]:
             {"no": 1, "type": "Chiết khấu", "content": "Chiết khấu 1% khi không nhận bảo lãnh ngân hàng"},
             {"no": 2, "type": "Chiết khấu", "content": "Early Bird chiết khấu 4% cho 150 căn đầu tiên"},
             {"no": 3, "type": "Thanh toán", "content": "Thanh toán 14 đợt, mỗi đợt 3–5%"},
-            {"no": 4, "type": "Vay vốn", "content": "Hỗ trợ vay 70% giá trị căn hộ, lãi suất 0%, ân hạn nợ gốc đến 20/12/2026"},
+            {
+                "no": 4,
+                "type": "Vay vốn",
+                "content": "Hỗ trợ vay 70% giá trị căn hộ, lãi suất 0%, ân hạn nợ gốc đến 20/12/2026",
+            },
         ],
         "amenities": [
             {"name": "Bể bơi Santa Monica", "category": "Tiện ích ngoài trời"},
@@ -166,7 +170,11 @@ def build_the_london() -> dict[str, Any]:
             {"no": 2, "type": "Chiết khấu", "content": "Chiết khấu 3% cho khách hàng tiên phong"},
             {"no": 3, "type": "Quà tặng", "content": "Quà tặng nội thất tương đương chiết khấu 3%"},
             {"no": 4, "type": "Thanh toán", "content": "Thanh toán theo 14 đợt, mỗi đợt 3–5%"},
-            {"no": 5, "type": "Vay vốn", "content": "Hỗ trợ vay 70% giá trị căn hộ, lãi suất 0%, ân hạn nợ gốc 24–27 tháng"},
+            {
+                "no": 5,
+                "type": "Vay vốn",
+                "content": "Hỗ trợ vay 70% giá trị căn hộ, lãi suất 0%, ân hạn nợ gốc 24–27 tháng",
+            },
         ],
         "amenities": [
             {"name": "Bể bơi Santa Monica", "category": "Tiện ích ngoài trời"},
@@ -240,7 +248,11 @@ def build_the_paris() -> dict[str, Any]:
             {"no": 4, "type": "Chiết khấu", "content": "Chiết khấu 3–6% dành cho 100 khách hàng tiên phong"},
             {"no": 5, "type": "Thanh toán", "content": "Không vay: thanh toán 14 đợt (2–3% mỗi đợt)"},
             {"no": 6, "type": "Thanh toán", "content": "Tối đa thanh toán 50% trước khi nhận bàn giao"},
-            {"no": 7, "type": "Vay vốn", "content": "Hỗ trợ vay 70% giá trị căn hộ, lãi suất 0%, ân hạn nợ gốc 24 tháng"},
+            {
+                "no": 7,
+                "type": "Vay vốn",
+                "content": "Hỗ trợ vay 70% giá trị căn hộ, lãi suất 0%, ân hạn nợ gốc 24 tháng",
+            },
         ],
         "amenities": [
             {"name": "Sảnh lễ tân", "category": "Tiện ích nội tòa"},
@@ -305,13 +317,19 @@ def build_the_zenpark() -> dict[str, Any]:
             _pricing_row("Chung cư", "2 ngủ", 64, 70, 3000000000, 3500000000, "Căn hộ 2 phòng ngủ"),
             _pricing_row("Chung cư", "2 ngủ + 1", 74, 77, 3500000000, 4300000000, "Căn hộ 2 phòng ngủ cộng"),
             _pricing_row("Chung cư", "3 ngủ", 76, 82, 3500000000, 4800000000, "Căn hộ 3 phòng ngủ"),
-            _pricing_row("Chung cư", "3 ngủ + 1", 88, 100.6, None, None, "Căn hộ 3 phòng ngủ cộng", price_note="Đã bán hết"),
+            _pricing_row(
+                "Chung cư", "3 ngủ + 1", 88, 100.6, None, None, "Căn hộ 3 phòng ngủ cộng", price_note="Đã bán hết"
+            ),
         ],
         "sales_policies": [
             {"no": 1, "type": "Quà tặng", "content": "Tặng 2 năm phí để xe ô tô"},
             {"no": 2, "type": "Quà tặng", "content": "Quà tặng ban công xanh trị giá 30 triệu đồng"},
             {"no": 3, "type": "Quà tặng", "content": "Voucher lên tới 50% dịch vụ Vingroup"},
-            {"no": 4, "type": "Chiết khấu", "content": "Thanh toán linh hoạt, chiết khấu lên tới 16,5% khi thanh toán sớm"},
+            {
+                "no": 4,
+                "type": "Chiết khấu",
+                "content": "Thanh toán linh hoạt, chiết khấu lên tới 16,5% khi thanh toán sớm",
+            },
         ],
         "amenities": [
             {"name": "Vườn Nhật", "category": "Cảnh quan", "size": "6.208 m²"},
@@ -462,7 +480,11 @@ def build_the_senique_hanoi() -> dict[str, Any]:
             _pricing_row("Chung cư", "Penthouse", 352, 432, None, None, "Căn hộ penthouse", price_note="Đang cập nhật"),
         ],
         "sales_policies": [
-            {"no": 1, "type": "Vay vốn", "content": "Hỗ trợ vay ngân hàng, chiết khấu khoảng 9%, lãi suất 0% cho 30% giá trị căn hộ đến khi bàn giao"},
+            {
+                "no": 1,
+                "type": "Vay vốn",
+                "content": "Hỗ trợ vay ngân hàng, chiết khấu khoảng 9%, lãi suất 0% cho 30% giá trị căn hộ đến khi bàn giao",
+            },
             {"no": 2, "type": "Thanh toán", "content": "Thanh toán tiêu chuẩn: chiết khấu khoảng 11%"},
             {"no": 3, "type": "Thanh toán", "content": "Thanh toán nhanh: chiết khấu khoảng 12%"},
         ],
