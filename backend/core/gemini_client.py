@@ -17,9 +17,8 @@ logger = logging.getLogger(__name__)
 
 _EMBED_MAX_ATTEMPTS = 4
 _EMBED_RETRY_STATUS_CODES = {429}
-# A query embedding sits on the live chat path: one quick retry, never the multi-second
-# quota backoff ingestion can afford.
 _QUERY_EMBED_MAX_ATTEMPTS = 2
+"""A user is waiting for this embedding, so it gets one quick retry only."""
 _QUERY_EMBED_MAX_RETRY_DELAY_SECONDS = 0.5
 
 _GENERATE_MAX_ATTEMPTS = 2
@@ -60,10 +59,9 @@ def is_gemini_quota_error(exc: BaseException) -> bool:
 
 
 def get_gemini_client() -> genai.Client:
+    """The shared client. Its timeout stops a dead connection from holding a request forever."""
     global _client
     if _client is None:
-        # Without a client-wide timeout a stalled connection holds a chat request open
-        # indefinitely; per-call `timeout_seconds` tightens this further on the live path.
         _client = genai.Client(
             api_key=settings.GEMINI_API_KEY,
             http_options=types.HttpOptions(timeout=int(settings.gemini_request_timeout_seconds * 1000)),

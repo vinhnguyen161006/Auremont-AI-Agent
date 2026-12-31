@@ -1,7 +1,7 @@
-"""Multi-Agent orchestration: Cache -> Retrieval -> Tool-Use -> Generation -> Verify -> RiskCheck.
+"""Answer pipeline: Cache -> Retrieval -> Tool-Use -> Generation -> Verify -> RiskCheck.
 
 This is the core that wires the existing pieces into one complete answer flow for a
-Sale, built as a LangGraph StateGraph following the diagram in ARCHITECTURE.md:
+Sale, built as a LangGraph StateGraph (see docs/architecture.md):
 
     START -> CacheCheck --hit--> END
                  |miss
@@ -190,7 +190,7 @@ class PipelineResult:
 
 
 class PipelineState(TypedDict, total=False):
-    """State threaded through the nodes — as described in ARCHITECTURE.md §3."""
+    """State passed between the graph nodes."""
 
     query: str
     session_id: int | None

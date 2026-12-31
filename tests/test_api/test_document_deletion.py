@@ -54,7 +54,7 @@ def test_deleting_a_document_also_deletes_its_vectors(client, db_session, delete
 
 
 def test_document_survives_when_the_vector_store_is_down(client, db_session, monkeypatch):
-    """Thà giữ lại row để Admin bấm xóa lần nữa, còn hơn để vector mồ côi vĩnh viễn."""
+    """Keep the row so the Admin can retry, rather than leave orphaned vectors forever."""
     document = create_document(db_session, DocumentCreate(title="Bảng giá cũ"))
 
     def explode(_document_id: int) -> None:

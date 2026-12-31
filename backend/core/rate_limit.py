@@ -26,9 +26,8 @@ _hits: dict[str, deque[float]] = defaultdict(deque)
 
 LOGIN_ATTEMPTS_PER_WINDOW = 10
 LOGIN_WINDOW_SECONDS = 300
-# Above this many tracked buckets, buckets with no hit inside any window are dropped, so
-# one-off visitors do not accumulate in memory until the next restart.
 _MAX_TRACKED_BUCKETS = 10_000
+"""Above this count, idle buckets are dropped so one-time visitors do not fill the memory."""
 
 _TOO_MANY_REQUESTS_MESSAGE = "Quá nhiều yêu cầu, vui lòng thử lại sau ít phút."
 

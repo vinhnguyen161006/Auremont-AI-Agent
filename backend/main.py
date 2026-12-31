@@ -65,8 +65,9 @@ def _warm_sparse_model() -> None:
     `get_sparse_model` is lazy on purpose so an unreachable model repository never blocks
     startup; running it on a background thread keeps that, while sparing the first visitor
     after every deploy or restart the multi-second model load inside their answer.
+    A failure is already logged, and the first query tries again.
     """
-    with contextlib.suppress(SparseEmbeddingError):  # already logged; the first query retries
+    with contextlib.suppress(SparseEmbeddingError):
         embed_query_sparse("khởi động")
 
 

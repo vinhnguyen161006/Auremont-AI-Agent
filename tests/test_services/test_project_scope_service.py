@@ -56,8 +56,7 @@ def test_conflicting_project_and_subdivision_are_quarantined():
 
 
 def test_subdivision_alias_keeps_d_stroke_when_matching_unaccented_names():
-    # "Đ" has no Unicode decomposition; dropping it turned "Đảo Ngọc" into "ao ngoc",
-    # so a classifier answer typed without accents never matched the catalogue row.
+    """Dropping "Đ" turned "Đảo Ngọc" into "ao ngoc", so "Dao Ngoc" never matched."""
     result = resolve_classified_project(
         selected_project_id=None,
         suggested_project_id=None,

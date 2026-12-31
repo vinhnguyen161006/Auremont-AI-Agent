@@ -104,7 +104,7 @@ _AI_QUOTA_RETRY_AFTER_SECONDS = 60
 
 _MAGIC_BYTES = {
     ".pdf": (b"%PDF-",),
-    ".docx": (b"PK", b"PK", b"PK"),
+    ".docx": (b"PK\x03\x04", b"PK\x05\x06", b"PK\x07\x08"),
 }
 
 

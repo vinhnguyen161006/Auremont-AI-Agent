@@ -31,21 +31,25 @@ class Settings(BaseSettings):
     database_url: str = ""
 
     GEMINI_API_KEY: str = ""
-    # Live customer-turn path: verification and lead scoring stack inside one ~3s budget.
-    gemini_model_fast: str = "gemini-3.5-flash-lite"
-    # User-facing answer generation — the one call a Sale waits on.
-    gemini_model_accurate: str = "gemini-2.5-flash"
-    # Background judgment and extraction: classification, conflict judging, summaries.
-    # Free-tier quota is counted per model, so keeping these off the answer model stops a
-    # busy chat day from also blocking document ingestion and conflict review.
-    gemini_model_background: str = "gemini-3.5-flash-lite"
-    # Hard ceiling for any Gemini request; live-path calls set tighter per-call limits below.
-    gemini_request_timeout_seconds: float = Field(default=30.0, gt=0, le=300)
-    # Minimal reasoning budget on the live chat path (answer, verifier, lead scoring).
-    gemini_low_latency_thinking: bool = True
-    # End-to-end target for one chat answer (SLO.md: p95 <= 5 s). The Verifier retry is
-    # skipped when it would not fit in what is left of this budget.
-    chat_latency_budget_seconds: float = Field(default=5.0, gt=0, le=60)
+    gemini_model_fast: str = Field(
+        default="gemini-3.5-flash-lite", description="Checks answers and scores leads during a chat."
+    )
+    gemini_model_accurate: str = Field(default="gemini-2.5-flash", description="Writes the answer the user reads.")
+    gemini_model_background: str = Field(
+        default="gemini-3.5-flash-lite",
+        description="Classifies documents, judges conflicts and writes summaries. Quota is counted per model, "
+        "so a separate model keeps a busy chat day from blocking this work.",
+    )
+    gemini_request_timeout_seconds: float = Field(
+        default=30.0, gt=0, le=300, description="Upper limit for any Gemini request."
+    )
+    gemini_low_latency_thinking: bool = Field(default=True, description="Use the smallest thinking budget in chat.")
+    chat_latency_budget_seconds: float = Field(
+        default=5.0,
+        gt=0,
+        le=60,
+        description="Target time for one answer. A retry that does not fit in the time left is skipped.",
+    )
     generate_timeout_seconds: float = Field(default=8.0, gt=0, le=60)
     verifier_timeout_seconds: float = Field(default=3.0, gt=0, le=60)
     lead_scoring_timeout_seconds: float = Field(default=3.0, gt=0, le=60)

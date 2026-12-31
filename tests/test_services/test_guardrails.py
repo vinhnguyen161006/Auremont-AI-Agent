@@ -255,19 +255,9 @@ def test_lead_llm_pass_overlaps_the_answer_instead_of_preceding_it(db_session, m
     assert lead.llm_scored_turn is not None
 
 
-# RiskCheck — the rule set deciding whether an answer needs the HITL card.
-#
-# This is the gate that stops an AI-generated price or commitment reaching a customer
-# unread, so these tests pin the detection rules themselves rather than the confirmation
-# workflow around them (that lives in tests/test_api/test_hitl.py). A silent regression
-# here — one broken regex, one mistyped keyword — would let priced answers through with
-# nothing to catch it.
-#
-# The module deliberately prefers a false positive to a miss, so the "over-matches" class
-# below asserts that bias holds rather than treating it as a defect.
-
-
 class TestMoneyWithUnit:
+    """The rules that stop an unread price from reaching a customer. False alarms are fine."""
+
     @pytest.mark.parametrize(
         "answer",
         [

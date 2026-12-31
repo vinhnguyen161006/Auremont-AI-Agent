@@ -26,9 +26,8 @@ depends_on: str | Sequence[str] | None = None
 def upgrade() -> None:
     """Upgrade schema.
 
-    Dùng `batch_alter_table` vì SQLite không hỗ trợ ALTER để thêm constraint
-    (`tests/test_migrations.py` chạy migration trên SQLite). Batch mode dựng bảng
-    mới rồi copy dữ liệu sang; trên MySQL nó chạy ALTER thẳng như bình thường.
+    Uses `batch_alter_table` because SQLite cannot add a constraint with ALTER. Batch mode
+    copies the data into a new table there; MySQL still runs a plain ALTER.
     """
     with op.batch_alter_table('chat_sessions') as batch_op:
         batch_op.add_column(sa.Column('project_id', sa.String(length=36), nullable=True))
