@@ -4,73 +4,73 @@ on:
   push:
     branches: [main, develop]
   pull_request:
-    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  lint-and-test:
-    runs-on: self-hosted
-
+  lint:
+    name: Lint and type-check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
           cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install -r requirements.txt
+      - run: ruff check backend tests eval
+      - run: ruff format --check backend tests eval
+      - run: mypy backend
 
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Lint with ruff
-        run: ruff check backend/ tests/ eval/
-
-      - name: Check formatting
-        run: ruff format --check backend/ tests/ eval/
-
-      - name: Type-check with mypy
-        run: mypy backend/
-
-      - name: Run tests
-        run: pytest tests/ -v --tb=short
-        env:
-          APP_ENV: test
-          GEMINI_API_KEY: test-key
-
-      - name: Golden RAG regression gate
-        # Fixed Sale questions (eval/golden_dataset.py) run through the real pipeline with
-        # retrieval/inventory/LLM stubbed at the same boundary as the rest of the suite —
-        # deterministic, no API key needed. Already covered by the step above; run again
-        # standalone so a routing/HITL/citation regression fails CI with its own clearly
-        # named step instead of being buried in the full test log.
-        run: pytest tests/test_services/test_golden_regression.py -v --tb=short
+  test:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install -r requirements.txt
+      - run: pytest tests --tb=short --cov=backend --cov-report=term --cov-fail-under=80
         env:
           APP_ENV: test
           GEMINI_API_KEY: test-key
 
   frontend:
-    # The backend job never touches frontend/, so without this a TypeScript error or a
-    # broken import only surfaces when Vercel builds the deploy.
-    runs-on: self-hosted
+    name: Frontend lint and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: frontend
-
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: "20"
+          node-version: "24"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
 
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Lint with oxlint
-        run: npm run lint
-
-      - name: Type-check and build
-        run: npm run build
+  docker:
+    name: Docker images
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: cp .env.example .env
+      - run: docker compose config --quiet
+      - run: docker compose build
+      - run: docker compose run --rm --no-deps --entrypoint python backend -c "import backend.main"
