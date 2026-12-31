@@ -1,4 +1,3 @@
-# ---- Stage 1: Build ----
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
@@ -6,28 +5,25 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir --user -r requirements.txt
 
-# ---- Stage 2: Production ----
 FROM python:3.11-slim
 
 WORKDIR /app
 
-RUN useradd -m appuser
+RUN useradd -m appuser \
+    && mkdir -p /app/data \
+    && chown -R appuser:appuser /app
 
 COPY --from=builder --chown=appuser:appuser /root/.local /home/appuser/.local
 ENV PATH=/home/appuser/.local/bin:$PATH
 
-COPY . .
-
-# Windows checkouts may not preserve executable bits.
-RUN mkdir -p /app/data \
-    && chmod +x /app/docker-entrypoint.sh \
-    && chown -R appuser:appuser /app
+COPY --chown=appuser:appuser . .
+RUN chmod +x /app/docker-entrypoint.sh
 
 USER appuser
 
 EXPOSE 8000
 
-HEALTHCHECK --interval=30s --timeout=10s --retries=3 \
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
     CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready')" || exit 1
 
 ENTRYPOINT ["/app/docker-entrypoint.sh"]
