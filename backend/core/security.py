@@ -2,7 +2,7 @@ import logging
 from datetime import UTC, datetime, timedelta
 
 import bcrypt
-from jose import JWTError, jwt
+import jwt
 
 from backend.core.config import settings
 
@@ -38,7 +38,7 @@ def create_refresh_token(subject: str) -> str:
 def decode_token(token: str) -> dict | None:
     try:
         return jwt.decode(token, settings.secret_key, algorithms=[settings.algorithm])
-    except JWTError as exc:
+    except jwt.PyJWTError as exc:
         logger.warning(
             "Token rejected.",
             extra={"event": "auth.token.rejected", "reason": type(exc).__name__},

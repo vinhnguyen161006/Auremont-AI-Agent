@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from io import BytesIO
 from pathlib import Path
 
-import fitz
+import pymupdf
 from docx import Document as DocxDocument
 from docx.oxml.ns import qn
 from docx.table import Table
@@ -52,7 +52,7 @@ def parse_document(filename: str, data: bytes) -> list[ParsedSection]:
 
 def _parse_pdf(data: bytes) -> list[ParsedSection]:
     try:
-        with fitz.open(stream=data, filetype="pdf") as pdf:
+        with pymupdf.open(stream=data, filetype="pdf") as pdf:
             sections: list[ParsedSection] = []
             for page_index, page in enumerate(pdf):
                 page_no = page_index + 1
@@ -81,7 +81,7 @@ def _parse_pdf(data: bytes) -> list[ParsedSection]:
     return sections
 
 
-def _extract_tables(page: "fitz.Page", page_no: int) -> tuple[list[ParsedSection], list["fitz.Rect"]]:
+def _extract_tables(page: "pymupdf.Page", page_no: int) -> tuple[list[ParsedSection], list["pymupdf.Rect"]]:
     """Detect ruled tables on a page and render each as a markdown ParsedSection.
 
     A find_tables() failure on one page degrades to "no tables found here" rather
@@ -100,7 +100,7 @@ def _extract_tables(page: "fitz.Page", page_no: int) -> tuple[list[ParsedSection
         return [], []
 
     sections: list[ParsedSection] = []
-    bboxes: list[fitz.Rect] = []
+    bboxes: list[pymupdf.Rect] = []
 
     for table in finder.tables:
         if table.row_count < 2 or table.col_count < 2:
@@ -111,7 +111,7 @@ def _extract_tables(page: "fitz.Page", page_no: int) -> tuple[list[ParsedSection
             continue
 
         sections.append(ParsedSection(text=markdown, page=page_no, content_type="table"))
-        bboxes.append(fitz.Rect(table.bbox))
+        bboxes.append(pymupdf.Rect(table.bbox))
 
     return sections, bboxes
 
@@ -133,7 +133,7 @@ def _rows_to_markdown(rows: list[list[str | None]]) -> str:
     return "\n".join(lines)
 
 
-def _extract_prose_excluding(page: "fitz.Page", table_bboxes: list["fitz.Rect"]) -> str:
+def _extract_prose_excluding(page: "pymupdf.Page", table_bboxes: list["pymupdf.Rect"]) -> str:
     """Reconstruct page text with any block overlapping a table region removed.
 
     With no detected tables this reproduces page.get_text("text") exactly, so pages
@@ -147,7 +147,7 @@ def _extract_prose_excluding(page: "fitz.Page", table_bboxes: list["fitz.Rect"])
         if block.get("type") != 0:
             continue
 
-        block_rect = fitz.Rect(block["bbox"])
+        block_rect = pymupdf.Rect(block["bbox"])
         if _overlaps_any_table(block_rect, table_bboxes):
             continue
 
@@ -159,14 +159,14 @@ def _extract_prose_excluding(page: "fitz.Page", table_bboxes: list["fitz.Rect"])
     return "\n".join(lines_out)
 
 
-def _overlaps_any_table(block_rect: "fitz.Rect", table_bboxes: list["fitz.Rect"], threshold: float = 0.5) -> bool:
+def _overlaps_any_table(block_rect: "pymupdf.Rect", table_bboxes: list["pymupdf.Rect"], threshold: float = 0.5) -> bool:
     area = block_rect.get_area()
     if area <= 0:
         return False
     return any((block_rect & bbox).get_area() / area > threshold for bbox in table_bboxes)
 
 
-def _block_offsets(page: "fitz.Page", page_text: str) -> tuple[tuple[int, float], ...]:
+def _block_offsets(page: "pymupdf.Page", page_text: str) -> tuple[tuple[int, float], ...]:
     """Best-effort (offset into `page_text`, Y-from-top in PDF points) breakpoints.
 
     `page.get_text("blocks")` gives each visual block's bounding box; `y0` (top edge,
