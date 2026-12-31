@@ -2,11 +2,13 @@ import logging
 from datetime import UTC, datetime, timedelta
 
 import bcrypt
-from jose import JWTError, jwt
+import jwt
 
 from backend.core.config import settings
 
 logger = logging.getLogger(__name__)
+
+BCRYPT_MAX_BYTES = 72
 
 
 def hash_password(plain: str) -> str:
@@ -14,7 +16,12 @@ def hash_password(plain: str) -> str:
 
 
 def verify_password(plain: str, hashed: str) -> bool:
-    return bcrypt.checkpw(plain.encode(), hashed.encode())
+    """bcrypt reads 72 bytes at most; since 5.0 it raises on longer input instead of cutting it.
+
+    Cutting here keeps accounts hashed by older versions working and an overlong guess a
+    failed login. New passwords over the limit are refused by `schemas.user.Password`.
+    """
+    return bcrypt.checkpw(plain.encode()[:BCRYPT_MAX_BYTES], hashed.encode())
 
 
 def create_access_token(subject: str, role: str) -> str:
@@ -38,7 +45,7 @@ def create_refresh_token(subject: str) -> str:
 def decode_token(token: str) -> dict | None:
     try:
         return jwt.decode(token, settings.secret_key, algorithms=[settings.algorithm])
-    except JWTError as exc:
+    except jwt.PyJWTError as exc:
         logger.warning(
             "Token rejected.",
             extra={"event": "auth.token.rejected", "reason": type(exc).__name__},

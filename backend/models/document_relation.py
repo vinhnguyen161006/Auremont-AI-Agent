@@ -22,10 +22,7 @@ from backend.utils.time import utcnow
 class DocumentRelation(Base):
     """How a newly uploaded document affects an existing one.
 
-    Ví dụ:
-    - Chính sách tháng 08 thay thế chính sách tháng 07.
-    - Bảng giá đợt 2 cập nhật bảng giá đợt 1.
-    - Nghị định mới bãi bỏ một nghị định cũ.
+    For example, the August policy replaces the July one, or a new decree repeals an old one.
     """
 
     __tablename__ = "document_relations"

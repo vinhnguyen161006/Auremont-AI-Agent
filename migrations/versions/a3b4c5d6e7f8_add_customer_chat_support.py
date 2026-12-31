@@ -26,9 +26,8 @@ depends_on: str | Sequence[str] | None = None
 def upgrade() -> None:
     """Upgrade schema.
 
-    `batch_alter_table` vì SQLite không hỗ trợ ALTER để đổi nullable/thêm constraint
-    (`tests/test_migrations.py` chạy migration trên SQLite) — cùng convention với
-    a1f2c3d4e5b6_add_project_id_to_chat_sessions.py.
+    Uses `batch_alter_table` because SQLite cannot change nullability or add a constraint
+    with ALTER.
     """
     with op.batch_alter_table("chat_sessions") as batch_op:
         batch_op.alter_column("sale_id", existing_type=sa.Integer(), nullable=True)

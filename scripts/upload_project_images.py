@@ -3,7 +3,7 @@
 The source of the floor-plan/perspective/layout images used by the catalogue pages
 (Zurich, Beverly, London, Paris, Sapphire, Senique Hanoi, Ocean View, Zenpark,
 Pavilion, Palma...) — these images are NOT in the `projects` table (JSON details), so
-they do not go through load_vinhomes_ocean_park.py; frontend code points straight at
+`backend.core.catalogue_loader` does not handle them; frontend code points straight at
 MinIO URLs of the form `http://<endpoint>/project-images/<slug>/<filename>`.
 
 These images used to exist only in a MinIO Docker volume on one machine (they cannot be

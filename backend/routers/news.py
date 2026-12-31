@@ -169,7 +169,7 @@ def delete_my_news(
 
 
 @router.post("/sale/news/images", response_model=NewsImageUploadResponse, status_code=status.HTTP_201_CREATED)
-async def upload_news_image(
+def upload_news_image(
     image: UploadFile = File(...),
     sale: User = Depends(require_role(UserRole.SALE)),
     settings: Settings = Depends(get_settings),
@@ -178,7 +178,7 @@ async def upload_news_image(
         raise HTTPException(
             status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, detail="Chỉ hỗ trợ JPG, PNG, WEBP hoặc GIF."
         )
-    data = await image.read(MAX_NEWS_IMAGE_BYTES + 1)
+    data = image.file.read(MAX_NEWS_IMAGE_BYTES + 1)
     if not data:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Tệp ảnh trống.")
     if len(data) > MAX_NEWS_IMAGE_BYTES:

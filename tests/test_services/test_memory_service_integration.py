@@ -4,7 +4,7 @@ test_memory_service.py proves the module's *logic* (merge order, capping, fail-o
 against an in-memory dict standing in for Redis — it never once calls
 redis.Redis.from_url(...), so a wiring mistake in redis_client.py (wrong URL, wrong
 kwargs, a serialization the real client rejects) would pass that whole file and only
-surface in production. This file closes that gap: it talks to the actual `ai20k_redis`
+surface in production. This file closes that gap: it talks to the actual `redis`
 container from docker-compose.yml, the same one a real Sale's profile is written to.
 
 Skipped automatically when Redis is unreachable (mirrors tests/test_e2e's guard for

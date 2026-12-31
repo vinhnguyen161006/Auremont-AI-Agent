@@ -35,7 +35,7 @@ def _verdict(**overrides) -> VerifierResult:
 
 @pytest.fixture
 def judge(monkeypatch):
-    """Thay lời gọi Gemini bằng một verdict dựng sẵn, trả về list để test soi prompt."""
+    """Replace the Gemini call with a fixed verdict and return the prompts it received."""
     calls = []
 
     def _stub(verdict: VerifierResult | None):
@@ -55,7 +55,7 @@ def test_score_is_the_weakest_of_the_three_criteria():
 
 
 def test_incomplete_answer_fails_even_when_grounded_and_on_topic():
-    """Trả lời đúng nhưng thiếu ý vẫn phải trượt — đây là tiêu chí completeness mới."""
+    """A correct but incomplete answer must still fail on completeness."""
     verdict = _verdict(faithfulness=1.0, relevancy=1.0, completeness=0.2)
 
     assert verdict.score == 0.2
@@ -63,7 +63,7 @@ def test_incomplete_answer_fails_even_when_grounded_and_on_topic():
 
 
 def test_completeness_defaults_to_one_when_judge_omits_it():
-    """Judge cũ (hoặc model bỏ sót field) không được biến thành điểm 0 toàn hệ thống."""
+    """A judge that omits a field must not turn into a zero score."""
     verdict = VerifierResult(faithfulness=0.9, relevancy=0.9)
 
     assert verdict.completeness == 1.0
@@ -98,7 +98,7 @@ def test_failure_mode_and_feedback_survive_to_the_caller(judge):
 
 
 def test_unknown_failure_mode_degrades_instead_of_dropping_the_scores():
-    """Mất phân loại còn hơn mất cả ba điểm số vì một nhãn lạ."""
+    """An unknown label drops the category, not all three scores."""
     verdict = VerifierResult(faithfulness=0.8, relevancy=0.8, completeness=0.8, failure_mode="chua-ro")
 
     assert verdict.failure_mode is FailureMode.NONE

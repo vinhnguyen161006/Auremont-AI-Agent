@@ -24,9 +24,8 @@ depends_on: str | Sequence[str] | None = None
 def upgrade() -> None:
     """Upgrade schema.
 
-    `batch_alter_table` vì SQLite không hỗ trợ ALTER thêm cột NOT NULL kèm server_default
-    trực tiếp (`tests/test_migrations.py` chạy migration trên SQLite) — cùng convention
-    với các migration trước.
+    Uses `batch_alter_table` because SQLite cannot add a NOT NULL column with a server
+    default through ALTER.
     """
     with op.batch_alter_table("chat_sessions") as batch_op:
         batch_op.add_column(

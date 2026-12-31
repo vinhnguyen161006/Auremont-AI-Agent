@@ -40,8 +40,8 @@ MAX_DIAGNOSIS_CONSTRAINTS = 8
 
 
 class Strength(StrEnum):
-    """How binding a criterion is — the split cases.md calls out as the thing that decides
-    whether a search returns nothing or returns the wrong thing."""
+    """How binding a criterion is: this decides whether a search returns nothing or the
+    wrong thing."""
 
     HARD = "hard"
     SOFT = "soft"

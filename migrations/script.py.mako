@@ -5,15 +5,12 @@ Revises: ${down_revision | comma,n}
 Create Date: ${create_date}
 
 """
-# Dùng cú pháp `X | Y` và collections.abc thay cho typing.Union/Sequence để file
-# sinh ra đã hợp lệ với ruff (UP007/UP035/I001), khỏi phải sửa tay mỗi revision.
 from collections.abc import Sequence
 
 import sqlalchemy as sa
 from alembic import op
 ${imports if imports else ""}
 
-# revision identifiers, used by Alembic.
 revision: str = ${repr(up_revision)}
 down_revision: str | Sequence[str] | None = ${repr(down_revision)}
 branch_labels: str | Sequence[str] | None = ${repr(branch_labels)}

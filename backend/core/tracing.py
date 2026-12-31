@@ -12,9 +12,8 @@ was bad; the trace says retrieval returned two documents, the inventory tool was
 the first draft was rejected as `incomplete-answer`, and the regeneration scored no
 better. That is the difference between knowing a run failed and being able to fix it.
 
-Traces are also the raw material for `eval/`: `scripts/build_eval_set.py` turns recorded
-runs into graded cases, which is the "trace runs -> label failures -> build eval set"
-half of the flywheel.
+Traces are also the raw material for `eval/`: `scripts/run_eval.py` grades the recorded
+runs and reports which failure modes occur.
 
 The JSONL export is disabled by default (`TRACING_ENABLED`). The Admin dashboard can
 independently persist the same content-free records to MySQL with

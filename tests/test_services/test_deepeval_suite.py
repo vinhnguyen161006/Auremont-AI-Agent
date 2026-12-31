@@ -421,7 +421,7 @@ def test_a_partial_run_does_not_overwrite_a_complete_report(monkeypatch, tmp_pat
 
 def test_a_partial_run_is_not_reported_as_green(monkeypatch, tmp_path):
     """A pass rate over the cases that fitted inside the quota says nothing about the rest.
-    Exiting 0 would tell the nightly job all is well on a run that mostly did not happen."""
+    Exiting 0 would tell the eval job all is well on a run that mostly did not happen."""
     graded: list = []
 
     def _run_case(case, metrics, attempt=1, pacer=None):

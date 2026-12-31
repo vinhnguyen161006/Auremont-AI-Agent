@@ -32,6 +32,7 @@ from backend.core.mysql_client import get_db
 from backend.models.document import Document
 from backend.models.user import User
 from backend.repositories.document import (
+    DocumentStateError,
     create_document,
     delete_document,
     get_document,
@@ -60,6 +61,7 @@ from backend.services.documents.ingestion_service import (
     AI_SERVICE_QUOTA_PUBLIC_MESSAGE,
     DocumentAIQuotaExceededError,
     DocumentIngestionError,
+    DocumentStateConflictError,
     PromptInjectionError,
     _conflict_scope_lock,
     ingest_uploaded_document,
@@ -102,7 +104,7 @@ _AI_QUOTA_RETRY_AFTER_SECONDS = 60
 
 _MAGIC_BYTES = {
     ".pdf": (b"%PDF-",),
-    ".docx": (b"PK", b"PK", b"PK"),
+    ".docx": (b"PK\x03\x04", b"PK\x05\x06", b"PK\x07\x08"),
 }
 
 
@@ -288,7 +290,7 @@ def apply_llm_reclassification(
     response_model=IngestResponse,
     status_code=status.HTTP_201_CREATED,
 )
-async def upload_document(
+def upload_document(
     file: UploadFile = File(...),
     project_id: str | None = Form(default=None),
     visibility: DocumentVisibility = Form(
@@ -312,12 +314,18 @@ async def upload_document(
             detail="Only PDF and DOCX files are supported.",
         )
 
-    file_bytes = await file.read()
+    file_bytes = file.file.read(settings.upload_max_bytes + 1)
 
     if not file_bytes:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Uploaded file is empty.",
+        )
+
+    if len(file_bytes) > settings.upload_max_bytes:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail=(f"File exceeds the maximum allowed size of {settings.upload_max_bytes} bytes."),
         )
 
     if not _content_matches_extension(suffix, file_bytes):
@@ -331,12 +339,6 @@ async def upload_document(
         raise HTTPException(
             status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
             detail="File content does not match its extension.",
-        )
-
-    if len(file_bytes) > settings.upload_max_bytes:
-        raise HTTPException(
-            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-            detail=(f"File exceeds the maximum allowed size of {settings.upload_max_bytes} bytes."),
         )
 
     project_id = _validate_project_id(db, project_id)
@@ -406,8 +408,6 @@ async def upload_document(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Document ingestion failed. Check server logs.",
         ) from exc
-    finally:
-        await file.close()
 
     duplicate_quarantined = document.status == DocumentStatus.BLOCKED
     log_event(
@@ -822,17 +822,9 @@ def update_document_metadata(
                 admin_id=admin.id,
                 duration_ms=round((time.perf_counter() - started) * 1000, 2),
             )
-            validation_markers = (
-                "cannot be approved for AI retrieval",
-                "no stored original file",
-                "does not exist in the project catalogue",
-                "not ready",
-                "changed while",
-                "was reviewed while",
-            )
             error_status = (
                 status.HTTP_409_CONFLICT
-                if any(marker in str(exc) for marker in validation_markers)
+                if isinstance(exc, DocumentStateConflictError)
                 else status.HTTP_503_SERVICE_UNAVAILABLE
             )
             raise HTTPException(status_code=error_status, detail=str(exc)) from exc
@@ -862,21 +854,11 @@ def update_document_metadata(
         )
         sync_document_vector_metadata(document, is_current=False)
         db.commit()
+    except DocumentStateError as exc:
+        db.rollback()
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     except ValueError as exc:
         db.rollback()
-        if any(
-            marker in str(exc)
-            for marker in (
-                "already been reviewed",
-                "not ready for classification review",
-                "requires quarantine, conflict rescan and controlled re-indexing",
-                "requires a controlled conflict rescan",
-            )
-        ):
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail=str(exc),
-            ) from exc
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=str(exc),

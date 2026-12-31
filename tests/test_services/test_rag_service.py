@@ -12,7 +12,7 @@ from backend.services.chat import rag_service
 
 
 class FakeQdrantClient:
-    """Ghi lại tham số truy vấn để test soi được filter, limit, collection."""
+    """Record the query arguments so tests can check filter, limit and collection."""
 
     def __init__(self, *, points=None, collection_exists: bool = True):
         self.points = points or []
@@ -82,7 +82,7 @@ def _is_current(call) -> bool:
 
 
 def test_internal_clearance_sees_internal_and_public(qdrant):
-    """Sale/Admin đọc được cả hai loại — khớp chính xác sẽ chặn nhầm tài liệu PUBLIC."""
+    """Sale and Admin can read both levels; an exact match would wrongly hide PUBLIC documents."""
     rag_service.retrieve("giá căn hộ", DocumentVisibility.INTERNAL)
 
     assert sorted(_visibility_values(qdrant.query_calls[0])) == ["internal", "public"]
@@ -95,7 +95,7 @@ def test_public_clearance_sees_only_public(qdrant):
 
 
 def test_accepts_plain_string_visibility(qdrant):
-    """DocumentVisibility là StrEnum nên caller truyền chuỗi thô vẫn phải đúng."""
+    """DocumentVisibility is a StrEnum, so a plain string must work too."""
     rag_service.retrieve("giá căn hộ", "public")
 
     assert _visibility_values(qdrant.query_calls[0]) == ["public"]
@@ -190,7 +190,7 @@ def test_overfetches_before_reranking(qdrant):
 
 
 def test_returns_expected_shape_and_normalized_score(qdrant, monkeypatch):
-    """Cosine [-1, 1] của Qdrant được đưa về [0, 1]."""
+    """Qdrant's cosine range [-1, 1] is mapped to [0, 1]."""
     monkeypatch.setattr(settings, "rerank_enabled", False)
     qdrant.points = [_point("Giá căn hộ tham khảo.", score=1.0, document_id=7, title="bang-gia.pdf", page=3)]
 
@@ -240,7 +240,7 @@ def test_identifier_match_outranks_higher_vector_score(qdrant):
 
 
 def test_pure_vector_order_when_query_has_no_identifier(qdrant):
-    """Câu hỏi không có mã nào thì không bịa ra tín hiệu từ khoá."""
+    """A question without a unit code gets no made-up keyword signal."""
     qdrant.points = [
         _point("Chính sách thanh toán.", score=0.60, document_id=1),
         _point("Tiện ích nội khu.", score=0.90, document_id=2),
@@ -346,7 +346,7 @@ def test_context_budget_keeps_whole_chunks_and_always_keeps_best_hit(qdrant, mon
 
 @pytest.fixture
 def cohere_rerank(qdrant, monkeypatch):
-    """Bật rerank và thay lời gọi API bằng hàm giả, ghi lại tham số để test soi."""
+    """Enable rerank with a fake API call that records its arguments."""
     monkeypatch.setattr(settings, "rerank_enabled", True)
     monkeypatch.setattr(settings, "cohere_api_key", "test-key")
     calls = []
@@ -360,7 +360,7 @@ def cohere_rerank(qdrant, monkeypatch):
 
 
 def test_cohere_rerank_reorders_over_vector_score(cohere_rerank, qdrant):
-    """Cross-encoder thắng điểm vector: đó là lý do tồn tại của bước rerank."""
+    """The cross-encoder outranks the vector score; that is why rerank exists."""
     qdrant.points = [
         _point("Tiện ích nội khu.", score=0.95, document_id=1),
         _point("Giá căn 2PN là 3.6 tỷ.", score=0.60, document_id=2),
@@ -390,7 +390,7 @@ def test_cohere_rerank_score_replaces_vector_score(cohere_rerank, qdrant):
 
 
 def test_cohere_failure_falls_back_to_heuristic(qdrant, monkeypatch):
-    """Cohere sập thì chất lượng giảm, nhưng Sale vẫn phải nhận được câu trả lời."""
+    """A Cohere outage lowers quality, but the Sale still gets an answer."""
     monkeypatch.setattr(settings, "rerank_enabled", True)
 
     def _boom(query, documents, *, top_n=None):
@@ -456,7 +456,7 @@ def test_invalid_cohere_output_falls_back_without_crashing(qdrant, monkeypatch, 
 
 
 def test_cohere_rerank_applies_to_hybrid_results(hybrid_qdrant, monkeypatch):
-    """Hybrid bỏ qua heuristic vì RRF đã xếp hạng, nhưng cross-encoder thì vẫn chạy."""
+    """Hybrid skips the heuristic because RRF already ranked, but the cross-encoder still runs."""
     monkeypatch.setattr(settings, "rerank_enabled", True)
     monkeypatch.setattr(settings, "cohere_api_key", "test-key")
     monkeypatch.setattr(
@@ -477,7 +477,7 @@ def test_cohere_rerank_applies_to_hybrid_results(hybrid_qdrant, monkeypatch):
 
 
 def test_missing_collection_returns_empty_list(qdrant):
-    """Chưa ai upload tài liệu — Empty State, không phải lỗi hệ thống."""
+    """No documents uploaded yet is an empty state, not a system error."""
     qdrant.exists = False
 
     assert rag_service.retrieve("giá căn hộ", DocumentVisibility.INTERNAL) == []
@@ -522,7 +522,7 @@ def test_filter_is_a_qdrant_filter_object(qdrant):
 
 
 def test_dense_only_names_the_dense_vector(qdrant):
-    """Collection có nhiều vector có tên: thiếu `using` thì Qdrant không biết tìm ở đâu."""
+    """With several named vectors, Qdrant needs `using` to know which one to search."""
     rag_service.retrieve("giá căn hộ", DocumentVisibility.INTERNAL)
 
     assert qdrant.query_calls[0]["using"] == "dense"
@@ -576,7 +576,7 @@ def test_hybrid_keeps_rrf_scores_but_exact_identifier_gets_final_priority(hybrid
 
 
 def test_sparse_embedding_failure_falls_back_to_dense_only(hybrid_qdrant, monkeypatch):
-    """Mất kênh từ khoá thì câu trả lời kém sắc hơn, nhưng Sale vẫn phải có câu trả lời."""
+    """Losing the keyword channel lowers quality, but the Sale still gets an answer."""
 
     def _boom(query):
         raise rag_service.SparseEmbeddingError("model missing")
@@ -648,7 +648,7 @@ def test_live_internal_clearance_reads_both_tiers(live_qdrant):
 
 
 def test_live_public_clearance_cannot_read_internal_document(live_qdrant):
-    """Lớp RBAC thứ hai chạy thật: tài liệu nội bộ không được lọt vào context."""
+    """The second RBAC layer keeps internal documents out of the context."""
     result = rag_service.retrieve("Giá căn 2PN?", DocumentVisibility.PUBLIC)
 
     assert [hit["document_id"] for hit in result] == [2]
@@ -745,9 +745,9 @@ def test_live_dense_candidates_get_exact_identifier_safety_ranking(live_hybrid_q
 
 
 def test_live_rrf_promotes_exact_keyword_match(live_hybrid_qdrant, monkeypatch):
-    """Cùng câu hỏi, bật hybrid: kênh BM25 kéo tài liệu chứa đúng mã căn lên đầu.
+    """With hybrid on, BM25 moves the document with the exact unit code to the top.
 
-    Rerank tắt để bài test này chỉ đo hiệu ứng của RRF, tách biệt khỏi cross-encoder.
+    Rerank is off, so this test measures RRF alone.
     """
     monkeypatch.setattr(settings, "hybrid_search_enabled", True)
     monkeypatch.setattr(settings, "rerank_enabled", False)

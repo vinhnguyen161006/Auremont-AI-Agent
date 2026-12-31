@@ -30,10 +30,10 @@ import json
 import logging
 from concurrent.futures import ThreadPoolExecutor
 from io import BytesIO
-from pathlib import Path
 from typing import BinaryIO, cast
 from urllib.parse import urljoin
 
+from backend.core.catalogue_loader import MANIFEST_PATH, catalogue_files, gallery_by_slug, load_catalogue
 from backend.core.config import get_settings
 from backend.core.mysql_client import SessionLocal
 from backend.models.project import Project
@@ -62,13 +62,8 @@ def _catalogue_is_loaded() -> bool:
 
 
 def _expected_catalogue_ids() -> set[str]:
-    root = Path(__file__).resolve().parents[2] / "seed-data"
-    paths = [root / "vinhomes_ocean_park.json"]
-    paths.extend((root / "apartments").glob("*.json"))
-    paths.extend((root / "villas-shops").glob("*.json"))
-
     ids: set[str] = set()
-    for path in paths:
+    for path in catalogue_files():
         if not path.is_file():
             continue
         try:
@@ -82,11 +77,10 @@ def _expected_catalogue_ids() -> set[str]:
 
 
 def _read_manifest() -> list[str]:
-    path = Path(__file__).resolve().parents[2] / "seed-data" / "project_images_manifest.json"
-    if not path.exists():
-        logger.warning("No image manifest at %s; skipping the image download step.", path)
+    if not MANIFEST_PATH.exists():
+        logger.warning("No image manifest at %s; skipping the image download step.", MANIFEST_PATH)
         return []
-    return json.loads(path.read_text(encoding="utf-8")).get("images", [])
+    return json.loads(MANIFEST_PATH.read_text(encoding="utf-8")).get("images", [])
 
 
 def _download_archive_to_minio(archive_url: str) -> int:
@@ -140,7 +134,7 @@ def _download_archive_to_minio(archive_url: str) -> int:
 
 
 def _download_images_to_minio(base_url: str) -> int:
-    """Tai anh tu CDN vao MinIO. Tra ve so anh da tai moi."""
+    """Copy missing images from the CDN into MinIO. Returns the number of new images."""
     import httpx
     from minio.error import S3Error
 
@@ -219,8 +213,6 @@ def _sync_project_images() -> None:
 
 def _sync_catalogue_galleries() -> int:
     """Refresh gallery metadata without overwriting the rest of a seeded catalogue."""
-    from scripts._gallery import gallery_by_slug
-
     galleries = gallery_by_slug()
     db = SessionLocal()
     updated = 0
@@ -268,19 +260,7 @@ def load_demo_data() -> None:
     except Exception:
         logger.warning("Could not check whether the catalogue is loaded.", exc_info=True)
 
-    from scripts.load_apartment_projects import main as load_apartments
-    from scripts.load_villa_shop_projects import main as load_villas_and_shops
-    from scripts.load_vinhomes_ocean_park import main as load_ocean_park
-
-    for label, loader in (
-        ("vinhomes-ocean-park", load_ocean_park),
-        ("villas-shops", load_villas_and_shops),
-        ("apartments", load_apartments),
-    ):
-        try:
-            loader()
-            logger.info("Loaded catalogue '%s'.", label)
-        except Exception:
-            logger.error(
-                "Loading catalogue '%s' failed; the catalogue pages will be missing data.", label, exc_info=True
-            )
+    try:
+        logger.info("Loaded %d catalogue projects.", load_catalogue())
+    except Exception:
+        logger.error("Loading the catalogue failed; the catalogue pages will be missing data.", exc_info=True)

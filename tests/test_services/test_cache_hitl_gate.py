@@ -26,7 +26,7 @@ def _result(**kw):
 
 
 def test_cached_price_answer_still_raises_hitl(monkeypatch):
-    """Điểm mấu chốt: câu chạm giá lấy từ cache vẫn phải bắt Sale xác nhận."""
+    """A cached answer that mentions a price still needs Sale confirmation."""
     monkeypatch.setattr(agent_pipeline.cache_service, "lookup_cache", lambda *a, **kw: _cached(PRICE_ANSWER))
 
     result = agent_pipeline._cache_check({"query": "giá 2PN The Zurich?"})
@@ -97,7 +97,7 @@ def test_answer_with_images_is_not_cached(monkeypatch):
 
 
 def test_low_scoring_answer_is_not_cached(monkeypatch):
-    """Cache một câu trả lời tệ chỉ là nhân bản cái tệ đó."""
+    """Caching a bad answer only repeats it."""
     stored: dict = {}
     monkeypatch.setattr(agent_pipeline.cache_service, "store_cache", lambda **kw: stored.update(kw))
 

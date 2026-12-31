@@ -122,9 +122,6 @@ class Document(Base):
     is_current: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False, index=True)
 
 
-# Compatibility helpers for primary and multi-label document categories.
-
-
 def document_categories(document: Any) -> list[str]:
     """Return stable, deduplicated labels while supporting pre-migration rows."""
 

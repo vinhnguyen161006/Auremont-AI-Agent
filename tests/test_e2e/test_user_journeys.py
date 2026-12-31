@@ -51,7 +51,7 @@ pytestmark = pytest.mark.skipif(
 
 @pytest.fixture(scope="module")
 def accounts():
-    """Tạo cặp Sale/Admin riêng cho lần chạy này để không đụng dữ liệu sẵn có."""
+    """Create a Sale and an Admin for this run only, leaving existing data untouched."""
     tag = uuid.uuid4().hex[:8]
     created = {}
 
@@ -87,7 +87,7 @@ def admin_headers(accounts):
 
 
 def test_sale_consultation_journey(sale_headers):
-    """Đăng nhập → tạo phiên → hỏi → xem lịch sử → gửi feedback → xoá phiên."""
+    """Log in, create a session, ask, read the history, send feedback, delete the session."""
     session = httpx.post(f"{API}/sale/sessions", json={"title": "Khách E2E"}, headers=sale_headers, timeout=15)
     assert session.status_code == 201, session.text
     session_id = session.json()["id"]
@@ -148,7 +148,7 @@ def test_admin_document_journey(admin_headers):
 
 
 def test_admin_monitoring_tabs_respond(admin_headers):
-    """Ba tab giám sát của Admin phải trả dữ liệu đúng hình dạng frontend mong đợi."""
+    """The three Admin monitoring tabs must return the shape the frontend expects."""
     scores = httpx.get(f"{API}/admin/eval/scores", headers=admin_headers, timeout=15)
     assert scores.status_code == 200
     assert "top_failed_questions" in scores.json()
@@ -182,7 +182,7 @@ def test_roles_stay_separated(sale_headers, admin_headers):
 
 
 def test_token_refresh_keeps_the_session_alive(accounts):
-    """Access token hết hạn giữa lúc tư vấn không được đá Sale ra màn đăng nhập."""
+    """An access token that expires mid-conversation must not send the Sale back to login."""
     login = httpx.post(
         f"{API}/auth/login", data={"username": accounts["sale"], "password": PASSWORD}, timeout=15
     ).json()
@@ -202,7 +202,7 @@ def test_token_refresh_keeps_the_session_alive(accounts):
 
 @pytest.mark.parametrize(("method", "path"), FRONTEND_ENDPOINTS)
 def test_every_endpoint_the_frontend_calls_exists(method, path):
-    """Không endpoint nào frontend gọi được phép biến mất (404) khỏi backend."""
+    """No endpoint the frontend calls may disappear (404) from the backend."""
     spec = httpx.get(f"{BASE_URL}/openapi.json", timeout=15).json()
     documented = spec["paths"].get(f"/api/v1{path}")
 

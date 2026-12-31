@@ -89,7 +89,9 @@ def _mock_source(monkeypatch, service, classification=None):
         "parse_document",
         lambda _title, _data: [ParsedSection(text="Thong tin tong quan The Beverly", page=1)],
     )
-    monkeypatch.setattr(service, "classify_document", lambda _title, _text: classification or _classifier_result())
+    monkeypatch.setattr(
+        service, "classify_document", lambda _title, _text, **_kwargs: classification or _classifier_result()
+    )
 
 
 def test_legacy_candidate_selector_uses_persisted_version(db_session, admin):

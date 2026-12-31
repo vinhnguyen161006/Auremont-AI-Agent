@@ -12,7 +12,13 @@ from backend.models.conflict_flag import ConflictFlag
 from backend.models.document import Document
 from backend.models.project import Project
 from backend.models.user import User
-from backend.repositories.conflict_flag import dismiss_conflict, list_open_conflicts, resolve_conflict
+from backend.repositories.conflict_flag import (
+    ConflictStateError,
+    DocumentNotInConflictError,
+    dismiss_conflict,
+    list_open_conflicts,
+    resolve_conflict,
+)
 from backend.repositories.document import get_document
 from backend.schemas.document import (
     ConflictDetailResponse,
@@ -136,16 +142,14 @@ def resolve_conflict_flag(
             resolved_by=admin.id,
             commit=False,
         )
+    except DocumentNotInConflictError as exc:
+        db.rollback()
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    except ConflictStateError as exc:
+        db.rollback()
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     except ValueError as exc:
         db.rollback()
-        if "not part of conflict" in str(exc):
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
-        if (
-            "already been resolved" in str(exc)
-            or "not an active completed document" in str(exc)
-            or "not eligible to win a conflict" in str(exc)
-        ):
-            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except SQLAlchemyError as exc:
         db.rollback()
@@ -202,13 +206,18 @@ def dismiss_conflict_flag(
     db: Session = Depends(get_db),
     admin: User = Depends(require_role(UserRole.ADMIN)),
 ) -> ConflictFlagResponse:
-    """Close a conflict without blocking either document — both keep participating in RAG."""
+    """Close a conflict without blocking either document — both keep participating in RAG.
+
+    Qdrant is updated before the MySQL commit. If Qdrant fails, the conflict stays open and
+    both documents stay hidden.
+    """
     try:
         conflict, released = dismiss_conflict(db, conflict_id, resolved_by=admin.id, commit=False)
+    except ConflictStateError as exc:
+        db.rollback()
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     except ValueError as exc:
         db.rollback()
-        if "already been resolved" in str(exc):
-            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except SQLAlchemyError as exc:
         db.rollback()
@@ -217,8 +226,6 @@ def dismiss_conflict_flag(
             detail="Conflict could not be dismissed.",
         ) from exc
 
-    # Qdrant is mirrored before the commit so a vector failure leaves the conflict open and
-    # the documents quarantined, rather than marking them retrievable in MySQL alone.
     previous_vector_metadata = {document.id: document_vector_metadata_snapshot(document) for document in released}
     attempted_vector_ids: set[int] = set()
     try:

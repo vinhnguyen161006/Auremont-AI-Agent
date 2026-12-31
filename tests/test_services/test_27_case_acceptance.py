@@ -1,4 +1,5 @@
-"""Deterministic acceptance coverage for all 27 groups in cases.md.
+"""Deterministic acceptance coverage for all 27 groups in
+docs/customer-question-cases.md.
 
 Each representative question carries the labels required by
 docs/CUSTOMER_QUESTION_COVERAGE.md. The tests cover routing, measurable criteria,

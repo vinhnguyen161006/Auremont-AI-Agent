@@ -16,7 +16,7 @@ before that traffic is ever recorded.
 
 Each case is a realistic question a Sale actually asks in the field (see
 `eval/results/report.md`'s manual test log, which this dataset formalises), covering the
-branches ARCHITECTURE.md documents: plain document RAG, live inventory, mixed
+branches docs/architecture.md documents: plain document RAG, live inventory, mixed
 inventory+policy, price/commitment risk (HITL), and the "not enough information" decline.
 """
 

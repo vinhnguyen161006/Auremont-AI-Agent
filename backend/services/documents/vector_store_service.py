@@ -334,7 +334,7 @@ def log_and_swallow_restore_failure(exc: VectorStoreError, *, document_id: int, 
     about to re-raise: a second exception from the compensation itself would shadow the
     original one the client needs to see, so it is logged and swallowed instead.
     """
-    del exc  # captured only via the active exception context; see docstring
+    del exc
     logger.exception(
         "Could not restore vector metadata after a cross-store operation failed.",
         extra={"event": event, "document_id": document_id},

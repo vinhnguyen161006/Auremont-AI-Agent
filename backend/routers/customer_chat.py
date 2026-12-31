@@ -4,6 +4,7 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException, status
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from backend.ai.intent import needs_human_handoff, wants_human_agent
@@ -133,15 +134,20 @@ def register_customer(
         log_event("customer.register.failure", reason="phone_missing")
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail="Vui lòng nhập số điện thoại")
 
-    user = create_user(
-        db,
-        username=payload.email,
-        email=payload.email,
-        password=payload.password,
-        role=UserRole.CUSTOMER,
-        full_name=payload.full_name,
-        phone=payload.phone,
-    )
+    try:
+        user = create_user(
+            db,
+            username=payload.email,
+            email=payload.email,
+            password=payload.password,
+            role=UserRole.CUSTOMER,
+            full_name=payload.full_name,
+            phone=payload.phone,
+        )
+    except IntegrityError as exc:
+        db.rollback()
+        log_event("customer.register.failure", reason="email_taken")
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email already registered") from exc
 
     if payload.session_id is not None and payload.visitor_token is not None:
         session = get_session(db, payload.session_id)
@@ -275,10 +281,8 @@ def ask_in_customer_session(
     """Public/customer counterpart to `sale_chat.ask_in_session` — always retrieves at
     PUBLIC clearance (see agent_pipeline.run_pipeline). There is no HITL confirm-before-send
     step here because there is no second human to perform it: the customer IS the one reading
-    the answer, and nobody signs off on a commitment made to themselves. A price/commitment
-    answer is therefore withheld rather than confirmed — anonymous visitors into the
-    registration funnel, logged-in customers to a real Sale — which is what keeps every
-    customer-visible message `requires_hitl=False`.
+    the answer. A price answer grounded in PUBLIC documents is therefore delivered as is and
+    stored with `requires_hitl=False`; it never opens a confirmation nobody could act on.
 
     Returns `None` once a live Sale is involved (WAITING_SALE/SALE_HANDLING): the message is
     still persisted, but the AI must stay completely silent from that point on so it never
@@ -301,7 +305,6 @@ def ask_in_customer_session(
     if memory_key is not None:
         memory_service.remember(memory_key, payload.content, session.project_id, db=db)
 
-    # The rule score is computed now; any LLM soft-signal pass overlaps the answer below.
     finish_lead_rescore = lead_service.start_rescore(db, session, payload.content)
 
     if session.status != SessionStatus.BOT_HANDLING:
@@ -329,7 +332,7 @@ def ask_in_customer_session(
     daily_used = _consume_daily_question(db, session)
     over_daily_budget = daily_used > _daily_limit_for(session)
 
-    if is_anonymous and _anonymous_turn_count(db, session_id) >= settings.customer_anonymous_turn_limit:
+    if is_anonymous and _anonymous_turn_count(db, session_id) > settings.customer_anonymous_turn_limit:
         gate = "turn_limit"
         answer_text = _TURN_LIMIT_MESSAGE
         verifier_score, requires_hitl, faithfulness, answer_relevancy = 0.0, False, None, None
@@ -360,26 +363,17 @@ def ask_in_customer_session(
         duration_ms = round((time.perf_counter() - started) * 1000, 2)
         used_cache = result.used_cache
 
-        if result.requires_hitl:
-            answer_text = result.draft_answer
-            verifier_score = result.verifier_score
-            faithfulness = result.faithfulness
-            answer_relevancy = result.answer_relevancy
-            requires_hitl = False
-            emotion = MessageEmotion(result.emotion) if result.emotion else emotion
-            quick_replies = result.quick_replies
-            listings = result.listings
-            suggested_questions = result.suggested_questions
-            images = result.images
-        else:
-            answer_text = result.draft_answer
-            verifier_score, requires_hitl = result.verifier_score, False
-            faithfulness, answer_relevancy = result.faithfulness, result.answer_relevancy
-            emotion = MessageEmotion(result.emotion) if result.emotion else None
-            quick_replies = result.quick_replies
-            listings = result.listings
-            suggested_questions = result.suggested_questions
-            images = result.images
+        answer_text = result.draft_answer
+        verifier_score, requires_hitl = result.verifier_score, False
+        faithfulness, answer_relevancy = result.faithfulness, result.answer_relevancy
+        if result.emotion:
+            emotion = MessageEmotion(result.emotion)
+        elif not result.requires_hitl:
+            emotion = None
+        quick_replies = result.quick_replies
+        listings = result.listings
+        suggested_questions = result.suggested_questions
+        images = result.images
 
     finish_lead_rescore()
 
@@ -504,6 +498,7 @@ def return_to_ai(
 
 
 def _anonymous_turn_count(db: Session, session_id: int) -> int:
+    """Questions asked so far, including the one being handled now."""
     return sum(1 for m in list_messages_for_session(db, session_id) if m.sender == MessageSender.CUSTOMER)
 
 
@@ -522,18 +517,27 @@ def _consume_daily_question(db: Session, session: ChatSession) -> int:
     The day boundary is midnight UTC: a visitor told "hết lượt hôm nay" can predict when
     it resets, and rolling the date forward on write means no scheduled job has to zero
     anything.
+
+    The row is locked and read again, so two questions sent together are both counted.
     """
     today = utcnow().date()
 
-    counter = session
+    counter_id = session.id
     if session.customer_id is not None:
-        canonical = db.scalar(
-            select(ChatSession)
+        canonical_id = db.scalar(
+            select(ChatSession.id)
             .where(ChatSession.customer_id == session.customer_id, ChatSession.channel == SessionChannel.AI)
             .order_by(ChatSession.id)
             .limit(1)
         )
-        counter = canonical or session
+        counter_id = canonical_id or session.id
+
+    counter = db.scalars(
+        select(ChatSession)
+        .where(ChatSession.id == counter_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    ).one()
 
     if counter.ai_questions_date != today:
         counter.ai_questions_date = today

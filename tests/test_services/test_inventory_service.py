@@ -55,14 +55,14 @@ MOCK_UNITS = [
 
 @pytest.fixture(autouse=True)
 def configured_api(monkeypatch):
-    """Trỏ config sang mock API. monkeypatch tự trả lại giá trị cũ sau mỗi test."""
+    """Point the config at the mock API; monkeypatch restores it after each test."""
     monkeypatch.setattr(settings, "inventory_api_url", MOCK_URL)
     monkeypatch.setattr(settings, "inventory_api_key", "")
     monkeypatch.setattr(settings, "inventory_project_map", "")
 
 
 def _response(payload, status_code: int = 200) -> httpx.Response:
-    """Response thật của httpx — cần `request` thì raise_for_status mới chạy được."""
+    """A real httpx response; `raise_for_status` needs its `request`."""
     return httpx.Response(status_code, json=payload, request=httpx.Request("GET", MOCK_URL))
 
 
@@ -72,7 +72,7 @@ def _text_response(body: str) -> httpx.Response:
 
 @patch("httpx.get")
 def test_filters_by_unit_type_in_question(mock_get):
-    """Câu hỏi nhắc '2PN' thì chỉ trả về căn 2PN."""
+    """A question that mentions '2PN' returns only 2PN units."""
     mock_get.return_value = _response(MOCK_UNITS)
 
     result = lookup_inventory("ocean-park-3", "Còn căn 2PN nào trống không em?")
@@ -83,7 +83,7 @@ def test_filters_by_unit_type_in_question(mock_get):
 
 @patch("httpx.get")
 def test_filters_by_vietnamese_bedroom_phrase(mock_get):
-    """Cách Sale hỏi tự nhiên '2 phòng ngủ' phải lọc đúng mã 2PN của API."""
+    """The natural phrase '2 phòng ngủ' must filter on the API's 2PN code."""
     mock_get.return_value = _response(MOCK_UNITS)
 
     result = lookup_inventory("ocean-park-3", "Có căn nào 2 phòng ngủ còn trống không?")
@@ -334,7 +334,7 @@ def test_exact_unit_code_query_and_follow_up_read_one_record(mock_get):
 
 @patch("httpx.get")
 def test_returns_all_units_when_question_has_no_unit_type(mock_get):
-    """Hỏi chung chung thì không lọc — để Agent tự tóm tắt toàn bảng hàng."""
+    """A general question is not filtered, so the agent can summarise the whole list."""
     mock_get.return_value = _response(MOCK_UNITS)
 
     result = lookup_inventory("ocean-park-3", "Dự án còn hàng không?")
@@ -413,7 +413,7 @@ def test_filters_by_price_and_area_ranges(mock_get):
 
 @patch("httpx.get")
 def test_unit_type_matching_ignores_case_and_spacing(mock_get):
-    """'3 pn' viết rời và thường vẫn khớp '3PN' của API."""
+    """'3 pn', spaced and lowercase, still matches the API's '3PN'."""
     mock_get.return_value = _response(MOCK_UNITS)
 
     result = lookup_inventory("ocean-park-3", "cho anh xin căn 3 pn")
@@ -537,7 +537,7 @@ def test_every_mock_inventory_subdivision_can_be_filtered_with_or_without_diacri
 
 @patch("httpx.get")
 def test_word_boundary_prevents_substring_match(mock_get):
-    """'21PN' không được bắt nhầm thành '1PN'."""
+    """'21PN' must not be read as '1PN'."""
     mock_get.return_value = _response(MOCK_UNITS)
 
     result = lookup_inventory("ocean-park-3", "có căn 21PN không")
@@ -547,7 +547,7 @@ def test_word_boundary_prevents_substring_match(mock_get):
 
 @patch("httpx.get")
 def test_sends_project_id_and_auth_header(mock_get):
-    """project_id đi vào query param, API key đi vào Authorization."""
+    """`project_id` goes in the query string and the API key in Authorization."""
     mock_get.return_value = _response(MOCK_UNITS)
 
     with patch.object(settings, "inventory_api_key", "secret-token"):
@@ -561,7 +561,7 @@ def test_sends_project_id_and_auth_header(mock_get):
 
 @patch("httpx.get")
 def test_omits_auth_header_when_no_api_key(mock_get):
-    """Mock API công khai không cần key — không gửi header rỗng."""
+    """The public mock API needs no key, so no empty header is sent."""
     mock_get.return_value = _response(MOCK_UNITS)
 
     lookup_inventory("ocean-park-3", "còn hàng không")
@@ -579,7 +579,7 @@ def test_empty_inventory_returns_empty_list(mock_get):
 
 @patch("httpx.get")
 def test_no_matching_unit_type_returns_empty_list(mock_get):
-    """Hỏi Penthouse mà bảng hàng không có thì trả rỗng, không nổ lỗi."""
+    """Asking for a Penthouse that is not in stock returns an empty list, not an error."""
     mock_get.return_value = _response(MOCK_UNITS)
 
     assert lookup_inventory("ocean-park-3", "còn Penthouse không") == []
@@ -610,7 +610,7 @@ def test_skips_records_missing_required_fields(mock_get):
 
 @patch("httpx.get")
 def test_coerces_price_and_tolerates_bad_price(mock_get):
-    """Giá về dạng chuỗi vẫn thành float; giá rác thì để None chứ không bỏ cả căn."""
+    """A price sent as text becomes a float; an unreadable one becomes None and keeps the unit."""
     mock_get.return_value = _response(
         [
             {"unit_code": "A", "project_id": "p", "unit_type": "2PN", "price": "3600000000", "status": "available"},
@@ -637,7 +637,7 @@ def test_missing_unit_type_becomes_none(mock_get):
 
 @patch("httpx.get")
 def test_connection_error_becomes_inventory_api_error(mock_get):
-    """Đứt mạng — pipeline cần thấy InventoryApiError để báo 'Tạm thời không tra được tồn kho'."""
+    """On a network failure the pipeline needs InventoryApiError to tell the Sale."""
     mock_get.side_effect = httpx.ConnectError("Connection refused")
 
     with pytest.raises(InventoryApiError, match="Inventory API unreachable"):
@@ -654,7 +654,7 @@ def test_timeout_becomes_inventory_api_error(mock_get):
 
 @patch("httpx.get")
 def test_http_500_becomes_inventory_api_error(mock_get):
-    """raise_for_status ném HTTPStatusError — cũng phải bị bọc lại."""
+    """HTTPStatusError from `raise_for_status` must be wrapped too."""
     mock_get.return_value = _response({"message": "server error"}, status_code=500)
 
     with pytest.raises(InventoryApiError, match="Inventory API unreachable"):
@@ -663,7 +663,7 @@ def test_http_500_becomes_inventory_api_error(mock_get):
 
 @patch("httpx.get")
 def test_non_json_body_becomes_inventory_api_error(mock_get):
-    """URL trỏ sai chỗ, API trả trang HTML thay vì JSON."""
+    """A wrong URL returns an HTML page instead of JSON."""
     mock_get.return_value = _text_response("<html>404 Not Found</html>")
 
     with pytest.raises(InventoryApiError, match="not JSON"):
@@ -680,7 +680,7 @@ def test_non_list_payload_becomes_inventory_api_error(mock_get):
 
 
 def test_missing_config_becomes_inventory_api_error(monkeypatch):
-    """Chưa cấu hình URL thì báo rõ ràng, không để httpx nổ lỗi khó hiểu."""
+    """A missing URL gives a clear error, not an obscure httpx one."""
     monkeypatch.setattr(settings, "inventory_api_url", "")
 
     with pytest.raises(InventoryApiError, match="is not configured"):
@@ -694,13 +694,13 @@ def test_resolve_uses_star_entry_when_session_has_no_project():
 
 
 def test_resolve_maps_catalogue_slug_to_api_project_code():
-    """`projects.id` là slug catalogue, API lại đánh khoá theo mã dự án của nó."""
+    """`projects.id` is a catalogue slug, while the API uses its own project codes."""
     with patch.object(settings, "inventory_project_map", "the-palma=ocean-park-3"):
         assert resolve_api_project_id("the-palma") == "ocean-park-3"
 
 
 def test_resolve_passes_slug_through_when_no_map_configured():
-    """Map rỗng = API thật dùng chung hệ slug, không cần cấu hình gì thêm."""
+    """An empty map means the API uses the same slugs, so no setup is needed."""
     with patch.object(settings, "inventory_project_map", ""):
         assert resolve_api_project_id("the-palma") == "the-palma"
 
@@ -718,7 +718,7 @@ def test_resolve_skips_malformed_entries_without_breaking_the_rest():
 
 
 def test_lookup_without_project_id_uses_mapped_project(monkeypatch):
-    """Lỗi trong ảnh chụp màn hình: session không có project_id -> luôn 'không tra được tồn kho'."""
+    """A session without a project_id must not always report inventory as unavailable."""
     monkeypatch.setattr(settings, "inventory_project_map", "*=ocean-park-3")
 
     with patch("httpx.get") as mock_get:
