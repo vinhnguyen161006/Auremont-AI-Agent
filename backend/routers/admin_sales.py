@@ -2,7 +2,7 @@ from collections import defaultdict
 from datetime import datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import func
+from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -88,6 +88,11 @@ def create_sale_account(
     )
 
 
+_LIVE_STATUSES = (SessionStatus.WAITING_SALE, SessionStatus.SALE_HANDLING)
+_IS_CUSTOMER_SESSION = or_(ChatSession.customer_id.is_not(None), ChatSession.visitor_token.is_not(None))
+"""SQL form of `_is_customer_session`."""
+
+
 def _is_customer_session(session: ChatSession) -> bool:
     return session.customer_id is not None or session.visitor_token is not None
 
@@ -124,53 +129,60 @@ def get_sales_board(
     )
     sale_by_id = {sale.id: sale for sale in sales}
 
-    all_customer_sessions = [session for session in db.query(ChatSession).all() if _is_customer_session(session)]
-    live_sessions = [
-        session
-        for session in all_customer_sessions
-        if session.status in {SessionStatus.WAITING_SALE, SessionStatus.SALE_HANDLING}
-    ]
+    board_sessions = db.scalars(
+        select(ChatSession).where(
+            _IS_CUSTOMER_SESSION,
+            or_(ChatSession.status.in_(_LIVE_STATUSES), ChatSession.created_at >= cutoff),
+        )
+    ).all()
+    live_sessions = [session for session in board_sessions if session.status in _LIVE_STATUSES]
 
-    session_ids = [session.id for session in all_customer_sessions]
-    messages = (
-        db.query(Message)
-        .filter(Message.session_id.in_(session_ids))
-        .order_by(Message.created_at.desc(), Message.id.desc())
-        .all()
-        if session_ids
-        else []
+    recency = (
+        select(
+            Message.id,
+            func.row_number()
+            .over(partition_by=Message.session_id, order_by=(Message.created_at.desc(), Message.id.desc()))
+            .label("position"),
+        )
+        .where(Message.session_id.in_([session.id for session in live_sessions]))
+        .subquery()
     )
-    latest_message: dict[int, Message] = {}
-    sale_replied_session_ids: set[int] = set()
-    latest_message_by_sale: dict[int, datetime] = {}
-    session_by_id = {session.id: session for session in all_customer_sessions}
-    for message in messages:
-        if message.session_id is None:
-            continue
-        latest_message.setdefault(message.session_id, message)
-        session = session_by_id.get(message.session_id)
-        if session is None or session.sale_id is None:
-            continue
-        previous = latest_message_by_sale.get(session.sale_id)
-        if previous is None or message.created_at > previous:
-            latest_message_by_sale[session.sale_id] = message.created_at
-        if message.sender == MessageSender.SALE:
-            sale_replied_session_ids.add(message.session_id)
-
-    audit_rows = (
-        db.query(AuditLog).filter(AuditLog.user_id.in_(list(sale_by_id))).order_by(AuditLog.created_at.desc()).all()
-        if sale_by_id
-        else []
+    latest_message = {
+        message.session_id: message
+        for message in db.scalars(
+            select(Message).join(recency, recency.c.id == Message.id).where(recency.c.position == 1)
+        )
+    }
+    sale_replied_session_ids = set(
+        db.scalars(
+            select(Message.session_id)
+            .join(ChatSession, ChatSession.id == Message.session_id)
+            .where(Message.sender == MessageSender.SALE, _IS_CUSTOMER_SESSION, ChatSession.created_at >= cutoff)
+            .distinct()
+        )
     )
-    latest_audit_by_sale: dict[int, datetime] = {}
-    for row in audit_rows:
-        if row.user_id is not None:
-            latest_audit_by_sale.setdefault(row.user_id, row.created_at)
+    latest_message_by_sale: dict[int | None, datetime] = {
+        sale_id: sent_at
+        for sale_id, sent_at in db.execute(
+            select(ChatSession.sale_id, func.max(Message.created_at))
+            .join(Message, Message.session_id == ChatSession.id)
+            .where(_IS_CUSTOMER_SESSION, ChatSession.sale_id.is_not(None))
+            .group_by(ChatSession.sale_id)
+        )
+    }
+    latest_audit_by_sale: dict[int | None, datetime] = {
+        user_id: logged_at
+        for user_id, logged_at in db.execute(
+            select(AuditLog.user_id, func.max(AuditLog.created_at))
+            .where(AuditLog.user_id.in_(list(sale_by_id)))
+            .group_by(AuditLog.user_id)
+        )
+    }
 
     active_counts: dict[int, int] = defaultdict(int)
     handled_counts: dict[int, int] = defaultdict(int)
     interacted_counts: dict[int, int] = defaultdict(int)
-    for session in all_customer_sessions:
+    for session in board_sessions:
         if session.sale_id is None:
             continue
         if session.status == SessionStatus.SALE_HANDLING:
