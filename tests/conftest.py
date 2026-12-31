@@ -101,6 +101,13 @@ def _no_live_qdrant(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _no_trace_file(monkeypatch):
+    """A local .env with tracing on must not make tests write to eval/runs.jsonl."""
+
+    monkeypatch.setattr(settings, "tracing_enabled", False)
+
+
+@pytest.fixture(autouse=True)
 def _no_live_cohere(monkeypatch):
     """Prevent tests from making billed API calls."""
 
