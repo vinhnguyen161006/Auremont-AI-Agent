@@ -1,4 +1,4 @@
-import fitz
+import pymupdf
 import pytest
 from docx import Document
 
@@ -9,7 +9,7 @@ from backend.services.documents.parser_service import (
 
 
 def _make_pdf_bytes() -> bytes:
-    document = fitz.open()
+    document = pymupdf.open()
 
     first_page = document.new_page()
     first_page.insert_text((72, 72), "Bang gia can ho 2PN")
@@ -35,7 +35,7 @@ def _make_pdf_with_ruled_table_bytes() -> bytes:
     """A page with prose, then a ruled 2-column label/value table, then more prose —
     mirrors the label/value tables common in Vietnamese real-estate brochures (e.g.
     "Ten du an | The Senique Hanoi")."""
-    document = fitz.open()
+    document = pymupdf.open()
     page = document.new_page()
 
     rows = [
@@ -55,7 +55,7 @@ def _make_pdf_with_ruled_table_bytes() -> bytes:
         page.insert_text((250, y), value, fontsize=11)
         y += row_height
 
-    page.draw_rect(fitz.Rect(40, table_top, 480, table_bottom))
+    page.draw_rect(pymupdf.Rect(40, table_top, 480, table_bottom))
     for index in range(len(rows) + 1):
         line_y = table_top + index * row_height + (5 if index == len(rows) else 0)
         page.draw_line((40, line_y), (480, line_y))
