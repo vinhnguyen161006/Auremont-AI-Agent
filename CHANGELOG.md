@@ -5,7 +5,19 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Security
+
+- Production refuses to start with an empty `SECRET_KEY` or the sample value from `.env.example`.
+- `python-jose` is replaced by PyJWT, and FastEmbed is raised to 0.10 to get a patched Pillow. Existing tokens and
+  BM25 vectors stay valid.
+- A client-supplied `X-Request-ID` is accepted only when it is short and simple. A long one used to make the audit
+  row fail.
+- In Docker Compose, the data stores listen on `127.0.0.1` only.
+
 ### Added
+
+- Locked dependencies: `requirements.in` and `requirements-dev.in` are compiled to exact versions.
+- Dependabot and pre-commit configuration, plus `docs/deployment.md` and `docs/security.md`.
 
 - `/auth/login` is throttled per client address (10 attempts per 5 minutes) in its own bucket, separate from the
   anonymous chat budget.
@@ -26,6 +38,16 @@ All notable changes to this project are documented in this file. The format foll
 - Contributor community standards in `CODE_OF_CONDUCT.md`.
 
 ### Changed
+
+- CI runs on GitHub-hosted runners in four parallel jobs and builds both Docker images. The answer-quality workflow is
+  started by hand.
+- Document uploads run in a worker thread, so parsing no longer blocks other requests.
+- The Sales board counts in SQL instead of loading every message.
+- An anonymous visitor gets three answers; the fourth question asks them to register.
+- Comparison rules for documents moved to `conflict_rules.py`, and the three catalogue scripts became
+  `backend/core/catalogue_loader.py`.
+- State conflicts on documents return 409 through typed exceptions instead of matching error text.
+- Docker Compose uses the MinIO image maintained by Chainguard, because `minio/minio` is no longer published.
 
 - `backend/services/` is grouped by capability: `chat/`, `documents/` and `leads/`; billing and news stay top-level.
 - Small modules folded into the module that owns them: the price/commitment risk check now lives in
@@ -57,11 +79,18 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Removed
 
+- Course material, AI-logging hooks and unused schemas.
+
 - The CLI-only metadata audit (`metadata_audit_service`, `scripts/audit_document_metadata.py`).
 - Unused settings `APP_PORT`, `APP_HOST`, `LLM_API_KEY`, `LLM_MODEL` and the unused `VITE_WS_URL` build argument.
 - Duplicate and unreferenced images in `frontend/public/`.
 
 ### Fixed
+
+- Registering with an email over 50 characters, or any password over 72 bytes, returned 500. It now returns 422.
+- Two registrations with the same email at the same time return 409 for the second one.
+- Parallel questions no longer lose counts in the daily limit.
+- The local setup could not store files, because the sample settings used HTTPS for a local MinIO.
 
 - Test accounts with public passwords are no longer created or reset when `APP_ENV` is a production value.
 - On Render, anonymous visitors are no longer counted as the load balancer's single address by the rate limiter

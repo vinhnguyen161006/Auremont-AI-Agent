@@ -1,30 +1,27 @@
 ## Why
 
-<!-- The failure or requirement that motivated this change. Not what the diff shows —
-     the reviewer can read the diff. See CONTRIBUTING.md "Commits". -->
+<!-- The failure or need behind this change. -->
 
 ## What changed
 
-<!-- One line per behaviour change. Say which layer: router / service / repository /
-     model / prompt. A prompt change is a behaviour change (backend/ai/prompts.py). -->
+<!-- One line per behaviour change. -->
 
-## How it was verified
+## How it was checked
 
-<!-- Which tests cover it, and anything you checked by hand that tests cannot. -->
+<!-- Tests, and anything you checked by hand. -->
 
-- [ ] `ruff check backend/ tests/ eval/`
-- [ ] `ruff format --check backend/ tests/ eval/`
-- [ ] `mypy backend/`
-- [ ] `pytest tests/ -q` (with `--cov=backend --cov-fail-under=70` if this PR moves coverage)
+- [ ] `ruff check .` and `ruff format --check .`
+- [ ] `mypy backend`
+- [ ] `pytest tests`
+- [ ] `npm run lint` and `npm run build`, if the frontend changed
 
-## Risk surface
+## Risk
 
-Tick anything this PR touches — these are the paths CONTRIBUTING.md flags as needing
-care, and a tick tells the reviewer where to spend their attention.
+Tick what this change touches. See "What needs care" in CONTRIBUTING.md.
 
-- [ ] **HITL gate** — a path that can put an answer in front of a customer
-- [ ] **RBAC in retrieval** — Qdrant payload filters / visibility
-- [ ] **Semantic cache** — anything question-specific must not be cached
-- [ ] **Prompts** (`backend/ai/prompts.py`) — what a Sale reads out to a customer
-- [ ] **Migrations** — a new revision under `migrations/versions/`
-- [ ] None of the above
+- [ ] Confirmation of price and commitment answers
+- [ ] Access filter in search
+- [ ] Answer cache
+- [ ] Prompts
+- [ ] Database migration
+- [ ] None of these
