@@ -2,6 +2,8 @@
 
 import logging
 
+import pytest
+
 
 def test_response_carries_a_generated_request_id(client):
     response = client.get("/health")
@@ -15,6 +17,20 @@ def test_inbound_request_id_is_reused(client):
     response = client.get("/health", headers={"X-Request-ID": "manual-trace-1"})
 
     assert response.headers["x-request-id"] == "manual-trace-1"
+
+
+@pytest.mark.parametrize(
+    "inbound",
+    ["a" * 65, "trace id with spaces", 'x"},{"event":"forged"'],
+    ids=["longer than audit_logs.request_id", "spaces", "log forging"],
+)
+def test_an_unusable_inbound_request_id_is_replaced(client, inbound):
+    """`audit_logs.request_id` is VARCHAR(64) and the audit writer swallows its own errors,
+    so an oversized id would let a caller keep their login attempts out of the trail."""
+    returned = client.get("/health", headers={"X-Request-ID": inbound}).headers["x-request-id"]
+
+    assert returned != inbound
+    assert 0 < len(returned) <= 64
 
 
 def test_request_ids_differ_between_requests(client):
