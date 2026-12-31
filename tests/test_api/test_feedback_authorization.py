@@ -2,7 +2,7 @@
 
 Message ids are sequential, so an endpoint that only checks "is someone logged in" lets
 any account walk them across every other Sale's consultations. These tests are the guard
-against that: the feedback loop is Sale-facing (CLAUDE.md 5.2e), and a CUSTOMER account
+against that: the feedback loop is Sale-facing, and a CUSTOMER account
 has no business reaching it at all.
 """
 

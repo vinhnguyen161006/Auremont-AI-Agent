@@ -39,7 +39,6 @@ class Profile(Enum):
     DOCUMENT = "document"
 
 
-# Diacritic stripping maps `tỷ` to `ty` and `tỉ` to `ti`, so both keys are required.
 _CONVERSATIONAL_UNITS = {
     "ty": _BILLION,
     "ti": _BILLION,
@@ -71,13 +70,12 @@ def _alternation(*spellings: str) -> str:
     return "|".join(sorted(set(spellings), key=len, reverse=True))
 
 
-# Exclude đồng and bare `t` to avoid matching fees or ordinary text as budgets.
 BUDGET_UNIT_ALTERNATION = _alternation("tỷ", "tỉ", "ty", "ti", "triệu", "trieu", "tr")
+"""No `đồng` and no single `t`: both also match fees and normal text."""
 
-# Bare `t` is only safe in tightly anchored price-range patterns.
 BUDGET_UNIT_ALTERNATION_WITH_BARE_T = _alternation("tỷ", "tỉ", "ty", "ti", "triệu", "trieu", "tr", "t")
+"""Accepts a single `t`. Use only in strict price-range patterns."""
 
-# Exclude bare `t` so floor and load values are not parsed as document prices.
 DOCUMENT_UNIT_ALTERNATION = _alternation(
     "tỷ",
     "tỉ",
@@ -95,7 +93,6 @@ DOCUMENT_UNIT_ALTERNATION = _alternation(
     "đ",
 )
 
-# Broad vocabulary for callers that cannot use a narrower alternation.
 UNIT_ALTERNATION = _alternation(
     "tỷ",
     "tỉ",

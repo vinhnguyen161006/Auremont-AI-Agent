@@ -94,7 +94,7 @@ def test_clear_messages_keeps_the_session(as_sale, sales, stub_pipeline):
 
 
 def test_admin_can_use_the_chat_flow(as_sale, admin, stub_pipeline):
-    """Admin cũng tư vấn được: tạo phiên, hỏi, và nhận câu trả lời."""
+    """An Admin can also create a session, ask and get an answer."""
     client = as_sale(admin)
     session_id = _create_session(client, title="Khách của Admin")
 

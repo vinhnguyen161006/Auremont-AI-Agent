@@ -15,7 +15,7 @@ from alembic.migration import MigrationContext
 from sqlalchemy import create_engine, inspect
 
 from backend.core.mysql_client import Base
-from backend.models import (  # noqa: F401  (đăng ký bảng vào Base.metadata)
+from backend.models import (  # noqa: F401
     audit_log,
     chat_session,
     conflict_flag,
@@ -54,7 +54,7 @@ EXPECTED_TABLES = {
 
 @pytest.fixture
 def migrated_db(tmp_path):
-    """Chạy `alembic upgrade head` lên một SQLite trống."""
+    """Run `alembic upgrade head` on an empty SQLite database."""
     db_path = tmp_path / "migrated.db"
     url = f"sqlite:///{db_path}"
 

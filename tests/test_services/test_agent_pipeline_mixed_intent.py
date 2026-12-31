@@ -127,9 +127,9 @@ def test_mixed_question_keeps_policy_context_when_inventory_fails(monkeypatch):
 
 
 def test_session_without_project_still_reaches_live_inventory(monkeypatch):
-    """Bug trong ảnh chụp màn hình: form tạo phiên bỏ bước chọn dự án nên session không
-    còn project_id, `_tool_call` thoát sớm và mọi câu hỏi tồn kho đều rơi vào
-    "Live Inventory unavailable" dù API vẫn chạy tốt."""
+    """A session without a project_id must still reach the inventory tool.
+
+    `_tool_call` used to exit early and report "Live Inventory unavailable" while the API was fine."""
     received: dict = {}
 
     def fake_inventory(project_id, query):

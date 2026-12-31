@@ -1,4 +1,4 @@
-"""Auth: login, refresh, logout, và phân quyền theo role."""
+"""Auth: login, refresh, logout and role-based access."""
 
 import pytest
 from fastapi.testclient import TestClient

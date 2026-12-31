@@ -32,9 +32,8 @@ from backend.services.leads import lead_scoring_service as scoring
 
 logger = logging.getLogger(__name__)
 
-# The soft-signal LLM call only reads strings handed to it, never the DB session, so it is
-# safe to run beside the request thread while the agent pipeline answers the customer.
 _LLM_POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="lead-llm")
+"""Runs the LLM pass beside the request. Safe because it gets plain text, never the DB session."""
 
 
 def _noop() -> None:
@@ -71,6 +70,10 @@ def start_rescore(db: Session, session: ChatSession, query: str) -> Callable[[],
 
 
 def _rescore(db: Session, session: ChatSession, query: str, settings) -> Callable[[], None]:
+    """Score by rules now and start the LLM pass. The copied context keeps token usage on this request.
+
+    A pass that times out is cancelled so a queued call does not spend quota for nothing.
+    """
     lead = get_or_create_lead(db, customer_id=session.customer_id, visitor_token=session.visitor_token)
     if lead is None:
         return _noop
@@ -99,7 +102,6 @@ def _rescore(db: Session, session: ChatSession, query: str, settings) -> Callabl
         min_turns=settings.lead_llm_min_turns,
     ):
         turns = _recent_customer_turns(db, session.id, settings.lead_llm_max_history_turns)
-        # copy_context keeps the request's trace run, so token usage still lands on it.
         soft_future = _LLM_POOL.submit(contextvars.copy_context().run, scoring.enrich_with_llm, turns)
 
     def finish() -> None:
@@ -108,7 +110,7 @@ def _rescore(db: Session, session: ChatSession, query: str, settings) -> Callabl
             try:
                 soft = soft_future.result(timeout=settings.lead_scoring_timeout_seconds + 1.0)
             except FutureTimeoutError:
-                soft_future.cancel()  # a still-queued call must not burn quota for nobody
+                soft_future.cancel()
                 logger.warning("Lead soft-signal pass timed out; keeping the rule score.")
             except Exception:
                 logger.warning("Lead soft-signal pass failed; keeping the rule score.", exc_info=True)
