@@ -1,16 +1,17 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, EmailStr, Field, field_validator
+from pydantic import BaseModel, Field, field_validator
 
 from backend.core.enums import LeadPurpose, LeadTier, LeadUrgency, SessionStatus
 from backend.schemas.chat import ChatText, MessageResponse
+from backend.schemas.user import AccountEmail, Password
 from backend.utils.phone import normalise_vn_mobile
 
 
 class CustomerRegisterRequest(BaseModel):
-    email: EmailStr
-    password: str = Field(..., min_length=8)
+    email: AccountEmail
+    password: Password
     full_name: str | None = Field(default=None, max_length=255)
     phone: str | None = None
     session_id: int | None = None

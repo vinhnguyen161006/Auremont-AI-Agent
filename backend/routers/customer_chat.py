@@ -4,6 +4,7 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException, status
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from backend.ai.intent import needs_human_handoff, wants_human_agent
@@ -133,15 +134,20 @@ def register_customer(
         log_event("customer.register.failure", reason="phone_missing")
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail="Vui lòng nhập số điện thoại")
 
-    user = create_user(
-        db,
-        username=payload.email,
-        email=payload.email,
-        password=payload.password,
-        role=UserRole.CUSTOMER,
-        full_name=payload.full_name,
-        phone=payload.phone,
-    )
+    try:
+        user = create_user(
+            db,
+            username=payload.email,
+            email=payload.email,
+            password=payload.password,
+            role=UserRole.CUSTOMER,
+            full_name=payload.full_name,
+            phone=payload.phone,
+        )
+    except IntegrityError as exc:
+        db.rollback()
+        log_event("customer.register.failure", reason="email_taken")
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email already registered") from exc
 
     if payload.session_id is not None and payload.visitor_token is not None:
         session = get_session(db, payload.session_id)

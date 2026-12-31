@@ -8,13 +8,20 @@ from backend.core.config import settings
 
 logger = logging.getLogger(__name__)
 
+BCRYPT_MAX_BYTES = 72
+
 
 def hash_password(plain: str) -> str:
     return bcrypt.hashpw(plain.encode(), bcrypt.gensalt()).decode()
 
 
 def verify_password(plain: str, hashed: str) -> bool:
-    return bcrypt.checkpw(plain.encode(), hashed.encode())
+    """bcrypt reads 72 bytes at most; since 5.0 it raises on longer input instead of cutting it.
+
+    Cutting here keeps accounts hashed by older versions working and an overlong guess a
+    failed login. New passwords over the limit are refused by `schemas.user.Password`.
+    """
+    return bcrypt.checkpw(plain.encode()[:BCRYPT_MAX_BYTES], hashed.encode())
 
 
 def create_access_token(subject: str, role: str) -> str:

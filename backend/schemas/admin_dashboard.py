@@ -3,13 +3,15 @@ from typing import Literal
 
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
+from backend.schemas.user import Password
+
 SalePresence = Literal["online", "offline", "busy"]
 
 
 class SaleAccountCreate(BaseModel):
     username: str = Field(min_length=3, max_length=50, pattern=r"^[A-Za-z0-9._-]+$")
     email: EmailStr
-    password: str = Field(min_length=8, max_length=72)
+    password: Password
     is_active: bool = True
 
     @field_validator("username", mode="before")
@@ -25,8 +27,6 @@ class SaleAccountCreate(BaseModel):
     @field_validator("password")
     @classmethod
     def validate_password(cls, value: str) -> str:
-        if len(value.encode("utf-8")) > 72:
-            raise ValueError("Mật khẩu không được vượt quá 72 byte.")
         if not any(character.isalpha() for character in value) or not any(character.isdigit() for character in value):
             raise ValueError("Mật khẩu phải có ít nhất một chữ cái và một chữ số.")
         return value
