@@ -1,7 +1,9 @@
 # Service Level Objectives
 
-This document defines the production reliability targets for the SalesMate API. Targets use a rolling 30-day
-window and are reviewed monthly. They are engineering SLOs, not by themselves a contractual or financial SLA.
+Reliability targets for the Auremont API over a rolling 30-day window.
+
+**These are targets, not results.** No monitoring server is deployed and none of these numbers has been measured in
+production. The alerting and error-budget rules below describe how the targets would be used once monitoring exists.
 
 ## Service boundary
 

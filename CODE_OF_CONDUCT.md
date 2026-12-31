@@ -45,7 +45,7 @@ in public spaces.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be reported privately to the maintainers via
-the repository's [private advisory channel](https://github.com/AI20K-Build-Phase-Cohort-3/P-110/security/advisories/new).
+the repository's [private advisory channel](https://github.com/vinhnguyen161006/Auremont-AI-Agent/security/advisories/new).
 All complaints will be reviewed promptly and fairly. Community leaders must respect the privacy and security of the
 reporter of any incident.
 

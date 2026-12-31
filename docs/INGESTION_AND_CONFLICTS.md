@@ -2,25 +2,33 @@
 
 ## From file to RAG
 
-The upload endpoint works in this order:
+### Upload
 
-1. Create the `documents` row in `pending`, then move it to `processing`.
-2. Check the magic bytes, then parse the PDF/DOCX into sections with page numbers; strip NUL bytes, drop empty sections and scan for prompt injection.
-3. Send the filename and the full parsed text to Gemini with a structured-output schema. The LLM picks the primary category and returns all available metadata (`subcategory`, scope, unit types, summary, version, dates, legal metadata, confidence, reason, `requires_admin_review`). There is no keyword/regex classifier and no local fallback.
-4. Pydantic validates enums, date types, confidence in 0-1, lists and date ordering. An API error, an empty response or a schema mismatch marks ingestion `failed` before any vector is created. A valid response is currently auto-approved by ingestion; `requires_admin_review` is stored as a signal but does not yet block publication.
-5. Store the suggested metadata in MySQL and the original file in MinIO.
-6. Chunk by category: legal, table (`price_list`, `inventory_snapshot`, `payment_schedule`) or general.
-7. Embed in batches and upsert into Qdrant with `is_current=false`.
-8. Hold a MySQL advisory lock per `project_id + category`, end the old read snapshot, then scan for conflicts/duplicates against `completed` documents in the same scope.
-9. Commit the MySQL decision while Qdrant is still quarantined. Only a clean, legally active document is published with `is_current=true`. If the publish loses its ACK, MySQL keeps the committed decision and the drift is fixed by retrying the sync (for example a re-index), instead of marking the document `failed` and creating a fail-open state.
+1. Check the size, extension and file signature. Create the `documents` row, then move it to `processing`.
+2. Parse the PDF or DOCX into sections with page numbers and scan the text for prompt injection. An unsafe file
+   becomes `blocked`.
+3. Send the text to Gemini with a fixed output schema. It proposes the category, scope, dates, legal metadata and a
+   confidence. There is no local fallback: an API error or an invalid response marks the document `failed`.
+4. Store the original file in MinIO and the proposal in MySQL.
+5. Stop. The document is `completed` with `review_status=pending` and `is_current=false`, so it cannot be searched.
 
-RAG fetches points that satisfy `is_current=true`, visibility and the project filter together. `review_status` is not part of the retrieval filter yet.
+### Approval
+
+6. An Admin corrects or accepts the proposal. This starts indexing.
+7. Chunk by category: legal, table (`price_list`, `inventory_snapshot`, `payment_schedule`) or general.
+8. Embed in batches and write to Qdrant with `is_current=false`.
+9. Take a MySQL lock per project and category, then compare with documents in the same scope.
+10. Commit the decision in MySQL first. Only a clean document that is legally in force is then published with
+    `is_current=true`. If publishing fails, the document stays hidden and a re-index repairs it.
+
+With `CLASSIFICATION_REQUIRE_ADMIN_APPROVAL_BEFORE_INDEXING=false`, a confident proposal skips the approval step.
+
+A search only returns points that are approved, current, readable by the asker and in the right project.
 
 ## Editing metadata after ingestion, and visibility
 
-- The metadata page lists `completed` documents so an Admin can correct the LLM's metadata after ingestion; it is not an approval queue.
 - PATCH keeps every field that is not sent.
-- Changing `category` returns `409` because it needs quarantine, a conflict rescan and a controlled re-index. Changing `subdivision_names`, `building_codes` or `unit_types` also returns `409` because it needs a conflict rescan. The UI locks these fields instead of allowing an unsafe payload-only correction.
+- On an approved document, changing `category` returns `409` because it needs quarantine, a conflict rescan and a controlled re-index. Changing `subdivision_names`, `building_codes` or `unit_types` also returns `409` because it needs a conflict rescan. The UI locks these fields instead of allowing an unsafe payload-only correction.
 - A metadata update runs in two phases: phase 1 writes the metadata to Qdrant with `is_current=false` while holding the row lock, then commits MySQL; phase 2 locks and re-reads the latest row and only then publishes the real `is_current`. A phase 2 failure leaves the document safely quarantined.
 - Legal status `not_yet_effective`, `expired`, `repealed` or `replaced` always keeps `is_current=false`.
 - Visibility can only change once ingestion is `completed`. `internal → public` quarantines first, commits MySQL, then publishes from the freshly re-read row. `public → internal` writes the more restrictive level to Qdrant before the MySQL commit.
