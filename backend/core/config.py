@@ -159,12 +159,14 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _reject_insecure_secret_key(self) -> "Settings":
-        """Refuse to boot a production app signing JWTs with the public default key.
+        """Refuse to boot a production app signing JWTs with a key published in this repo.
 
         Failing at startup is deliberate: the alternative is a deployment that looks
         healthy while every token it issues can be forged by anyone with this source.
+        The suffix covers both the built-in default and the `.env.example` placeholder.
         """
-        if self.is_production and self.secret_key == self.DEFAULT_INSECURE_SECRET_KEY:
+        key = self.secret_key.strip()
+        if self.is_production and (not key or key.endswith("change-in-production")):
             raise ValueError(
                 "SECRET_KEY must be set to a unique value when APP_ENV is not a development "
                 'environment. Generate one with: python -c "import secrets; print(secrets.token_urlsafe(64))"'
