@@ -1,4 +1,4 @@
-"""Admin duyệt metadata tài liệu dự án."""
+"""Admin review of project document metadata."""
 
 import pytest
 from fastapi.testclient import TestClient
@@ -851,3 +851,33 @@ def test_changing_visibility_for_an_unknown_document_returns_404(client):
     )
 
     assert response.status_code == 404
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"categories": ["price_list", "promotion"]},
+        {
+            "section_classifications": [
+                {"section_index": 0, "category": "promotion", "confidence": 0.9, "evidence": "Ưu đãi"}
+            ]
+        },
+    ],
+    ids=["categories", "section categories"],
+)
+def test_changing_the_labels_of_an_approved_document_is_a_conflict_not_a_missing_document(
+    client, db_session, admin, change
+):
+    """The document exists, so 404 would send the Admin looking for a deleted file."""
+    document = create_document(
+        db_session, DocumentCreate(title="Bang gia.pdf", category="price_list"), uploaded_by=admin.id
+    )
+    document.status = DocumentStatus.COMPLETED
+    document.review_status = DocumentReviewStatus.APPROVED
+    db_session.commit()
+
+    response = client.patch(
+        f"/api/v1/documents/{document.id}/classification", json={"category": "price_list", **change}
+    )
+
+    assert response.status_code == 409, response.text

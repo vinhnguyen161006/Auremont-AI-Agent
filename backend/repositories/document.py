@@ -87,7 +87,7 @@ def list_completed_siblings(db: Session, project_id: str | None, exclude_id: int
     silently left the conflict checks altogether, and the upload form makes the project
     optional. Two identically named price lists uploaded with no project raised nothing at
     all. The caller compensates for the missing project anchor by demanding explicit
-    overlapping scope instead — see `_shares_explicit_scope` in ingestion_service.
+    overlapping scope instead — see `shares_explicit_scope` in conflict_rules.
     """
     query = db.query(Document).filter(
         Document.id != exclude_id,
@@ -182,6 +182,10 @@ def list_documents_for_metadata_edit(db: Session) -> list[Document]:
     )
 
 
+class DocumentStateError(ValueError):
+    """The document exists, but its current state does not allow this change."""
+
+
 def update_document_classification(
     db: Session,
     document_id: int,
@@ -196,18 +200,22 @@ def update_document_classification(
     if document is None:
         raise ValueError(f"Document with id={document_id} not found.")
     if document.status != DocumentStatus.COMPLETED:
-        raise ValueError(f"Document {document_id} is not ready for classification review (status={document.status}).")
+        raise DocumentStateError(
+            f"Document {document_id} is not ready for classification review (status={document.status})."
+        )
 
     updates = payload.model_dump(exclude_unset=True)
     if payload.category != document.category:
-        raise ValueError("Changing document category requires quarantine, conflict rescan and controlled re-indexing.")
+        raise DocumentStateError(
+            "Changing document category requires quarantine, conflict rescan and controlled re-indexing."
+        )
 
     if "categories" in updates and [str(value) for value in payload.categories] != document_categories(document):
-        raise ValueError("Changing document categories requires quarantine and controlled re-indexing.")
+        raise DocumentStateError("Changing document categories requires quarantine and controlled re-indexing.")
     if "section_classifications" in updates and updates["section_classifications"] != (
         document.section_classifications or []
     ):
-        raise ValueError("Changing section categories requires quarantine and controlled re-indexing.")
+        raise DocumentStateError("Changing section categories requires quarantine and controlled re-indexing.")
 
     scope_fields = ("subdivision_names", "building_codes", "unit_types")
     changed_scope_fields = [
@@ -217,7 +225,7 @@ def update_document_classification(
         and _normalised_string_set(updates[field_name]) != _normalised_string_set(getattr(document, field_name))
     ]
     if changed_scope_fields:
-        raise ValueError(
+        raise DocumentStateError(
             "Changing conflict-scope metadata requires a controlled conflict rescan: "
             f"{', '.join(changed_scope_fields)}."
         )
