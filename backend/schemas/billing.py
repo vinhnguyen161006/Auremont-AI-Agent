@@ -1,7 +1,9 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from backend.schemas.user import AccountEmail, Password
 
 PlanId = Literal["starter", "growth", "enterprise"]
 SubscriptionStatusValue = Literal["trialing", "active", "past_due", "cancelled", "expired"]
@@ -41,9 +43,9 @@ class SubscriptionRequestCreate(BaseModel):
 
     company_name: str = Field(min_length=2, max_length=255)
     contact_name: str = Field(min_length=2, max_length=255)
-    contact_email: EmailStr
+    contact_email: AccountEmail
     contact_phone: str = Field(min_length=8, max_length=20)
-    password: str = Field(min_length=8, max_length=128)
+    password: Password
 
     tax_code: str | None = Field(default=None, max_length=30)
     billing_address: str | None = Field(default=None, max_length=255)
