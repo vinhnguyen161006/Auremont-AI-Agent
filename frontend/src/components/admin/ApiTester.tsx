@@ -3,9 +3,9 @@ import { apiFetch, ApiError } from "../../api/client";
 import { PlayIcon } from "../Icons";
 
 const PRESETS = [
-  { label: "System metrics", method: "GET", path: "/admin/observability?days=14", body: "" },
-  { label: "RAG / Chat", method: "POST", path: "/sale/sessions/1/messages", body: '{\n  "content": "Chính sách giá mới nhất là gì?"\n}' },
-  { label: "Lead routing", method: "POST", path: "/admin/sales/reassign", body: '{\n  "session_id": 1,\n  "to_sale_id": 1\n}' },
+  { label: "Số liệu hệ thống", method: "GET", path: "/admin/observability?days=14", body: "" },
+  { label: "Hỏi đáp tài liệu", method: "POST", path: "/sale/sessions/1/messages", body: '{\n  "content": "Chính sách giá mới nhất là gì?"\n}' },
+  { label: "Điều phối khách", method: "POST", path: "/admin/sales/reassign", body: '{\n  "session_id": 1,\n  "to_sale_id": 1\n}' },
 ] as const;
 
 export function ApiTester() {
@@ -29,7 +29,7 @@ export function ApiTester() {
     setResult("");
     const started = performance.now();
     try {
-      if (!path.startsWith("/")) throw new Error("Endpoint phải bắt đầu bằng dấu /.");
+      if (!path.startsWith("/")) throw new Error("Đường dẫn phải bắt đầu bằng dấu /.");
       let parsedBody: unknown;
       if (method !== "GET" && method !== "DELETE" && body.trim()) parsedBody = JSON.parse(body);
       const response = await apiFetch<unknown>(path, {
@@ -39,7 +39,7 @@ export function ApiTester() {
       setResult(JSON.stringify(response, null, 2));
     } catch (error) {
       const status = error instanceof ApiError ? `HTTP ${error.status}\n` : "";
-      setResult(`${status}${error instanceof Error ? error.message : "Request failed"}`);
+      setResult(`${status}${error instanceof Error ? error.message : "Yêu cầu thất bại"}`);
     } finally {
       setDuration(Math.round(performance.now() - started));
       setRunning(false);
@@ -66,9 +66,9 @@ export function ApiTester() {
       {method !== "GET" && method !== "DELETE" && (
         <textarea value={body} onChange={(event) => setBody(event.target.value)} spellCheck={false} aria-label="JSON request body" />
       )}
-      <div className="api-response-head"><span>Response</span>{duration != null && <span>{duration} ms</span>}</div>
+      <div className="api-response-head"><span>Kết quả</span>{duration != null && <span>{duration} ms</span>}</div>
       <pre className="api-response">{result || "Kết quả JSON sẽ hiển thị tại đây."}</pre>
-      <p className="admin-footnote">Tester dùng quyền Admin hiện tại. Preset Chat cần thay ID bằng một session thuộc tài khoản đang đăng nhập.</p>
+      <p className="page-note">Yêu cầu chạy bằng quyền Admin hiện tại. Với kịch bản hỏi đáp, hãy đổi ID thành một phiên của tài khoản đang đăng nhập.</p>
     </div>
   );
 }

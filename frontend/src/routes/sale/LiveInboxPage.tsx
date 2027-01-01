@@ -2,8 +2,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { saleLiveApi } from "../../api/saleLive";
 import type { LeadTier, LiveInboxEntry } from "../../types";
+import { AdminPageHeader } from "../../components/admin/AdminPageHeader";
 import { parseServerDate } from "../../utils/datetime";
-import { ArrowRightIcon, ChatIcon, ClockIcon, FlameIcon, PhoneIcon, UsersIcon } from "../../components/Icons";
+import { ArrowRightIcon, ChatIcon, ClockIcon, PhoneIcon } from "../../components/Icons";
 
 const POLL_INTERVAL_MS = 5000;
 
@@ -13,15 +14,8 @@ function formatWaitTime(iso: string | null): string {
   if (Number.isNaN(started)) return "";
   const minutes = Math.max(0, Math.round((Date.now() - started) / 60000));
   if (minutes < 1) return "vừa mới xong";
+  if (minutes >= 60) return `${Math.floor(minutes / 60)} giờ trước`;
   return `${minutes} phút trước`;
-}
-
-function initialsOf(label: string): string {
-  const parts = label.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "?";
-  const first = parts[0][0];
-  const last = parts.length > 1 ? parts[parts.length - 1][0] : "";
-  return (first + last).toUpperCase();
 }
 
 // "Khách đang chờ" — the Sale/Admin queue of customers the AI has handed off to a live
@@ -31,9 +25,8 @@ function initialsOf(label: string): string {
 // later) would have no way back to a customer they're already chatting with. Polled rather
 // than pushed — see the plan's real-time decision (polling first, WebSocket is a later
 // upgrade).
-// Rose for HOT, amber for WARM, muted for COLD — reusing the existing `.badge` variants in
-// salesmate.css. Deliberately NOT `badge-success`: green reads "done / healthy" everywhere
-// else in this design system, which is the opposite of "call this person now".
+// Rose for HOT, amber for WARM, muted for COLD. Deliberately NOT `badge-success`: that
+// reads "done / healthy" everywhere else in this design system, which is the opposite of "call this person now".
 const LEAD_BADGE: Record<LeadTier, { className: string; label: string }> = {
   hot: { className: "badge badge-danger", label: "HOT" },
   warm: { className: "badge badge-warning", label: "WARM" },
@@ -44,7 +37,6 @@ function LeadBadge({ tier }: { tier: LeadTier }) {
   const { className, label } = LEAD_BADGE[tier];
   return (
     <span className={className}>
-      {tier === "hot" && <FlameIcon size={11} />}
       {label}
     </span>
   );
@@ -61,12 +53,13 @@ function LeadCard({ entry, variant, onAction, busy }: RowProps) {
   const wait = formatWaitTime(entry.waiting_since);
   const body = (
     <>
-      <div className={`lead-card-avatar lead-card-avatar--${entry.lead_tier}`}>{initialsOf(entry.customer_label)}</div>
+      <div className="lead-card-level">
+        <LeadBadge tier={entry.lead_tier} />
+        <span className="lead-card-score">{entry.lead_score}/100</span>
+      </div>
       <div className="lead-card-body">
         <div className="lead-card-top">
           <span className="lead-card-name">{entry.customer_label}</span>
-          <LeadBadge tier={entry.lead_tier} />
-          <span className="lead-card-score">{entry.lead_score}</span>
         </div>
         <p className="lead-card-preview">{entry.last_message_preview}</p>
         {entry.lead_reason && <p className="lead-card-reason">{entry.lead_reason}</p>}
@@ -90,7 +83,7 @@ function LeadCard({ entry, variant, onAction, busy }: RowProps) {
 
   if (variant === "mine") {
     return (
-      <button type="button" className={`lead-card lead-card--${entry.lead_tier} lead-card--clickable`} onClick={onAction}>
+      <button type="button" className="lead-card lead-card--clickable" onClick={onAction}>
         {body}
         <span className="btn btn-outline btn-sm lead-card-action">
           <ChatIcon size={14} />
@@ -101,7 +94,7 @@ function LeadCard({ entry, variant, onAction, busy }: RowProps) {
   }
 
   return (
-    <div className={`lead-card lead-card--${entry.lead_tier}`}>
+    <div className="lead-card">
       {body}
       <button type="button" className="btn btn-primary lead-card-action" onClick={onAction} disabled={busy}>
         Tiếp nhận
@@ -169,52 +162,30 @@ export function LiveInboxPage() {
 
   return (
     <div className="page">
-      <div className="live-inbox-head">
-        <div>
-          <h2 className="page-title">Khách đang chờ</h2>
-          <p className="page-sub">
-            Khách đã được AI kết nối tới chuyên viên. Bấm Tiếp nhận để đọc lại lịch sử và trả lời trực tiếp.
-          </p>
-        </div>
-        {!loading && stats.total > 0 && (
-          <div className="live-inbox-stats">
-            <div className="live-inbox-stat">
-              <strong>{stats.total}</strong>
-              <span>Đang chờ</span>
-            </div>
-            <div className="live-inbox-stat live-inbox-stat--hot">
-              <strong>{stats.hot}</strong>
-              <span>HOT</span>
-            </div>
-            <div className="live-inbox-stat live-inbox-stat--warm">
-              <strong>{stats.warm}</strong>
-              <span>WARM</span>
-            </div>
-          </div>
-        )}
-      </div>
+      <AdminPageHeader
+        title="Khách đang chờ"
+        description="Khách đã được AI kết nối tới chuyên viên. Bấm Tiếp nhận để đọc lại lịch sử và trả lời trực tiếp."
+      />
 
       {error && (
-        <div className="alert alert-danger" style={{ marginBottom: 16 }}>
-          {error}
-        </div>
+        <div className="alert alert-danger" role="alert">{error}</div>
       )}
 
       {!loading && mine.length > 0 && (
-        <div style={{ marginBottom: 28 }}>
-          <h3 className="live-inbox-section-title">Chat với khách hàng</h3>
+        <section className="live-inbox-mine">
+          <h2 className="live-inbox-section-title">Đang chat với bạn</h2>
           <div className="lead-card-list">
             {mine.map((e) => (
               <LeadCard key={e.session_id} entry={e} variant="mine" busy={false} onAction={() => navigate(`/live-inbox/${e.session_id}`)} />
             ))}
           </div>
-        </div>
+        </section>
       )}
 
       <div className="live-inbox-queue-head">
-        <h3 className="live-inbox-section-title">Đang chờ tiếp nhận</h3>
+        <h2 className="live-inbox-section-title">Chờ tiếp nhận</h2>
         {!loading && waiting.length > 0 && (
-          <div className="admin-segmented live-inbox-filter">
+          <div className="segmented live-inbox-filter">
             {([
               ["all", "Tất cả", stats.total],
               ["hot", "HOT", stats.hot],
@@ -239,9 +210,6 @@ export function LiveInboxPage() {
         </div>
       ) : visible.length === 0 ? (
         <div className="empty-state">
-          <div className="empty-state-icon">
-            <UsersIcon size={26} />
-          </div>
           <p>{waiting.length === 0 ? "Chưa có khách nào đang chờ." : "Không có khách nào ở mức này."}</p>
         </div>
       ) : (

@@ -14,7 +14,7 @@ const STEP_LABELS: Record<string, string> = {
 
 export function TraceTimeline({ trace }: { trace: TraceSummary | null }) {
   if (!trace) {
-    return <div className="admin-empty compact">Chưa có trace trong khoảng thời gian này.</div>;
+    return <div className="panel-empty">Chưa có trace trong khoảng thời gian này.</div>;
   }
 
   return (
@@ -23,7 +23,7 @@ export function TraceTimeline({ trace }: { trace: TraceSummary | null }) {
         <code>{trace.run_id}</code>
         <span>{Math.round(trace.duration_ms)} ms</span>
         <span>{trace.project_id ?? "Không giới hạn dự án"}</span>
-        <span className={`status-chip status-chip--${trace.outcome === "crash" ? "error" : "success"}`}>{trace.outcome}</span>
+        <span className={`badge ${trace.outcome === "crash" ? "badge-danger" : "badge-success"}`}>{trace.outcome}</span>
       </div>
       <ol className="trace-timeline">
         {trace.steps.map((step, index) => (

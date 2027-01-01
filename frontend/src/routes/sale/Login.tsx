@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { api } from "../../api/client";
 import { useAuth } from "../../hooks/useAuth";
 import type { UserRole } from "../../types";
-import { ArrowLeftIcon, EyeIcon, EyeOffIcon, LoaderIcon, LogInIcon, AuremontLogoIcon } from "../../components/Icons";
+import { EyeIcon, EyeOffIcon, LoaderIcon, AuremontLogoIcon } from "../../components/Icons";
 import { PROJECT_IMAGES_BASE_URL } from "../../config";
 
 const HERO_IMAGE_URL =
@@ -55,18 +55,13 @@ export function Login() {
 
   return (
     <div className="login-page" style={{ "--hero-image-url": `url(${HERO_IMAGE_URL})` } as React.CSSProperties}>
-      <div className="login-page-scrim" />
-
-      <Link to="/" className="login-home-link">
-        <ArrowLeftIcon size={16} />
-        <span>Trang chủ</span>
-      </Link>
+      <div className="login-photo" aria-hidden="true" />
 
       <div className="login-card">
-        <div className="login-logo">
-          <AuremontLogoIcon size={36} />
-          <span className="logo-text" style={{ fontSize: "1.25rem" }}>Auremont</span>
-        </div>
+        <Link to="/" className="login-logo">
+          <AuremontLogoIcon size={30} />
+          <span className="logo-text">Auremont</span>
+        </Link>
 
         <h1 className="login-title">Đăng nhập</h1>
         <p className="login-subtitle">Dùng tài khoản nội bộ Sale hoặc Admin để tiếp tục.</p>
@@ -108,7 +103,6 @@ export function Login() {
                 type="button"
                 className="login-eye"
                 onClick={() => setShowPwd((v) => !v)}
-                tabIndex={-1}
                 aria-label={showPwd ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
               >
                 {showPwd ? <EyeOffIcon size={16} /> : <EyeIcon size={16} />}
@@ -116,7 +110,7 @@ export function Login() {
             </div>
           </div>
 
-          {error && <div className="login-error">{error}</div>}
+          {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
           <button type="submit" className="btn btn-primary login-submit" disabled={!canSubmit}>
             {loading ? (
@@ -127,7 +121,6 @@ export function Login() {
             ) : (
               <>
                 Đăng nhập
-                <LogInIcon size={15} />
               </>
             )}
           </button>

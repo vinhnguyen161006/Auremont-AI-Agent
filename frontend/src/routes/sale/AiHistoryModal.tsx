@@ -6,9 +6,9 @@ import { AnswerImageStrip } from "./AnswerImageStrip";
 import { PropertyListingCarousel } from "../PropertyListingCarousel";
 import { MessageContent } from "../../components/MessageContent";
 import { CitationList } from "../../components/CitationList";
-import { AuremontAvatar } from "../../components/AuremontAvatar";
+import { } from "../../components/AuremontAvatar";
 import { parseServerDate } from "../../utils/datetime";
-import { LoaderIcon, UserIcon, XIcon } from "../../components/Icons";
+import { LoaderIcon, XIcon } from "../../components/Icons";
 
 function formatTime(iso: string): string {
   const d = parseServerDate(iso);
@@ -66,7 +66,7 @@ export function AiHistoryModal({ sessionId, open, onClose }: AiHistoryModalProps
   if (!open) return null;
 
   return createPortal(
-    <div className="admin-modal-backdrop ai-history-backdrop" role="presentation" onMouseDown={onClose}>
+    <div className="modal-backdrop ai-history-backdrop" role="presentation" onMouseDown={onClose}>
       <section
         className="chat-page ai-history-modal"
         role="dialog"
@@ -81,7 +81,7 @@ export function AiHistoryModal({ sessionId, open, onClose }: AiHistoryModalProps
               <div className="chat-topbar-status">Chỉ xem, trước khi khách yêu cầu gặp chuyên viên</div>
             </div>
           </div>
-          <button className="btn btn-ghost btn-sm" type="button" onClick={onClose} aria-label="Đóng">
+          <button className="icon-btn" type="button" onClick={onClose} aria-label="Đóng">
             <XIcon size={16} />
           </button>
         </header>
@@ -104,9 +104,6 @@ export function AiHistoryModal({ sessionId, open, onClose }: AiHistoryModalProps
                   key={m.id}
                   className={`chat-message ai-history-message ${isCustomer ? "chat-message--bot" : "chat-message--user"}`}
                 >
-                  <div className={`chat-avatar ${isCustomer ? "chat-avatar--bot" : "chat-avatar--user"}`}>
-                    {isCustomer ? <UserIcon size={16} /> : <AuremontAvatar size={20} emotion={m.emotion ?? "idle"} variant="face" />}
-                  </div>
                   <div className="chat-bubble-wrap">
                     {!isCustomer && <span className="chat-sale-label">Auremont AI</span>}
                     <div className={`chat-bubble ${isCustomer ? "chat-bubble--bot" : "chat-bubble--user"}`}>

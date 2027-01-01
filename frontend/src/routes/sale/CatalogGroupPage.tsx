@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { fetchAllProjects, type ProjectListItem } from "../../api/projects";
 import { findGroup } from "../../types/catalog";
-import { ArrowLeftIcon, BuildingHomeIcon, FolderOpenIcon, LoaderIcon, SearchIcon } from "../../components/Icons";
+import { ArrowLeftIcon, BuildingHomeIcon, FolderOpenIcon, SearchIcon } from "../../components/Icons";
 
 export function CatalogGroupPage() {
   const { groupSlug } = useParams();
@@ -24,7 +24,7 @@ export function CatalogGroupPage() {
             <SearchIcon size={26} />
           </div>
           <p className="empty-state-title">Không tìm thấy nhóm dự án này</p>
-          <Link to="/home" className="btn btn-primary" style={{ marginTop: 16 }}>
+          <Link to="/home" className="btn btn-primary">
             Về trang chủ
           </Link>
         </div>
@@ -38,8 +38,7 @@ export function CatalogGroupPage() {
     return (
       <div className="page">
         <div className="empty-state">
-          <LoaderIcon size={26} className="icon-spin" />
-          <p className="empty-state-text empty-state-text--spaced">Đang tải...</p>
+          <p className="empty-state-text" role="status">Đang tải...</p>
         </div>
       </div>
     );
@@ -56,7 +55,7 @@ export function CatalogGroupPage() {
 
       <div className="page-head">
         <div>
-          <h2 className="page-title">{group.name}</h2>
+          <h1 className="page-title">{group.name}</h1>
           <p className="page-sub">
             {mega.name}, {category.name}
           </p>
@@ -77,8 +76,8 @@ export function CatalogGroupPage() {
             const data = p.projectId ? byId.get(p.projectId) : undefined;
             if (!data) {
               return (
-                <div key={p.name} className="project-card project-card--disabled" style={{ cursor: "default" }}>
-                  <div className="project-card-media" style={{ background: "var(--grad-primary)" }}>
+                <div key={p.name} className="project-card project-card--disabled">
+                  <div className="project-card-media" style={{ background: "var(--bg-3)" }}>
                     <BuildingHomeIcon size={30} className="project-card-media-icon" />
                   </div>
                   <div className="project-card-body">
@@ -92,7 +91,7 @@ export function CatalogGroupPage() {
             }
             const media = data.coverImage
               ? { backgroundImage: `url(${data.coverImage})`, backgroundSize: "cover", backgroundPosition: "center" }
-              : { background: "var(--grad-primary)" };
+              : { background: "var(--bg-3)" };
             return (
               <Link key={data.id} to={`/inventory/project/${data.id}`} className="project-card">
                 <div className="project-card-media" style={media}>

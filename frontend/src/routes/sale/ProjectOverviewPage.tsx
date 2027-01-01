@@ -2,36 +2,15 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api } from "../../api/client";
 import { fetchProjectDetail, type ProjectFullDetail } from "../../api/projects";
+import { CatalogueHeader } from "./inventory/shared";
 import { useAuth } from "../../hooks/useAuth";
 import type { ChatSessionResponse } from "../../types";
 import {
-  ArrowLeftIcon,
-  BuildingHomeIcon,
-  ChatIcon,
+      ChatIcon,
   CheckIcon,
   LoaderIcon,
   SearchIcon,
 } from "../../components/Icons";
-
-function ProjectBanner({ project }: { project: ProjectFullDetail }) {
-  const image = project.coverImage ?? project.gallery[0] ?? null;
-
-  return (
-    <div className="detail-banner">
-      {image ? (
-        <div className="detail-banner-slide detail-banner-slide--active" style={{ backgroundImage: `url(${image})` }} />
-      ) : null}
-      <div className="detail-banner-scrim" />
-
-      <BuildingHomeIcon size={40} className="detail-banner-icon" />
-      <div className="detail-banner-meta">
-        <span className="project-card-type">{project.type}</span>
-        {project.location && <span className="project-card-location">{project.location}</span>}
-      </div>
-      <h1 className="detail-banner-title">{project.name}</h1>
-    </div>
-  );
-}
 
 export function ProjectOverviewPage() {
   const { projectId } = useParams();
@@ -76,8 +55,7 @@ export function ProjectOverviewPage() {
     return (
       <div className="page">
         <div className="empty-state">
-          <LoaderIcon size={26} className="icon-spin" />
-          <p className="empty-state-text empty-state-text--spaced">Đang tải thông tin dự án...</p>
+          <p className="empty-state-text" role="status">Đang tải thông tin dự án...</p>
         </div>
       </div>
     );
@@ -92,7 +70,7 @@ export function ProjectOverviewPage() {
           </div>
           <p className="empty-state-title">Không tìm thấy dự án này</p>
           <p className="empty-state-text">Đường dẫn có thể không đúng, hoặc dự án chưa có dữ liệu.</p>
-          <Link to="/home" className="btn btn-primary" style={{ marginTop: 16 }}>
+          <Link to="/home" className="btn btn-primary">
             Về trang chủ
           </Link>
         </div>
@@ -102,23 +80,23 @@ export function ProjectOverviewPage() {
 
   return (
     <div className="page inv-page">
-      <ProjectBanner project={project} />
-
-      <Link to="/home" className="detail-back">
-        <ArrowLeftIcon size={15} />
-        Trang chủ
-      </Link>
+      <CatalogueHeader
+        title={project.name}
+        tagline={[project.type, project.location].filter(Boolean).join(", ")}
+        back={{ to: "/home", label: "Trang chủ" }}
+        images={[project.coverImage ?? project.gallery[0]].filter((src): src is string => Boolean(src))}
+      />
 
       <div className="inv-layout">
         <div className="inv-main">
           {project.description && (
             <section className="section-block">
-              <h3 className="section-title">Giới thiệu</h3>
-              <p className="page-sub" style={{ maxWidth: "none" }}>
+              <h2 className="section-title">Giới thiệu</h2>
+              <p className="prose">
                 {project.description}
               </p>
               {project.developer && (
-                <p className="page-sub" style={{ maxWidth: "none", marginTop: 4 }}>
+                <p className="prose">
                   Chủ đầu tư: <strong>{project.developer}</strong>
                 </p>
               )}
@@ -127,7 +105,7 @@ export function ProjectOverviewPage() {
 
           {project.gallery.length > 0 && (
             <section className="section-block">
-              <h3 className="section-title">Hình ảnh thực tế ({project.gallery.length})</h3>
+              <h2 className="section-title">Hình ảnh thực tế</h2>
               <div className="detail-gallery">
                 {project.gallery.map((src, i) => (
                   <a key={src} href={src} target="_blank" rel="noreferrer" className="detail-gallery-item">
@@ -140,52 +118,47 @@ export function ProjectOverviewPage() {
 
           {project.pricing.length > 0 && (
             <section className="section-block">
-              <h3 className="section-title">Bảng giá theo loại hình ({project.pricing.length})</h3>
-              <div className="data-list">
-                {project.pricing.map((t, i) => (
-                  <div key={`${t.apartmentType}-${i}`} className="data-row">
-                    <div className="data-row-icon">
-                      <BuildingHomeIcon size={16} />
-                    </div>
-                    <div className="data-row-main">
-                      <div className="data-row-title">{t.apartmentType}</div>
-                      <div className="data-row-meta">
-                        <span>{t.sizeRange}</span>
-                        <span>{t.priceRange}</span>
-                        {t.storeys && <span>{t.storeys}</span>}
-                      </div>
-                    </div>
-                  </div>
-                ))}
+              <h2 className="section-title">Bảng giá theo loại hình</h2>
+              <div className="data-table-wrap price-table">
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Loại hình</th>
+                      <th scope="col">Diện tích</th>
+                      <th scope="col">Giá bán</th>
+                      <th scope="col">Số tầng</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {project.pricing.map((t, i) => (
+                      <tr key={`${t.apartmentType}-${i}`}>
+                        <th scope="row">{t.apartmentType}</th>
+                        <td>{t.sizeRange}</td>
+                        <td>{t.priceRange}</td>
+                        <td>{t.storeys ?? "-"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </section>
           )}
 
           {project.highlights.length > 0 && (
             <section className="section-block">
-              <h3 className="section-title">Điểm nổi bật</h3>
-              <div className="detail-amenities">
-                {project.highlights.map((h) => (
-                  <span key={h} className="detail-amenity-chip">
-                    <CheckIcon size={13} />
-                    {h}
-                  </span>
-                ))}
-              </div>
+              <h2 className="section-title">Điểm nổi bật</h2>
+              <ul className="check-list">
+                {project.highlights.map((h) => <li key={h}><CheckIcon size={15} />{h}</li>)}
+              </ul>
             </section>
           )}
 
           {project.amenities.length > 0 && (
-            <section>
-              <h3 className="section-title">Tiện ích</h3>
-              <div className="detail-amenities">
-                {project.amenities.map((a) => (
-                  <span key={a} className="detail-amenity-chip">
-                    <CheckIcon size={13} />
-                    {a}
-                  </span>
-                ))}
-              </div>
+            <section className="section-block">
+              <h2 className="section-title">Tiện ích</h2>
+              <ul className="check-list">
+                {project.amenities.map((a) => <li key={a}><CheckIcon size={15} />{a}</li>)}
+              </ul>
             </section>
           )}
         </div>
@@ -217,8 +190,7 @@ export function ProjectOverviewPage() {
 
             <button
               type="button"
-              className="btn btn-primary"
-              style={{ width: "100%", marginTop: 16 }}
+              className="btn btn-primary btn-lg"
               onClick={bookViewing}
               disabled={booking}
             >

@@ -132,7 +132,7 @@ const PARIS_LOCATIONS: MapPin[] = [
 
 function ParisLocationMap() {
   return (
-    <section className="section-block location-map-section--dark">
+    <section className="section-block">
       <div className="location-map-wrap">
         <img
           src={`${PROJECT_IMAGES_BASE_URL}/the-paris/vi-tri-the-paris-ocean-park-2048x1170.jpg`}
@@ -158,20 +158,20 @@ function ParisLocationMap() {
 // Mitsubishi Corporation (from the_beverly/the_zurich...json).
 function MetropolitanSpotlight() {
   return (
-    <section className="zone-spotlight zone-spotlight--dark">
-      <h3 className="zone-spotlight-title zone-spotlight-title--light">Phân khu The Metropolitan</h3>
-      <p className="zone-spotlight-subtitle zone-spotlight-subtitle--light">Điểm đến thượng lưu quận Ocean</p>
-      <div className="zone-spotlight-grid">
-        <div className="zone-spotlight-text zone-spotlight-text--light">
-          <p className="page-sub zone-spotlight-text--light" style={{ maxWidth: "none" }}>
+    <section className="section-block">
+      <h2 className="section-title">Phân khu The Metropolitan</h2>
+      <p className="section-sub">Điểm đến thượng lưu quận Ocean</p>
+      <div className="split">
+        <div className="prose">
+          <p>
             <strong>The Metropolitan</strong> là phân khu căn hộ do <strong>Vingroup</strong> và{" "}
             <strong>Mitsubishi Corporation</strong> phát triển tại Vinhomes Ocean Park, mở bán tiếp theo phân khu The
             Ocean View.
           </p>
-          <p className="page-sub zone-spotlight-text--light" style={{ maxWidth: "none" }}>
+          <p>
             Phân khu gồm <strong>4 tiểu khu</strong> với tổng cộng <strong>15 tòa</strong> căn hộ cao cấp:
           </p>
-          <ul className="zone-spotlight-list zone-spotlight-list--light">
+          <ul className="prose-list">
             <li>
               <strong>The Beverly:</strong> 4 tòa (BE1 - BE4)
             </li>
@@ -185,14 +185,12 @@ function MetropolitanSpotlight() {
               <strong>The Zurich:</strong> 3 tòa (ZR1 - ZR3)
             </li>
           </ul>
-          <p className="page-sub zone-spotlight-text--light" style={{ maxWidth: "none" }}>
+          <p>
             Căn hộ tại The Metropolitan có giá bán từ khoảng <strong>1,3 tỷ đồng</strong>, đa dạng loại hình từ
             Studio đến nhiều phòng ngủ, tuỳ theo từng tiểu khu.
           </p>
         </div>
-        <div className="zone-spotlight-media">
-          <img src="/the-metropolitan-vinhomes-ocean-park.jpg" alt="The Metropolitan" />
-        </div>
+        <img className="split-image" src="/the-metropolitan-vinhomes-ocean-park.jpg" alt="The Metropolitan" />
       </div>
     </section>
   );
@@ -212,11 +210,11 @@ const METROPOLITAN_LOCATIONS: MapPin[] = [{ number: 1, name: "The Zurich", left:
 // Position of "The Beverly" — matches the YELLOW zone in the reference mockup
 // vi-tri-the-metropolitan-vinhomes-ocean-park.jpg (distinct from Zurich's blue
 // zone). The marker follows the shared Auremont gold palette for UI consistency.
-const BEVERLY_LOCATION: MapPin[] = [{ number: 2, name: "The Beverly", left: "62%", top: "42%", color: "#b8955a" }];
+const BEVERLY_LOCATION: MapPin[] = [{ number: 2, name: "The Beverly", left: "62%", top: "42%" }];
 
 function MetropolitanLocationMap({ locations = METROPOLITAN_LOCATIONS }: { locations?: MapPin[] }) {
   return (
-    <section className="section-block location-map-section--dark">
+    <section className="section-block">
       <div className="location-map-wrap">
         <img
           src="/vi-tri-the-metropolitan-vinhomes-ocean-park.jpg"
@@ -256,7 +254,7 @@ const ZURICH_LAYOUTS = [
 function ZurichLayoutGallery() {
   return (
     <section className="section-block">
-      <h3 className="pricing-card-title">Layout căn hộ The Zurich</h3>
+      <h2 className="section-title">Layout căn hộ The Zurich</h2>
       <div className="layout-gallery">
         {ZURICH_LAYOUTS.map((l, i) => (
           <div key={i} className="layout-gallery-card">

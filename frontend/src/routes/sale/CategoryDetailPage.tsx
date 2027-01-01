@@ -10,15 +10,12 @@ import { CATALOG } from "../../types/catalog";
 import { GroupCard } from "../../components/GroupCard";
 // Layout primitives and zone data now live under inventory/ so the category page
 // and the per-zone pages render from one shared source instead of two copies.
-import { AmenityPhotoBanner, IntroCarousel, PinnedLocationMap, type ImageTab } from "./inventory/shared";
+import { AmenityPhotoBanner, CatalogueHeader, PhotoViewer, PinnedLocationMap, type ImageTab } from "./inventory/shared";
 import { zonesInCategory, type ZoneMeta } from "./inventory/registry";
 import { SHOP_TMDV_PROJECTS, SHOP_TMDV_SALES_POLICIES } from "./inventory/zones/shop-tmdv";
 import {
-  ArrowLeftIcon,
-  BuildingHomeIcon,
-  CheckIcon,
-  LoaderIcon,
-  SearchIcon,
+      CheckIcon,
+    SearchIcon,
 } from "../../components/Icons";
 import { PROJECT_IMAGES_BASE_URL } from "../../config";
 
@@ -30,10 +27,6 @@ const CATEGORY_SLUG_TO_CATALOG_SLUG: Record<string, string> = {
   "biet-thu": "biet-thu",
   shophouse: "shophouse",
 };
-
-// Dedicated background image for the "Chung cư" (apartment) banner, per spec —
-// not fetched from the API like other category types.
-const CHUNG_CU_BANNER_IMAGE = "/the-paris-background.jpg";
 
 // Auto-rotating background slides for the "Chung cư" page banner — 4 images per
 // spec, already available on MinIO from the-london/the-paris/the-zurich projects.
@@ -105,8 +98,8 @@ const VILLA_LOCATIONS = [
 
 function VillaLocationMap() {
   return (
-    <section className="villa-map-banner">
-      <h3 className="villa-map-banner-title">Tổng mặt bằng các phân khu Biệt thự</h3>
+    <section className="section-block">
+      <h2 className="section-title">Tổng mặt bằng các phân khu Biệt thự</h2>
       <div className="location-map-wrap">
         <img
           src={`${PROJECT_IMAGES_BASE_URL}/ngoc-trai/tong-the-vinhomes-ocean-park.jpg`}
@@ -114,10 +107,10 @@ function VillaLocationMap() {
           className="location-map-img"
         />
         {VILLA_LOCATIONS.map((loc) => (
-          <span key={loc.name} className="villa-map-pin" style={{ left: loc.left, top: loc.top }}>
-            {loc.number}
-            <span className="villa-map-pin-tooltip">{loc.name}</span>
-          </span>
+          <div key={loc.name} className="location-pin" style={{ left: loc.left, top: loc.top }}>
+            <span className="location-pin-label">{loc.name}</span>
+            <span className="location-pin-dot">{loc.number}</span>
+          </div>
         ))}
       </div>
     </section>
@@ -142,23 +135,20 @@ function VillaOverviewIntro() {
   const [activePhoto, setActivePhoto] = useState(0);
 
   return (
-    <section className="section-block intro-grid">
-      <div className="intro-text">
-        <h3 className="intro-title">
-          <span className="intro-title-bar" />
-          Tổng quan biệt thự Vinhomes Ocean Park
-        </h3>
-        <p className="page-sub" style={{ maxWidth: "none" }}>
+    <section className="split section-block">
+      <div className="prose">
+        <h2 className="section-title">Tổng quan biệt thự Vinhomes Ocean Park</h2>
+        <p>
           <strong>Quy mô số lượng:</strong> khoảng 3.500 căn.
         </p>
-        <p className="page-sub" style={{ maxWidth: "none" }}>
+        <p>
           <strong>Các loại hình phát triển:</strong> Biệt thự đơn lập, song lập, liền kề, shophouse và shop thương
           mại dịch vụ.
         </p>
-        <p className="page-sub" style={{ maxWidth: "none", marginBottom: 4 }}>
+        <p>
           <strong>Các phân khu biệt thự:</strong>
         </p>
-        <ul className="zone-spotlight-list">
+        <ul className="prose-list">
           <li>
             <strong>Ngọc Trai:</strong> 458 căn, phân khu đóng, có chốt an ninh tại cổng vào.
           </li>
@@ -175,38 +165,33 @@ function VillaOverviewIntro() {
             <strong>Shop thương mại dịch vụ:</strong> khoảng 1.500 căn.
           </li>
         </ul>
-        <p className="page-sub" style={{ maxWidth: "none" }}>
+        <p>
           <strong>Khởi công:</strong> từ năm 2018.
         </p>
-        <p className="page-sub" style={{ maxWidth: "none" }}>
+        <p>
           <strong>Bàn giao:</strong> từ cuối năm 2019.
         </p>
-        <p className="page-sub" style={{ maxWidth: "none", marginBottom: 4 }}>
+        <p>
           <strong>Pháp lý:</strong>
         </p>
-        <ul className="zone-spotlight-list">
+        <ul className="prose-list">
           <li>Biệt thự, liền kề và shophouse: Không thời hạn.</li>
           <li>Shop thương mại dịch vụ: 50 năm.</li>
         </ul>
       </div>
       <div>
-        <div className="location-map-wrap" style={{ marginBottom: 10 }}>
-          <img
-            src={VILLA_OVERVIEW_PHOTOS[activePhoto]}
-            alt="Biệt thự Vinhomes Ocean Park"
-            className="location-map-img"
-          />
-        </div>
-        <div className="layout-gallery" style={{ gridTemplateColumns: "repeat(4, 1fr)", gap: 10 }}>
+        <img className="split-image" src={VILLA_OVERVIEW_PHOTOS[activePhoto]} alt="Biệt thự Vinhomes Ocean Park" />
+        <div className="photo-thumbs">
           {VILLA_OVERVIEW_PHOTOS.map((src, i) => (
             <button
               key={src}
               type="button"
-              className={`layout-gallery-card layout-gallery-card--thumb ${i === activePhoto ? "layout-gallery-card--active" : ""}`}
+              aria-label={`Xem ảnh ${i + 1}`}
+              className={i === activePhoto ? "is-active" : ""}
               onMouseEnter={() => setActivePhoto(i)}
               onClick={() => setActivePhoto(i)}
             >
-              <img src={src} alt="Biệt thự Vinhomes Ocean Park" />
+              <img src={src} alt="" />
             </button>
           ))}
         </div>
@@ -258,66 +243,15 @@ const BIET_THU_AMENITY_PHOTOS: ImageTab[] = [
   { label: "Công viên & khu gym ngoài trời", src: `${PROJECT_IMAGES_BASE_URL}/ngoc-trai/cong-vien-gym-768x768-2-705x705.jpg` },
 ];
 
-function CategoryBanner({ category }: { category: CategoryDetail }) {
-  const bannerSlides =
-    category.name === "Chung cư"
-      ? CHUNG_CU_BANNER_SLIDES
-      : category.name === "Biệt thự"
-        ? BIET_THU_BANNER_SLIDES
-        : category.name === "Shophouse"
-          ? SHOPHOUSE_BANNER_SLIDES
-          : null;
-  const [active, setActive] = useState(0);
+const BANNER_SLIDES: Record<string, string[]> = {
+  "Chung cư": CHUNG_CU_BANNER_SLIDES,
+  "Biệt thự": BIET_THU_BANNER_SLIDES,
+  Shophouse: SHOPHOUSE_BANNER_SLIDES,
+};
 
-  useEffect(() => {
-    if (!bannerSlides) return;
-    const timer = setInterval(() => {
-      setActive((i) => (i + 1) % bannerSlides.length);
-    }, 4500);
-    return () => clearInterval(timer);
-  }, [bannerSlides]);
-
-  const singleImage = bannerSlides ? null : category.coverImage ?? category.gallery[0] ?? null;
-
-  return (
-    <div className="detail-banner">
-      {bannerSlides ? (
-        <>
-          {bannerSlides.map((src, i) => (
-            <div
-              key={src}
-              className={`detail-banner-slide ${i === active ? "detail-banner-slide--active" : ""}`}
-              style={{ backgroundImage: `url(${src})` }}
-            />
-          ))}
-          <div className="detail-banner-dots">
-            {bannerSlides.map((_, i) => (
-              <button
-                key={i}
-                type="button"
-                aria-label={`Ảnh ${i + 1}`}
-                className={`detail-banner-dot ${i === active ? "detail-banner-dot--active" : ""}`}
-                onClick={() => setActive(i)}
-              />
-            ))}
-          </div>
-        </>
-      ) : (
-        singleImage && (
-          <div
-            className="detail-banner-slide detail-banner-slide--active"
-            style={{ backgroundImage: `url(${singleImage})` }}
-          />
-        )
-      )}
-      <div className="detail-banner-scrim" />
-
-      <BuildingHomeIcon size={40} className="detail-banner-icon" />
-      <div className="detail-banner-content">
-        <h1 className="detail-banner-title">{category.name}</h1>
-      </div>
-    </div>
-  );
+function bannerImages(category: CategoryDetail): string[] {
+  const single = category.coverImage ?? category.gallery[0];
+  return BANNER_SLIDES[category.name] ?? (single ? [single] : []);
 }
 
 // Card linking to a zone's own page. Mirrors GroupCard's markup so both grids
@@ -346,7 +280,7 @@ function ZoneGrid({ categorySlug }: { categorySlug: string }) {
 
   return (
     <section className="section-block">
-      <h3 className="section-title">Các phân khu ({zones.length})</h3>
+      <h2 className="section-title">Các phân khu ({zones.length})</h2>
       <div className="inv-grid">
         {zones.map((z) => (
           <ZoneCard key={z.slug} zone={z} />
@@ -385,8 +319,7 @@ export function CategoryDetailPage() {
     return (
       <div className="page">
         <div className="empty-state">
-          <LoaderIcon size={26} className="icon-spin" />
-          <p className="empty-state-text empty-state-text--spaced">
+          <p className="empty-state-text" role="status">
             Đang tải bảng giá...
           </p>
         </div>
@@ -403,7 +336,7 @@ export function CategoryDetailPage() {
           </div>
           <p className="empty-state-title">Không tìm thấy loại hình này</p>
           <p className="empty-state-text">Đường dẫn có thể không đúng.</p>
-          <Link to="/home" className="btn btn-primary" style={{ marginTop: 16 }}>
+          <Link to="/home" className="btn btn-primary">
             Về trang chủ
           </Link>
         </div>
@@ -413,50 +346,54 @@ export function CategoryDetailPage() {
 
   return (
     <div className="page inv-page">
-      <CategoryBanner category={category} />
-
-      <Link to="/home" className="detail-back">
-        <ArrowLeftIcon size={15} />
-        Trang chủ
-      </Link>
+      <CatalogueHeader
+        title={category.name}
+        back={{ to: "/home", label: "Trang chủ" }}
+        images={bannerImages(category)}
+      />
 
       <div className="inv-main">
           {category.name === "Chung cư" ? (
-            <section className="section-block intro-grid">
-              <div className="intro-text">
-                <h3 className="intro-title">
-                  <span className="intro-title-bar" />
-                  {category.name} Vinhomes Ocean Park
-                </h3>
-                <p className="page-sub" style={{ maxWidth: "none" }}>
+            <section className="split section-block">
+              <div className="prose">
+                <h2 className="section-title">{category.name} Vinhomes Ocean Park</h2>
+                <p>
                   {category.description}
                 </p>
               </div>
-              <IntroCarousel images={CHUNG_CU_INTRO_IMAGES} />
+              <PhotoViewer images={CHUNG_CU_INTRO_IMAGES} alt={category.name} />
             </section>
           ) : (
             <section className="section-block">
-              <h3 className="section-title">Giới thiệu</h3>
-              <p className="page-sub" style={{ maxWidth: "none" }}>
+              <h2 className="section-title">Giới thiệu</h2>
+              <p className="prose">
                 {category.description}
               </p>
             </section>
           )}
 
           {category.name === "Chung cư" && category.types.length > 0 && (
-            <section className="pricing-hero">
-              <div className="pricing-hero-bg" style={{ backgroundImage: `url(${CHUNG_CU_BANNER_IMAGE})` }} />
-              <div className="pricing-card">
-                <h3 className="pricing-card-title">Diện tích và giá bán</h3>
-                <div className="pricing-table">
-                  {category.types.map((t) => (
-                    <div key={t.type} className="pricing-table-row">
-                      <span className="pricing-table-name">{t.type}</span>
-                      <span className="pricing-table-size">{t.sizeRange}</span>
-                      <span className="pricing-table-price">{t.priceRange}</span>
-                    </div>
-                  ))}
-                </div>
+            <section className="section-block">
+              <h2 className="section-title">Diện tích và giá bán</h2>
+              <div className="data-table-wrap price-table">
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Loại hình</th>
+                      <th scope="col">Diện tích</th>
+                      <th scope="col">Giá bán</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {category.types.map((t) => (
+                      <tr key={t.type}>
+                        <th scope="row">{t.type}</th>
+                        <td>{t.sizeRange}</td>
+                        <td>{t.priceRange}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </section>
           )}
@@ -472,9 +409,6 @@ export function CategoryDetailPage() {
             <>
               <VillaOverviewIntro />
               <VillaLocationMap />
-              <div className="section-divider">
-                <span>Thiết kế các loại biệt thự</span>
-              </div>
               <ZoneGrid categorySlug="biet-thu" />
               <AmenityPhotoBanner
                 title="Hệ thống Tiện ích & Dịch vụ"
@@ -489,36 +423,33 @@ export function CategoryDetailPage() {
 
           {category.name === "Shophouse" && (
             <>
-              <section className="section-block intro-grid">
-                <div className="intro-text">
-                  <h3 className="intro-title">
-                    <span className="intro-title-bar" />
-                    Shop thương mại dịch vụ Vinhomes Ocean Park
-                  </h3>
-                  <p className="page-sub" style={{ maxWidth: "none" }}>
+              <section className="split section-block">
+                <div className="prose">
+                  <h2 className="section-title">Shop thương mại dịch vụ Vinhomes Ocean Park</h2>
+                  <p>
                     Hệ thống Shop thương mại dịch vụ (Shop TMDV) gồm 4 dãy: San Hô 09 (SH09), Sao Biển 11A (SB11A),
                     Hải Âu 08 (HA08) và Biển Hồ 9B (BH9B), với tổng cộng{" "}
                     <strong>{SHOP_TMDV_PROJECTS.reduce((sum, p) => sum + p.overview.totalUnits, 0)} căn</strong>,
                     đồng bộ 4 tầng nổi + 1 tum, mặt tiền rộng và cửa kính lớn, nằm rải khắp các phân khu để phục vụ
                     lượng lớn cư dân hiện hữu của Vinhomes Ocean Park.
                   </p>
-                  <ul className="zone-spotlight-list">
+                  <ul className="prose-list">
                     {SHOP_TMDV_PROJECTS.map((p) => (
                       <li key={p.code}>
                         <strong>{p.code}:</strong> {p.overview.totalUnits} căn, diện tích đất {p.overview.landArea}.
                       </li>
                     ))}
                   </ul>
-                  <p className="page-sub" style={{ maxWidth: "none", marginBottom: 4 }}>
+                  <p>
                     <strong>Chính sách bán hàng chung (áp dụng cả 4 dãy):</strong>
                   </p>
-                  <ul className="zone-spotlight-list">
+                  <ul className="prose-list">
                     {SHOP_TMDV_SALES_POLICIES.map((s) => (
                       <li key={s}>{s}</li>
                     ))}
                   </ul>
                 </div>
-                <IntroCarousel images={SHOPHOUSE_BANNER_SLIDES} />
+                <PhotoViewer images={SHOPHOUSE_BANNER_SLIDES} alt={category.name} />
               </section>
 
               <ZoneGrid categorySlug="shophouse" />
@@ -531,8 +462,8 @@ export function CategoryDetailPage() {
             category.name !== "Biệt thự" &&
             category.name !== "Shophouse" && (
             <section className="section-block">
-              <h3 className="section-title">Các phân khu ({catalogCategory.groups.length})</h3>
-              <p className="page-sub" style={{ maxWidth: "none", marginTop: -6, marginBottom: 14 }}>
+              <h2 className="section-title">Các phân khu ({catalogCategory.groups.length})</h2>
+              <p className="section-sub">
                 Xem chi tiết từng phân khu/dự án con thuộc {category.name.toLowerCase()}.
               </p>
               <div className="inv-grid">
@@ -564,35 +495,25 @@ export function CategoryDetailPage() {
             <>
               {category.highlights.length > 0 && (
                 <section className="section-block">
-                  <h3 className="section-title">Điểm nổi bật</h3>
-                  <p className="page-sub" style={{ maxWidth: "none", marginTop: -6, marginBottom: 14 }}>
+                  <h2 className="section-title">Điểm nổi bật</h2>
+                  <p className="section-sub">
                     Những dấu ấn quy mô lớn nhất của toàn khu đô thị Vinhomes Ocean Park.
                   </p>
-                  <div className="detail-amenities">
-                    {category.highlights.map((h) => (
-                      <span key={h} className="detail-amenity-chip">
-                        <CheckIcon size={13} />
-                        {h}
-                      </span>
-                    ))}
-                  </div>
+                  <ul className="check-list">
+                    {category.highlights.map((h) => <li key={h}><CheckIcon size={15} />{h}</li>)}
+                  </ul>
                 </section>
               )}
 
               {category.amenities.length > 0 && (
                 <section>
-                  <h3 className="section-title">Tiện ích</h3>
-                  <p className="page-sub" style={{ maxWidth: "none", marginTop: -6, marginBottom: 14 }}>
+                  <h2 className="section-title">Tiện ích</h2>
+                  <p className="section-sub">
                     Danh mục đầy đủ tiện ích trong khuôn viên dự án, dùng chung cho mọi loại hình.
                   </p>
-                  <div className="detail-amenities">
-                    {category.amenities.map((a) => (
-                      <span key={a} className="detail-amenity-chip">
-                        <CheckIcon size={13} />
-                        {a}
-                      </span>
-                    ))}
-                  </div>
+                  <ul className="check-list">
+                    {category.amenities.map((a) => <li key={a}><CheckIcon size={15} />{a}</li>)}
+                  </ul>
                 </section>
               )}
             </>

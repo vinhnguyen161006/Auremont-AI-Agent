@@ -23,8 +23,7 @@ import {
   LoaderIcon,
   SendIcon,
   TrashIcon,
-  UserIcon,
-  UsersIcon,
+    UsersIcon,
 } from "../components/Icons";
 
 function formatTime(iso: string): string {
@@ -56,7 +55,7 @@ export function CustomerChatPage({ mode = "ai" }: { mode?: CustomerChatMode } = 
   const [sessionId, setSessionId] = useState<number | null>(null);
   const [sessionStatus, setSessionStatus] = useState<SessionStatus>("bot_handling");
   // Status of the customer's SEPARATE live-Sale session, tracked only on the AI page so its
-  // "Gặp chuyên viên tư vấn" button knows whether a Sale has picked them up yet. On
+  // "Gặp chuyên viên" button knows whether a Sale has picked them up yet. On
   // /chat/tu-van that session IS `sessionStatus`, so this stays unused there.
   const [liveStatus, setLiveStatus] = useState<SessionStatus | null>(null);
   const [messages, setMessages] = useState<MessageResponse[]>([]);
@@ -437,7 +436,7 @@ export function CustomerChatPage({ mode = "ai" }: { mode?: CustomerChatMode } = 
     <div className="chat-page chat-page--standalone">
       <header className="chat-topbar">
         <div className="chat-topbar-info">
-          <div className="chat-topbar-icon">
+          <div className="chat-topbar-icon" aria-hidden="true">
             {isHumanMode || sessionStatus === "sale_handling" ? (
               <UsersIcon size={20} />
             ) : (
@@ -445,9 +444,9 @@ export function CustomerChatPage({ mode = "ai" }: { mode?: CustomerChatMode } = 
             )}
           </div>
           <div>
-            <div className="chat-topbar-name">
-              {isHumanMode || sessionStatus === "sale_handling" ? "Chuyên viên tư vấn" : "Trợ lý tư vấn Auremont"}
-            </div>
+            <h1 className="chat-topbar-name">
+              {isHumanMode || sessionStatus === "sale_handling" ? "Chuyên viên tư vấn" : "Trợ lý Auremont"}
+            </h1>
             <div className="chat-topbar-status">
               <span className="chat-status-dot" />
               {sessionStatus === "waiting_sale"
@@ -467,14 +466,14 @@ export function CustomerChatPage({ mode = "ai" }: { mode?: CustomerChatMode } = 
               there is nothing to enter yet — and on /chat/tu-van itself, which already IS
               that conversation. */}
           {isCustomer && !isHumanMode && liveStatus !== "waiting_sale" && (
-            <button className="btn btn-outline chat-request-human-btn" type="button" onClick={requestHuman} disabled={requestingHuman}>
+            <button className="btn btn-outline btn-sm" type="button" onClick={requestHuman} disabled={requestingHuman}>
               {requestingHuman ? <LoaderIcon size={15} className="icon-spin" /> : <UsersIcon size={15} />}
-              {liveStatus === "sale_handling" ? "Vào chat với chuyên viên" : "Gặp chuyên viên tư vấn"}
+              {liveStatus === "sale_handling" ? "Vào chat với chuyên viên" : "Gặp chuyên viên"}
             </button>
           )}
           {sessionId && messages.length > 0 && (
             <button
-              className="chat-clear-btn"
+              className="btn btn-ghost btn-sm chat-clear-btn"
               type="button"
               onClick={clearHistory}
               disabled={clearingHistory || loading}
@@ -542,9 +541,6 @@ export function CustomerChatPage({ mode = "ai" }: { mode?: CustomerChatMode } = 
                 <>
                   {/* No AI suggestion chips here: they would be answered by a person, and
                       "thử hỏi Auremont" is the other page's offer. */}
-                  <div className="chat-topbar-icon chat-landing-mascot">
-                    <UsersIcon size={32} />
-                  </div>
                   <h2 className="chat-empty-title">Chat với chuyên viên tư vấn</h2>
                   <p className="chat-empty-text">
                     Hãy để lại câu hỏi của bạn, chuyên viên tư vấn sẽ phản hồi trực tiếp trong giây lát.
@@ -552,7 +548,7 @@ export function CustomerChatPage({ mode = "ai" }: { mode?: CustomerChatMode } = 
                 </>
               ) : (
                 <>
-                  <AuremontAvatar size={64} emotion="greeting" className="chat-landing-mascot" />
+                  <AuremontAvatar size={56} emotion="greeting" className="chat-landing-mascot" />
                   <h2 className="chat-empty-title">Hỏi Auremont về dự án</h2>
                   <p className="chat-empty-text">
                     Vị trí, tiện ích, loại căn hộ... hỏi Auremont bất cứ điều gì bạn quan tâm về dự án.
@@ -595,15 +591,15 @@ export function CustomerChatPage({ mode = "ai" }: { mode?: CustomerChatMode } = 
               !!m.suggested_questions?.length;
             return (
               <div key={m.id} className={`chat-message ${isUser ? "chat-message--user" : "chat-message--bot"}`}>
-                <div className={`chat-avatar ${isUser ? "chat-avatar--user" : "chat-avatar--bot"}`}>
-                  {isUser ? (
-                    <UserIcon size={16} />
-                  ) : isSaleAgent ? (
-                    <UsersIcon size={16} />
-                  ) : (
-                    <AuremontAvatar size={22} emotion={m.emotion ?? "idle"} variant="face" />
-                  )}
-                </div>
+                {!isUser && (
+                  <div className="chat-avatar">
+                    {isSaleAgent ? (
+                      <UsersIcon size={16} />
+                    ) : (
+                      <AuremontAvatar size={22} emotion={m.emotion ?? "idle"} variant="face" />
+                    )}
+                  </div>
+                )}
 
                 <div className="chat-bubble-wrap">
                   {isSaleAgent && <span className="chat-sale-label">Chuyên viên tư vấn</span>}
@@ -660,7 +656,7 @@ export function CustomerChatPage({ mode = "ai" }: { mode?: CustomerChatMode } = 
 
           {loading && (
             <div className="chat-thinking">
-              <div className="chat-avatar chat-avatar--bot">
+              <div className="chat-avatar">
                 <AuremontAvatar size={22} emotion="thinking" variant="face" />
               </div>
               <div className="thinking-bubble">
@@ -685,6 +681,7 @@ export function CustomerChatPage({ mode = "ai" }: { mode?: CustomerChatMode } = 
               ref={textareaRef}
               className="chat-input"
               placeholder="Nhập câu hỏi của bạn..."
+              aria-label="Câu hỏi của bạn"
               maxLength={2000}
               value={input}
               onChange={(e) => setInput(e.target.value)}

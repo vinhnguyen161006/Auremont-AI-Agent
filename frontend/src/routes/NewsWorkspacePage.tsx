@@ -18,16 +18,12 @@ import {
   type NewsWorkflowArticle,
 } from "../api/news";
 import {
-  AlertTriangleIcon,
-  CheckCircleIcon,
-  ClockIcon,
-  DocumentIcon,
-  PlusIcon,
+          PlusIcon,
   RefreshIcon,
   TrashIcon,
   UploadCloudIcon,
-  XCircleIcon,
-} from "../components/Icons";
+  } from "../components/Icons";
+import { AdminPageHeader } from "../components/admin/AdminPageHeader";
 import { useAuth } from "../hooks/useAuth";
 
 const TOPICS: Array<{ value: NewsTopic; label: string }> = [
@@ -41,12 +37,12 @@ const TOPICS: Array<{ value: NewsTopic; label: string }> = [
 const PROJECTS = ["Vinhomes Ocean Park 1", "Vinhomes Ocean Park 2", "Vinhomes Ocean Park 3"];
 
 const STATUS_META: Record<NewsStatus, { label: string; tone: string }> = {
-  draft: { label: "Bản nháp", tone: "neutral" },
+  draft: { label: "Bản nháp", tone: "muted" },
   pending_review: { label: "Chờ Admin duyệt", tone: "warning" },
   changes_requested: { label: "Cần chỉnh sửa", tone: "warning" },
   rejected: { label: "Đã từ chối", tone: "danger" },
   published: { label: "Đã xuất bản", tone: "success" },
-  archived: { label: "Đã lưu trữ", tone: "neutral" },
+  archived: { label: "Đã lưu trữ", tone: "muted" },
 };
 
 const EMPTY_DRAFT: NewsDraftPayload = {
@@ -71,7 +67,7 @@ function formatDate(value: string | null): string {
 
 function StatusBadge({ status }: { status: NewsStatus }) {
   const meta = STATUS_META[status];
-  return <span className={`news-workflow-status news-workflow-status--${meta.tone}`}>{meta.label}</span>;
+  return <span className={`badge badge-${meta.tone}`}>{meta.label}</span>;
 }
 
 function ArticleQueue({
@@ -87,9 +83,8 @@ function ArticleQueue({
 }) {
   if (!items.length) {
     return (
-      <div className="news-workflow-empty">
-        <DocumentIcon size={30} />
-        <span>{emptyText}</span>
+      <div className="panel-empty">
+        {emptyText}
       </div>
     );
   }
@@ -107,7 +102,7 @@ function ArticleQueue({
             <StatusBadge status={article.status} />
           </div>
           <p>{article.summary || "Chưa có mô tả ngắn."}</p>
-          <small><ClockIcon size={12} /> Cập nhật {formatDate(article.updatedAt)}</small>
+          <small>Cập nhật {formatDate(article.updatedAt)}</small>
         </button>
       ))}
     </div>
@@ -117,23 +112,25 @@ function ArticleQueue({
 function SummaryCards({ items, admin }: { items: NewsWorkflowArticle[]; admin: boolean }) {
   const values = admin
     ? [
-        ["Chờ duyệt", items.filter((item) => item.status === "pending_review").length, "warning"],
-        ["Đã xuất bản", items.filter((item) => item.status === "published").length, "success"],
-        ["Cần chỉnh sửa", items.filter((item) => item.status === "changes_requested").length, "warning"],
-        ["Đã từ chối", items.filter((item) => item.status === "rejected").length, "danger"],
+        ["Chờ duyệt", items.filter((item) => item.status === "pending_review").length],
+        ["Đã xuất bản", items.filter((item) => item.status === "published").length],
+        ["Cần chỉnh sửa", items.filter((item) => item.status === "changes_requested").length],
+        ["Đã từ chối", items.filter((item) => item.status === "rejected").length],
       ]
     : [
-        ["Tổng bài của tôi", items.length, "primary"],
-        ["Bản nháp", items.filter((item) => item.status === "draft").length, "neutral"],
-        ["Đang chờ duyệt", items.filter((item) => item.status === "pending_review").length, "warning"],
-        ["Đã xuất bản", items.filter((item) => item.status === "published").length, "success"],
+        ["Tổng bài của tôi", items.length],
+        ["Bản nháp", items.filter((item) => item.status === "draft").length],
+        ["Đang chờ duyệt", items.filter((item) => item.status === "pending_review").length],
+        ["Đã xuất bản", items.filter((item) => item.status === "published").length],
       ];
   return (
-    <div className="news-workflow-summary">
-      {values.map(([label, value, tone]) => (
-        <div className={`news-workflow-stat news-workflow-stat--${tone}`} key={String(label)}>
-          <span>{label}</span>
-          <strong>{value}</strong>
+    <div className="metrics metrics--four">
+      {values.map(([label, value]) => (
+        <div className="metric" key={String(label)}>
+          <span className="metric-label">{label}</span>
+          <span className="metric-row">
+            <strong className="metric-value">{value}</strong>
+          </span>
         </div>
       ))}
     </div>
@@ -286,46 +283,46 @@ function SaleNewsWorkspace() {
     <>
       <SummaryCards items={items} admin={false} />
       <div className="news-workflow-grid">
-        <aside className="news-workflow-queue">
-          <div className="news-workflow-panel-head">
-            <div><span>BÀI VIẾT CỦA TÔI</span><h2>Quản lý nội dung</h2></div>
-            <button type="button" className="news-icon-button" onClick={() => void load()} title="Làm mới"><RefreshIcon size={16} /></button>
+        <aside className="business-panel news-workflow-queue">
+          <div className="business-panel-head">
+            <h2>Bài viết của tôi</h2>
+            <button type="button" className="icon-btn" onClick={() => void load()} aria-label="Làm mới"><RefreshIcon size={16} /></button>
           </div>
-          <button type="button" className="news-new-button" onClick={newDraft}><PlusIcon size={16} /> Tạo bài viết mới</button>
-          {loading ? <div className="news-workflow-loading">Đang tải...</div> : (
+          <button type="button" className="btn btn-outline news-new-button" onClick={newDraft}><PlusIcon size={16} /> Tạo bài viết mới</button>
+          {loading ? <div className="panel-empty">Đang tải...</div> : (
             <ArticleQueue items={items} selectedId={selectedId} onSelect={selectArticle} emptyText="Bạn chưa tạo bài viết nào." />
           )}
         </aside>
 
-        <form className="news-editor" onSubmit={submitForm}>
-          <div className="news-workflow-panel-head">
-            <div><span>TRÌNH SOẠN THẢO</span><h2>{selected ? "Chỉnh sửa bài viết" : "Bài viết mới"}</h2></div>
+        <form className="business-panel news-editor" onSubmit={submitForm}>
+          <div className="business-panel-head">
+            <h2>{selected ? "Chỉnh sửa bài viết" : "Bài viết mới"}</h2>
             {selected && <StatusBadge status={selected.status} />}
           </div>
           {selected?.reviewNote && (
-            <div className="news-review-feedback"><AlertTriangleIcon size={17} /><div><strong>Phản hồi từ Admin</strong><p>{selected.reviewNote}</p></div></div>
+            <div className="alert alert-warning"><div><strong>Phản hồi từ Admin</strong><p>{selected.reviewNote}</p></div></div>
           )}
-          {error && <div className="news-form-message news-form-message--error">{error}</div>}
-          {message && <div className="news-form-message news-form-message--success">{message}</div>}
+          {error && <div className="alert alert-danger" role="alert">{error}</div>}
+          {message && <div className="alert alert-success" role="status">{message}</div>}
 
-          <fieldset disabled={!editable || saving}>
-            <label>Tiêu đề <b>*</b><input value={draft.title} maxLength={500} onChange={(event) => setDraft({ ...draft, title: event.target.value })} placeholder="Tiêu đề rõ ràng, đúng nội dung" /></label>
-            <label>Chủ đề<select value={draft.topic} onChange={(event) => setDraft({ ...draft, topic: event.target.value as NewsTopic })}>{TOPICS.map((item) => <option value={item.value} key={item.value}>{item.label}</option>)}</select></label>
-            <label>Mô tả ngắn<textarea rows={3} maxLength={2000} value={draft.summary ?? ""} onChange={(event) => setDraft({ ...draft, summary: event.target.value || null })} placeholder="Tóm tắt ngắn hiển thị trên thẻ tin" /></label>
-            <label>Nội dung bài viết <b>*</b><textarea className="news-content-input" rows={13} maxLength={50000} value={draft.content} onChange={(event) => setDraft({ ...draft, content: event.target.value })} placeholder="Nhập nội dung chính xác, có thể kiểm chứng..." /><small>{draft.content.length.toLocaleString("vi-VN")} / 50.000 ký tự</small></label>
+          <fieldset className="news-fields" disabled={!editable || saving}>
+            <label className="field">Tiêu đề <b>*</b><input value={draft.title} maxLength={500} onChange={(event) => setDraft({ ...draft, title: event.target.value })} placeholder="Tiêu đề rõ ràng, đúng nội dung" /></label>
+            <label className="field">Chủ đề<select value={draft.topic} onChange={(event) => setDraft({ ...draft, topic: event.target.value as NewsTopic })}>{TOPICS.map((item) => <option value={item.value} key={item.value}>{item.label}</option>)}</select></label>
+            <label className="field">Mô tả ngắn<textarea rows={3} maxLength={2000} value={draft.summary ?? ""} onChange={(event) => setDraft({ ...draft, summary: event.target.value || null })} placeholder="Tóm tắt ngắn hiển thị trên thẻ tin" /></label>
+            <label className="field">Nội dung bài viết <b>*</b><textarea rows={13} maxLength={50000} value={draft.content} onChange={(event) => setDraft({ ...draft, content: event.target.value })} placeholder="Nhập nội dung chính xác, có thể kiểm chứng..." /><small className="field-hint">{draft.content.length.toLocaleString("vi-VN")} / 50.000 ký tự</small></label>
             <div className="news-project-field"><span>Dự án liên quan</span><div>{PROJECTS.map((project) => <label key={project}><input type="checkbox" checked={draft.project_names.includes(project)} onChange={() => toggleProject(project)} />{project.replace("Vinhomes ", "")}</label>)}</div></div>
             <div className="news-cover-field">
-              <label>Ảnh đại diện<input value={draft.image_url ?? ""} onChange={(event) => setDraft({ ...draft, image_url: event.target.value || null })} placeholder="URL ảnh hoặc tải ảnh lên MinIO" /></label>
-              <label className="news-upload-button"><UploadCloudIcon size={17} />{uploading ? "Đang tải..." : "Tải ảnh lên"}<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(event) => void upload(event)} disabled={uploading} /></label>
+              <label className="field">Ảnh đại diện<input value={draft.image_url ?? ""} onChange={(event) => setDraft({ ...draft, image_url: event.target.value || null })} placeholder="Dán URL ảnh hoặc tải ảnh lên" /></label>
+              <label className="btn btn-outline news-upload-button"><UploadCloudIcon size={17} />{uploading ? "Đang tải..." : "Tải ảnh lên"}<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(event) => void upload(event)} disabled={uploading} /></label>
             </div>
             {draft.image_url && <img className="news-cover-preview" src={draft.image_url} alt="Xem trước ảnh đại diện" />}
           </fieldset>
 
           <div className="news-editor-actions">
-            {selected && editable && <button type="button" className="btn news-danger-button" onClick={() => void remove()} disabled={saving}><TrashIcon size={15} /> Xóa bản nháp</button>}
+            {selected && editable && <button type="button" className="btn btn-danger" onClick={() => void remove()} disabled={saving}><TrashIcon size={15} /> Xóa bản nháp</button>}
             <span />
             {editable && <button type="submit" className="btn btn-secondary" disabled={saving}>{saving ? "Đang lưu..." : "Lưu bản nháp"}</button>}
-            {editable && <button type="button" className="btn btn-primary" onClick={() => void submit()} disabled={saving}><CheckCircleIcon size={15} /> Gửi Admin duyệt</button>}
+            {editable && <button type="button" className="btn btn-primary" onClick={() => void submit()} disabled={saving}>Gửi Admin duyệt</button>}
           </div>
         </form>
       </div>
@@ -388,40 +385,40 @@ function AdminNewsWorkspace() {
     <>
       <SummaryCards items={items} admin />
       <div className="news-workflow-grid">
-        <aside className="news-workflow-queue">
-          <div className="news-workflow-panel-head">
-            <div><span>HÀNG ĐỢI KIỂM DUYỆT</span><h2>Bài viết từ Sale</h2></div>
-            <button type="button" className="news-icon-button" onClick={() => void load()} title="Làm mới"><RefreshIcon size={16} /></button>
+        <aside className="business-panel news-workflow-queue">
+          <div className="business-panel-head">
+            <h2>Bài viết từ Sale</h2>
+            <button type="button" className="icon-btn" onClick={() => void load()} aria-label="Làm mới"><RefreshIcon size={16} /></button>
           </div>
-          <select className="news-status-filter" value={filter} onChange={(event) => { setFilter(event.target.value as NewsStatus | ""); setSelectedId(null); }}>
+          <select className="select-sm news-status-filter" aria-label="Lọc theo trạng thái" value={filter} onChange={(event) => { setFilter(event.target.value as NewsStatus | ""); setSelectedId(null); }}>
             <option value="">Tất cả trạng thái</option>
             {Object.entries(STATUS_META).map(([value, meta]) => <option value={value} key={value}>{meta.label}</option>)}
           </select>
-          {loading ? <div className="news-workflow-loading">Đang tải...</div> : (
+          {loading ? <div className="panel-empty">Đang tải...</div> : (
             <ArticleQueue items={visible} selectedId={selectedId} onSelect={(article) => { setSelectedId(article.id); setNote(""); setError(null); }} emptyText="Không có bài viết trong trạng thái này." />
           )}
         </aside>
 
-        <section className="news-review-panel">
+        <section className="business-panel news-review-panel">
           {!selected ? (
-            <div className="news-workflow-empty news-workflow-empty--large"><CheckCircleIcon size={42} /><h2>Chọn bài viết cần kiểm duyệt</h2><p>Kiểm tra nội dung Sale đã soạn và dự án liên quan trước khi xuất bản.</p></div>
+            <div className="panel-empty"><strong>Chọn bài viết cần kiểm duyệt</strong>Kiểm tra nội dung Sale đã soạn và dự án liên quan trước khi xuất bản.</div>
           ) : (
             <>
-              <div className="news-workflow-panel-head"><div><span>XEM TRƯỚC BÀI VIẾT #{selected.id}</span><h2>{selected.title}</h2></div><StatusBadge status={selected.status} /></div>
-              {error && <div className="news-form-message news-form-message--error">{error}</div>}
+              <div className="business-panel-head"><h2>{selected.title}</h2><StatusBadge status={selected.status} /></div>
+              {error && <div className="alert alert-danger" role="alert">{error}</div>}
               <div className="news-review-meta"><span>Tác giả <strong>{selected.authorName}</strong></span><span>Gửi duyệt <strong>{formatDate(selected.submittedAt)}</strong></span><span>Chủ đề <strong>{TOPICS.find((item) => item.value === selected.topic)?.label}</strong></span></div>
               {selected.imageUrl && <img className="news-review-cover" src={selected.imageUrl} alt="Ảnh đại diện" />}
               {selected.summary && <p className="news-review-summary">{selected.summary}</p>}
               <div className="news-review-content">{selected.content}</div>
-              {selected.projectNames.length > 0 && <div className="news-review-projects">{selected.projectNames.map((project) => <span key={project}>{project}</span>)}</div>}
-              {selected.reviewNote && <div className="news-review-feedback"><AlertTriangleIcon size={17} /><div><strong>Phản hồi gần nhất</strong><p>{selected.reviewNote}</p></div></div>}
-              <label className="news-review-note">Ghi chú cho Sale<textarea rows={3} value={note} onChange={(event) => setNote(event.target.value)} placeholder="Bắt buộc khi yêu cầu sửa hoặc từ chối..." /></label>
+              {selected.projectNames.length > 0 && <p className="news-projects">Dự án: {selected.projectNames.join(", ")}</p>}
+              {selected.reviewNote && <div className="alert alert-warning"><div><strong>Phản hồi gần nhất</strong><p>{selected.reviewNote}</p></div></div>}
+              <label className="field news-review-note">Ghi chú cho Sale<textarea rows={3} value={note} onChange={(event) => setNote(event.target.value)} placeholder="Bắt buộc khi yêu cầu sửa hoặc từ chối..." /></label>
               <div className="news-editor-actions news-admin-actions">
                 {selected.status === "pending_review" && <>
-                  <button type="button" className="btn news-danger-button" disabled={acting} onClick={() => void runAction("reject")}><XCircleIcon size={15} /> Từ chối</button>
+                  <button type="button" className="btn btn-danger" disabled={acting} onClick={() => void runAction("reject")}>Từ chối</button>
                   <span />
-                  <button type="button" className="btn btn-secondary" disabled={acting} onClick={() => void runAction("changes")}><AlertTriangleIcon size={15} /> Yêu cầu sửa</button>
-                  <button type="button" className="btn btn-primary" disabled={acting} onClick={() => void runAction("approve")}><CheckCircleIcon size={15} /> Duyệt & xuất bản</button>
+                  <button type="button" className="btn btn-secondary" disabled={acting} onClick={() => void runAction("changes")}>Yêu cầu sửa</button>
+                  <button type="button" className="btn btn-primary" disabled={acting} onClick={() => void runAction("approve")}>Duyệt và xuất bản</button>
                 </>}
                 {selected.status === "published" && <><span /><span /><button type="button" className="btn btn-secondary" disabled={acting} onClick={() => void runAction("archive")}>Lưu trữ bài viết</button></>}
               </div>
@@ -437,12 +434,16 @@ export function NewsWorkspacePage() {
   const { role } = useAuth();
   const admin = role === "admin";
   return (
-    <main className="news-workflow-page">
-      <header className="news-workflow-header">
-        <div><span>{admin ? "ADMIN: KIỂM DUYỆT NỘI DUNG" : "SALE: TRUNG TÂM NỘI DUNG"}</span><h1>{admin ? "Duyệt tin tức" : "Đăng tin tức"}</h1><p>{admin ? "Kiểm tra và phê duyệt nội dung trước khi hiển thị trên website." : "Soạn bài, gửi Admin duyệt và theo dõi trạng thái xuất bản."}</p></div>
-        <div className="news-workflow-rule"><CheckCircleIcon size={20} /><div><strong>Kiểm duyệt trước khi công khai</strong><span>Chỉ bài được Admin duyệt mới xuất hiện ở trang Tin tức.</span></div></div>
-      </header>
+    <div className="page">
+      <AdminPageHeader
+        title={admin ? "Duyệt tin tức" : "Đăng tin tức"}
+        description={
+          admin
+            ? "Kiểm tra và phê duyệt nội dung trước khi hiển thị trên website."
+            : "Soạn bài, gửi Admin duyệt và theo dõi trạng thái. Chỉ bài đã duyệt mới hiện ở trang Tin tức."
+        }
+      />
       {admin ? <AdminNewsWorkspace /> : <SaleNewsWorkspace />}
-    </main>
+    </div>
   );
 }

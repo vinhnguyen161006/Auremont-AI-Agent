@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { billingApi, formatVnd, type Plan } from "../api/billing";
-import { ArrowRightIcon, CheckCircleIcon } from "./Icons";
+import { CheckIcon } from "./Icons";
 
 // Priced per seat (the number of Sales using the AI), like most B2B CRMs — easier to
 // compare than a whole-company conversation count, which nobody can estimate before they
@@ -89,79 +89,62 @@ export function PricingSection() {
   const overageNote = `Vượt hạn mức: ${formatVnd(plans[0]?.overage_price_vnd ?? 2000)}/cuộc, không tạm ngưng AI giữa tháng.`;
 
   return (
-    <section className="business-pricing" id="bang-gia" aria-labelledby="business-pricing-title">
-      <div className="container">
-        <header className="business-pricing-head">
-          <p className="section-eyebrow">Bảng giá dành cho doanh nghiệp</p>
-          <h2 className="business-pricing-title" id="business-pricing-title">
-            Trả theo số Sale đang dùng
-          </h2>
-          <p className="business-pricing-subtitle">
-            Mọi gói đều có toàn bộ tính năng AI. Không tính theo tổng hội thoại toàn công ty:
-            chi phí tăng đúng theo quy mô đội ngũ thực tế, chỉ khác nhau về hạn mức và mức hỗ trợ.
-          </p>
-        </header>
+    <section className="container home-section" id="bang-gia" aria-labelledby="business-pricing-title">
+      <h2 className="home-section-title" id="business-pricing-title">Giá theo số Sale đang dùng</h2>
+      <p className="home-prose">
+        Dành cho doanh nghiệp. Mọi gói đều có toàn bộ tính năng AI, chỉ khác nhau về hạn mức và mức hỗ trợ.
+      </p>
 
-        <div className="business-pricing-grid">
-          {plans.map((plan) => {
-            const featured = plan.id === FEATURED_PLAN_ID;
-            return (
-              <article
-                key={plan.id}
-                className={`business-pricing-plan${featured ? " business-pricing-plan--featured" : ""}`}
+      <div className="plans">
+        {plans.map((plan) => {
+          const featured = plan.id === FEATURED_PLAN_ID;
+          return (
+            <article key={plan.id} className={`plan${featured ? " plan--featured" : ""}`}>
+              <h3 className="plan-name">
+                {plan.name}
+                {featured && <span className="badge">Phổ biến nhất</span>}
+              </h3>
+              <p className="plan-price" aria-label={`${plan.price_per_seat_vnd} đồng mỗi seat mỗi tháng`}>
+                <strong>{plan.price_per_seat_vnd.toLocaleString("vi-VN")} đ</strong>
+                <span>mỗi seat mỗi tháng</span>
+              </p>
+              <dl className="plan-facts">
+                <div>
+                  <dt>Hội thoại AI mỗi seat</dt>
+                  <dd>{quotaLabel(plan)}</dd>
+                </div>
+                <div>
+                  <dt>Số seat</dt>
+                  <dd>{seatsNote(plan)}</dd>
+                </div>
+                <div>
+                  <dt>Hỗ trợ</dt>
+                  <dd>{plan.support_note}</dd>
+                </div>
+              </dl>
+              <Link
+                to={`/register-business?plan=${plan.id}`}
+                className={`btn btn-lg ${featured ? "btn-primary" : "btn-outline"}`}
+                aria-label={`${CTA_LABEL} gói ${plan.name}`}
               >
-                {featured && <span className="business-pricing-badge">Phổ biến nhất</span>}
-
-                <h3 className="business-pricing-plan-name">{plan.name}</h3>
-                <div
-                  className="business-pricing-price"
-                  aria-label={`${plan.price_per_seat_vnd} đồng mỗi seat mỗi tháng`}
-                >
-                  <strong>{plan.price_per_seat_vnd.toLocaleString("vi-VN")}</strong>
-                  <small>đ</small>
-                </div>
-                <p className="business-pricing-unit">seat / tháng</p>
-                <p className="business-pricing-seats-note">{seatsNote(plan)}</p>
-
-                <p className="business-pricing-quota">
-                  <strong>{quotaLabel(plan)}</strong> cuộc tư vấn AI / seat / tháng
-                </p>
-                <p className="business-pricing-quota-note">
-                  Hạn mức gộp chung cho cả team, không chia cứng theo người
-                </p>
-
-                <div className="business-pricing-included">
-                  <CheckCircleIcon size={19} />
-                  <span>Đầy đủ mọi tính năng</span>
-                </div>
-                <p className="business-pricing-support-note">{plan.support_note}</p>
-
-                <Link
-                  to={`/register-business?plan=${plan.id}`}
-                  className={`btn business-pricing-cta ${featured ? "btn-primary" : "btn-outline"}`}
-                  aria-label={`${CTA_LABEL} gói ${plan.name}`}
-                >
-                  {CTA_LABEL}
-                  <ArrowRightIcon size={16} />
-                </Link>
-              </article>
-            );
-          })}
-        </div>
-
-        <div className="business-pricing-benefits" aria-label="Quyền lợi chung của mọi gói">
-          {SHARED_FEATURES.map((feature) => (
-            <div key={feature} className="business-pricing-benefit">
-              <CheckCircleIcon size={18} />
-              <span>{feature}</span>
-            </div>
-          ))}
-        </div>
-
-        <p className="business-pricing-footnote">
-          {overageNote} Hạn mức được làm mới mỗi tháng. Có thể nâng/hạ số seat bất cứ lúc nào.
-        </p>
+                {CTA_LABEL}
+              </Link>
+            </article>
+          );
+        })}
       </div>
+
+      <ul className="plan-shared" aria-label="Quyền lợi chung của mọi gói">
+        {SHARED_FEATURES.map((feature) => (
+          <li key={feature}>
+            <CheckIcon size={15} />
+            {feature}
+          </li>
+        ))}
+      </ul>
+      <p className="plan-note">
+        {overageNote} Hạn mức gộp chung cho cả team và làm mới mỗi tháng. Có thể nâng hoặc hạ số seat bất cứ lúc nào.
+      </p>
     </section>
   );
 }

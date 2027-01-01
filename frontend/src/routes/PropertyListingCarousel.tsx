@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import type { PropertyListing } from "../types";
-import { ChevronLeftIcon, ChevronRightIcon, HomeIcon } from "../components/Icons";
+import { ChevronLeftIcon, ChevronRightIcon, XIcon, HomeIcon } from "../components/Icons";
 import { ZONES } from "./sale/inventory/registry";
 import { markCameFromChat } from "../components/BackToChatButton";
 import { useCarouselActiveIndex } from "../hooks/useCarouselActiveIndex";
@@ -203,6 +203,9 @@ export function PropertyListingCarousel({ listings }: Props) {
         zoomImages.length > 0 &&
         createPortal(
           <div className="image-lightbox" onClick={() => setZoom(null)} role="presentation">
+            <button type="button" className="lightbox-close" aria-label="Đóng ảnh">
+              <XIcon size={20} />
+            </button>
             <div className="property-lightbox" onClick={(e) => e.stopPropagation()}>
               <div className="property-lightbox-main">
                 <button

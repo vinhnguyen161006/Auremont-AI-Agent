@@ -173,10 +173,10 @@ export function ShopTmdvZone({ shopCode }: { shopCode: string }) {
   return (
     <div id={p.anchorId} className="anchor-section">
       <ZoneHeaderBanner title={p.fullName} subtitle={p.subtitle} />
-      <TowerSpotlight projectId={p.projectId} image={p.exteriorTabs[0].src} oval={false} hideImage />
+      <TowerSpotlight projectId={p.projectId} image={p.exteriorTabs[0].src} hideImage />
       <FloorPlanTabs title={`Vị trí ${p.code}`} tabs={p.locationTabs} compact />
-      <div className="intro-text" style={{ marginBottom: 20 }}>
-        <ul className="zone-spotlight-list">
+      <div className="prose">
+        <ul className="prose-list">
           <li>
             <strong>Tổng số căn:</strong> {p.overview.totalUnits} căn
           </li>
@@ -200,7 +200,7 @@ export function ShopTmdvZone({ shopCode }: { shopCode: string }) {
           </li>
         </ul>
         {p.businessNote && (
-          <p className="page-sub" style={{ maxWidth: "none" }}>
+          <p>
             <em>{p.businessNote}</em>
           </p>
         )}

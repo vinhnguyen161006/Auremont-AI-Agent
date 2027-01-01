@@ -10,7 +10,7 @@ import { LeadInsightPanel } from "./LeadInsightPanel";
 import { AiHistoryModal } from "./AiHistoryModal";
 import { PropertyListingCarousel } from "../PropertyListingCarousel";
 import { parseServerDate } from "../../utils/datetime";
-import { AuremontAvatar } from "../../components/AuremontAvatar";
+import { } from "../../components/AuremontAvatar";
 import { MessageContent } from "../../components/MessageContent";
 import { CitationList } from "../../components/CitationList";
 import {
@@ -30,8 +30,7 @@ import {
   SendIcon,
   ShieldCheckIcon,
   UserIcon,
-  UsersIcon,
-  XIcon,
+    XIcon,
 } from "../../components/Icons";
 import { plainAiText } from "../../utils/plainAiText";
 
@@ -72,6 +71,7 @@ export function LiveChatPage() {
   const [ending, setEnding] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showAiHistory, setShowAiHistory] = useState(false);
+  const [showLeadPanel, setShowLeadPanel] = useState(false);
   // Holds an AI draft that tripped the price/commitment detector and has not been
   // acknowledged yet. Replies here reach the customer directly, with none of the HITL card
   // the AI-consult flow puts in the way, so an AI-authored commitment gets the same
@@ -286,28 +286,29 @@ export function LiveChatPage() {
     <div className="chat-page chat-page--standalone">
       <header className="chat-topbar">
         <div className="chat-topbar-info">
-          <button className="btn btn-ghost btn-sm" type="button" onClick={() => navigate("/live-inbox")}>
-            <ArrowLeftIcon size={14} />
+          <button className="icon-btn" type="button" onClick={() => navigate("/live-inbox")} aria-label="Về danh sách khách">
+            <ArrowLeftIcon size={16} />
           </button>
-          <div className="chat-topbar-icon">
-            <UsersIcon size={20} />
-          </div>
           <div>
-            <div className="chat-topbar-name">{topbarName}</div>
+            <h1 className="chat-topbar-name">{topbarName}</h1>
             <div className="chat-topbar-status">
               <span className="chat-status-dot" />
-              Bạn đang chat trực tiếp, AI không tự trả lời trong phiên này
+              AI không tự trả lời trong phiên này
             </div>
           </div>
         </div>
 
         <div className="chat-topbar-actions">
-          <button className="btn btn-outline" type="button" onClick={summarizeCustomer} disabled={summaryLoading}>
+          <button className="btn btn-outline btn-sm lead-panel-toggle" type="button" onClick={() => setShowLeadPanel(true)}>
+            <UserIcon size={15} />
+            Thông tin khách
+          </button>
+          <button className="btn btn-outline btn-sm" type="button" onClick={summarizeCustomer} disabled={summaryLoading}>
             {summaryLoading ? <LoaderIcon size={15} className="icon-spin" /> : <ClipboardListIcon size={15} />}
             Tóm tắt khách
           </button>
           <button
-            className="btn btn-outline"
+            className="btn btn-outline btn-sm"
             type="button"
             onClick={() => {
               setSummaryOpen(false);
@@ -317,7 +318,7 @@ export function LiveChatPage() {
             <ClockIcon size={15} />
             Xem lại hội thoại AI
           </button>
-          <button className="btn btn-outline" type="button" onClick={endChat} disabled={ending}>
+          <button className="btn btn-outline btn-sm" type="button" onClick={endChat} disabled={ending}>
             {ending ? <LoaderIcon size={15} className="icon-spin" /> : null}
             Kết thúc chat
           </button>
@@ -336,12 +337,12 @@ export function LiveChatPage() {
           <aside className="customer-summary-drawer" aria-label="Tóm tắt khách hàng">
             <div className="customer-summary-head">
               <div>
-                <span className="customer-summary-eyebrow">Auremont AI: hồ sơ bàn giao</span>
                 <h2>{summary?.customer_label ?? "Tóm tắt khách hàng"}</h2>
+                <p>Auremont AI tổng hợp từ hội thoại trước khi bàn giao</p>
               </div>
               <button
                 type="button"
-                className="customer-summary-close"
+                className="icon-btn"
                 onClick={() => setSummaryOpen(false)}
                 aria-label="Đóng"
               >
@@ -516,16 +517,6 @@ export function LiveChatPage() {
             const isSaleMessage = m.sender === "sale";
             return (
               <div key={m.id} className={`chat-message ${isCustomer ? "chat-message--bot" : "chat-message--user"}`}>
-                <div className={`chat-avatar ${isCustomer ? "chat-avatar--bot" : "chat-avatar--user"}`}>
-                  {isCustomer ? (
-                    <UserIcon size={16} />
-                  ) : isSaleMessage ? (
-                    <UsersIcon size={16} />
-                  ) : (
-                    <AuremontAvatar size={20} emotion={m.emotion ?? "idle"} variant="face" />
-                  )}
-                </div>
-
                 <div className="chat-bubble-wrap">
                   {!isCustomer && (
                     <span className="chat-sale-label">{isSaleMessage ? "Bạn" : "Auremont AI (trước khi chuyển giao)"}</span>
@@ -568,16 +559,7 @@ export function LiveChatPage() {
         <form className="chat-input-area" onSubmit={handleSubmit}>
           {showCommandSuggestions && (
             <div className="chat-command-menu" id="auremont-command-menu" role="listbox" aria-label="Lệnh Auremont">
-              <div className="chat-command-menu-head">
-                <div>
-                  <span className="chat-command-menu-kicker">Auremont AI</span>
-                  <strong>Gợi ý lệnh nội bộ</strong>
-                </div>
-                <span className="chat-command-prefix" aria-label="Tiền tố lệnh">@</span>
-              </div>
-              <div className="chat-command-menu-label">
-                {filteredCommands.length > 0 ? `Thường dùng: ${filteredCommands.length} lệnh` : "Không có kết quả"}
-              </div>
+              <p className="chat-command-menu-label">Lệnh nội bộ, khách không nhìn thấy</p>
               <div className="chat-command-results">
                 {filteredCommands.length > 0 ? (
                   filteredCommands.map((command, index) => (
@@ -591,13 +573,9 @@ export function LiveChatPage() {
                       onMouseEnter={() => setActiveCommandIndex(index)}
                       onClick={() => chooseCommand(command)}
                     >
-                      <span className="chat-command-icon"><ClipboardListIcon size={18} /></span>
                       <span className="chat-command-copy">
                         <strong>{command.trigger}</strong>
                         <small>{command.description}</small>
-                      </span>
-                      <span className="chat-command-privacy">
-                        <ShieldCheckIcon size={12} /> Chỉ Sale
                       </span>
                     </button>
                   ))
@@ -619,6 +597,7 @@ export function LiveChatPage() {
             <textarea
               ref={textareaRef}
               className="chat-input"
+              aria-label="Tin nhắn gửi khách"
               placeholder="Nhập tin gửi khách hoặc gõ @ để mở lệnh Auremont..."
               maxLength={2000}
               value={input}
@@ -642,9 +621,9 @@ export function LiveChatPage() {
               {loading ? <LoaderIcon size={18} className="icon-spin" /> : <SendIcon size={18} />}
             </button>
           </div>
-          <div className="chat-input-hint" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div className="chat-input-hint">
             <span>Enter để gửi, Shift + Enter để xuống dòng</span>
-            <button type="button" className="btn btn-sm btn-outline" onClick={suggest} disabled={suggesting}>
+            <button type="button" className="btn btn-sm btn-ghost" onClick={suggest} disabled={suggesting}>
               {suggesting ? <LoaderIcon size={13} className="icon-spin" /> : <ChatIcon size={13} />}
               Gợi ý AI
             </button>
@@ -653,7 +632,10 @@ export function LiveChatPage() {
       </div>
     </div>
 
-      <LeadInsightPanel lead={lead} loading={leadLoading} />
+      {showLeadPanel && (
+        <button type="button" className="drawer-scrim" aria-label="Đóng thông tin khách" onClick={() => setShowLeadPanel(false)} />
+      )}
+      <LeadInsightPanel lead={lead} loading={leadLoading} open={showLeadPanel} />
     </div>
   );
 }

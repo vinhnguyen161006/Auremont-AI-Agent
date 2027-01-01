@@ -1,16 +1,11 @@
-import { type KeyboardEvent, type ReactNode, useEffect, useId, useMemo, useState } from "react";
+import { type KeyboardEvent, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { adminDashboardApi } from "../../api/adminDashboard";
 import {
-  ActivityIcon,
-  ChatIcon,
-  DocumentIcon,
   RefreshIcon,
-  SearchIcon,
-  ShieldCheckIcon,
-  UsersIcon,
   XIcon,
 } from "../../components/Icons";
+import { AdminMetricCard } from "../../components/admin/AdminMetricCard";
 import { LegacyReclassificationModal } from "../../components/admin/LegacyReclassificationModal";
 import { useAuth } from "../../hooks/useAuth";
 import type { BusinessDashboard, BusinessSummaryBase, LeadStats } from "../../types/admin";
@@ -71,9 +66,9 @@ const CATEGORY_LABELS: Record<string, string> = {
 
 const COVERAGE_STATE_LABELS: Record<BusinessDashboard["document_coverage"][number]["categories"][string], string> = {
   ready: "Sẵn sàng",
-  pending_review: "Chờ duyệt metadata",
-  unavailable: "Chưa xử lý thành công",
-  missing: "Chưa có tài liệu",
+  pending_review: "Chờ duyệt",
+  unavailable: "Chưa xử lý xong",
+  missing: "Chưa có",
 };
 
 const number = (value: number) => new Intl.NumberFormat("vi-VN").format(value);
@@ -127,66 +122,17 @@ function handleInteractiveKey(event: KeyboardEvent<SVGElement>, action: () => vo
   }
 }
 
-interface KpiCardProps {
-  title: string;
-  value: string;
-  caption: string;
-  tooltip: string;
-  trend?: Trend;
-  icon: ReactNode;
-  dark?: boolean;
-  loading: boolean;
-  onClick: () => void;
-}
-
-function KpiCard({ title, value, caption, tooltip, trend, icon, dark, loading, onClick }: KpiCardProps) {
-  return (
-    <button
-      type="button"
-      className={`business-kpi${dark ? " business-kpi--dark" : ""}`}
-      onClick={onClick}
-      aria-label={`${title}: ${value}. ${tooltip}`}
-    >
-      <span className="business-kpi-top">
-        <i className="business-kpi-icon" aria-hidden="true">{icon}</i>
-        {trend && <span className={`business-trend business-trend--${trend.tone}`}>{trend.label}</span>}
-      </span>
-      <span className="business-kpi-title">{title}</span>
-      <strong>{loading ? "-" : value}</strong>
-      <small>{caption}</small>
-      <span className="business-kpi-tooltip" role="tooltip">
-        <b>{tooltip}</b>
-        {trend && <small>{trend.description}</small>}
-        <em>Nhấn để xem chi tiết</em>
-      </span>
-    </button>
-  );
-}
-
 interface ActivityChartProps {
   points: BusinessDashboard["activity"];
   periodDays: number;
   onSelect: (point: BusinessDashboard["activity"][number]) => void;
 }
 
-function smoothPath(points: { x: number; y: number }[]) {
-  if (points.length === 0) return "";
-  if (points.length === 1) return `M ${points[0].x} ${points[0].y}`;
-  let path = `M ${points[0].x} ${points[0].y}`;
-  for (let index = 1; index < points.length - 1; index += 1) {
-    const point = points[index];
-    const next = points[index + 1];
-    path += ` Q ${point.x} ${point.y} ${(point.x + next.x) / 2} ${(point.y + next.y) / 2}`;
-  }
-  const last = points[points.length - 1];
-  path += ` T ${last.x} ${last.y}`;
-  return path;
-}
+const linePath = (points: { x: number; y: number }[]) =>
+  points.map((point, index) => `${index ? "L" : "M"} ${point.x} ${point.y}`).join(" ");
 
 function ActivityChart({ points, periodDays, onSelect }: ActivityChartProps) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
-  const rawId = useId();
-  const gradientId = `activity-area-${rawId.replace(/:/g, "")}`;
   const width = 760;
   const height = 292;
   const left = 48;
@@ -202,37 +148,31 @@ function ActivityChart({ points, periodDays, onSelect }: ActivityChartProps) {
   const y = (value: number) => top + plotHeight - value / maxValue * plotHeight;
   const sessionPoints = points.map((point, index) => ({ x: x(index), y: y(point.sessions) }));
   const questionPoints = points.map((point, index) => ({ x: x(index), y: y(point.questions) }));
-  const questionPath = smoothPath(questionPoints);
+  const questionPath = linePath(questionPoints);
   const areaPath = questionPoints.length
     ? `${questionPath} L ${questionPoints[questionPoints.length - 1].x} ${top + plotHeight} L ${questionPoints[0].x} ${top + plotHeight} Z`
     : "";
   const active = activeIndex == null ? null : points[activeIndex];
   const labelEvery = Math.max(1, Math.ceil(points.length / 7));
 
-  if (points.length === 0) return <div className="business-empty">Chưa có hoạt động trong kỳ này.</div>;
+  if (points.length === 0) return <div className="panel-empty">Chưa có hoạt động trong kỳ này.</div>;
 
   return (
     <div className="business-line-chart" onMouseLeave={() => setActiveIndex(null)}>
       <svg viewBox={`0 0 ${width} ${height}`} role="group" aria-label={`Biểu đồ phiên tư vấn và câu hỏi trong ${periodDays} ngày`}>
-        <defs>
-          <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" className="business-area-stop business-area-stop--start" />
-            <stop offset="100%" className="business-area-stop business-area-stop--end" />
-          </linearGradient>
-        </defs>
         {[0, 1, 2, 3, 4].map((tick) => {
           const tickValue = maxValue - tick * step;
           const tickY = top + tick / 4 * plotHeight;
           return <g key={tickValue} className="business-chart-grid"><line x1={left} y1={tickY} x2={width - right} y2={tickY} /><text x={left - 9} y={tickY + 4}>{tickValue}</text></g>;
         })}
-        <path d={areaPath} fill={`url(#${gradientId})`} className="business-activity-area" />
+        <path d={areaPath} className="business-activity-area" />
         <path d={questionPath} className="business-activity-line business-activity-line--question" />
-        <path d={smoothPath(sessionPoints)} className="business-activity-line business-activity-line--session" />
+        <path d={linePath(sessionPoints)} className="business-activity-line business-activity-line--session" />
         {points.map((point, index) => {
           const isActive = activeIndex === index;
           return (
             <g key={point.date}>
-              {(index % labelEvery === 0 || index === points.length - 1) && <text className="business-chart-x-label" x={x(index)} y={height - 10}>{shortDate(point.date)}</text>}
+              {index % labelEvery === 0 && <text className="business-chart-x-label" x={x(index)} y={height - 10}>{shortDate(point.date)}</text>}
               {isActive && <line className="business-chart-crosshair" x1={x(index)} y1={top} x2={x(index)} y2={top + plotHeight} />}
               <circle className={`business-line-point business-line-point--question${isActive ? " is-active" : ""}`} cx={x(index)} cy={y(point.questions)} r={isActive ? 5 : 3} />
               <circle className={`business-line-point business-line-point--session${isActive ? " is-active" : ""}`} cx={x(index)} cy={y(point.sessions)} r={isActive ? 5 : 3} />
@@ -279,57 +219,33 @@ const FEEDBACK_META: { key: FeedbackKey; label: string }[] = [
   { key: "unrated", label: "Chưa đánh giá" },
 ];
 
-interface FeedbackDonutProps {
+interface FeedbackBreakdownProps {
   distribution: BusinessDashboard["feedback_distribution"];
   onSelect: (key: FeedbackKey, label: string, count: number) => void;
 }
 
-function FeedbackDonut({ distribution, onSelect }: FeedbackDonutProps) {
+function FeedbackBreakdown({ distribution, onSelect }: FeedbackBreakdownProps) {
   const [activeKey, setActiveKey] = useState<FeedbackKey | null>(null);
   const total = Object.values(distribution).reduce((sum, value) => sum + value, 0);
-  let offset = 0;
   const segments = FEEDBACK_META.map((item) => {
     const count = distribution[item.key];
-    const share = total ? count / total * 100 : 0;
-    const segment = { ...item, count, share, offset };
-    offset += share;
-    return segment;
+    return { ...item, count, share: total ? count / total * 100 : 0 };
   });
-  const active = activeKey ? segments.find((segment) => segment.key === activeKey) ?? null : null;
 
-  if (!total) return <div className="business-empty">Chưa có câu trả lời trong kỳ này.</div>;
+  if (!total) return <div className="panel-empty">Chưa có câu trả lời trong kỳ này.</div>;
 
   return (
     <div className="business-feedback-interactive" onMouseLeave={() => setActiveKey(null)}>
-      <div className="business-donut-shell">
-        <svg viewBox="0 0 120 120" role="group" aria-label={`Phân bổ feedback của ${total} câu trả lời`}>
-          <circle className="business-donut-track" cx="60" cy="60" r="44" pathLength="100" />
-          {segments.filter((segment) => segment.count > 0).map((segment) => (
-            <circle
-              key={segment.key}
-              className={`business-donut-segment feedback-stroke-${segment.key}${activeKey === segment.key ? " is-active" : ""}`}
-              cx="60"
-              cy="60"
-              r="44"
-              pathLength="100"
-              strokeDasharray={`${segment.share} ${100 - segment.share}`}
-              strokeDashoffset={-segment.offset}
-              tabIndex={0}
-              role="button"
-              aria-label={`${segment.label}: ${segment.count}, ${Math.round(segment.share)}%`}
-              onPointerEnter={() => setActiveKey(segment.key)}
-              onFocus={() => setActiveKey(segment.key)}
-              onBlur={() => setActiveKey(null)}
-              onClick={() => onSelect(segment.key, segment.label, segment.count)}
-              onKeyDown={(event) => handleInteractiveKey(event, () => onSelect(segment.key, segment.label, segment.count))}
-            />
-          ))}
-        </svg>
-        <div className="business-donut-center" aria-live="polite">
-          <strong>{number(active?.count ?? total)}</strong>
-          <span>{active ? active.label : "Câu trả lời"}</span>
-          {active && <small>{Math.round(active.share)}%</small>}
-        </div>
+      <p className="business-feedback-total"><strong>{number(total)}</strong> câu trả lời</p>
+      <div className="business-stack" role="img" aria-label={`Phân bổ feedback của ${total} câu trả lời`}>
+        {segments.filter((segment) => segment.count > 0).map((segment) => (
+          <i
+            key={segment.key}
+            className={`feedback-${segment.key}${activeKey && activeKey !== segment.key ? " is-dimmed" : ""}`}
+            style={{ flexGrow: segment.count }}
+            onPointerEnter={() => setActiveKey(segment.key)}
+          />
+        ))}
       </div>
       <div className="business-feedback-legend">
         {segments.map((segment) => (
@@ -361,7 +277,7 @@ interface QualityChartProps {
 function QualityChart({ points, threshold, onSelect }: QualityChartProps) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const valid = points.some((point) => point.faithfulness != null || point.relevancy != null);
-  if (!valid) return <div className="business-empty">Chưa có điểm chất lượng trong kỳ này.</div>;
+  if (!valid) return <div className="panel-empty">Chưa có điểm chất lượng trong kỳ này.</div>;
 
   const coordinate = (value: number, index: number) => ({
     x: points.length === 1 ? 50 : index / (points.length - 1) * 100,
@@ -387,11 +303,14 @@ function QualityChart({ points, threshold, onSelect }: QualityChartProps) {
 
   return (
     <div className="business-quality-chart" onMouseLeave={() => setActiveIndex(null)}>
+      <div className="business-quality-scale" aria-hidden="true">
+        <span style={{ top: 0 }}>100%</span><span style={{ top: "50%" }}>50%</span><span style={{ top: "100%" }}>0%</span>
+      </div>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="group" aria-label="Xu hướng faithfulness và relevancy">
-        {[25, 50, 75].map((value) => <line key={value} x1="0" y1={value} x2="100" y2={value} className="business-quality-grid" />)}
+        {[0, 50, 100].map((value) => <line key={value} x1="0" y1={value} x2="100" y2={value} className="business-quality-grid" />)}
         <line x1="0" y1={100 - threshold * 100} x2="100" y2={100 - threshold * 100} className="business-threshold" />
-        {runs("faithfulness").map((run, index) => <polyline key={`faith-${index}`} points={run} className="business-quality-line business-quality-line--faith" />)}
-        {runs("relevancy").map((run, index) => <polyline key={`relevant-${index}`} points={run} className="business-quality-line business-quality-line--relevant" />)}
+        {runs("faithfulness").map((run, index) => <polyline key={`faith-${index}`} points={run} className="business-quality-line business-quality-line--question" />)}
+        {runs("relevancy").map((run, index) => <polyline key={`relevant-${index}`} points={run} className="business-quality-line business-quality-line--session" />)}
         {points.map((point, index) => {
           const x = points.length === 1 ? 50 : index / (points.length - 1) * 100;
           return (
@@ -435,8 +354,8 @@ const LEAD_TIER_META = [
 ];
 
 function LeadPanel({ leads }: { leads: LeadStats | null }) {
-  if (!leads) return <div className="business-empty">Chưa tải được số liệu lead.</div>;
-  if (!leads.totals.total) return <div className="business-empty">Chưa có lead nào được chấm trong kỳ này.</div>;
+  if (!leads) return <div className="panel-empty">Chưa tải được số liệu lead.</div>;
+  if (!leads.totals.total) return <div className="panel-empty">Chưa có lead nào được chấm trong kỳ này.</div>;
 
   const { totals } = leads;
   return (
@@ -530,7 +449,6 @@ export function AdminHome() {
         caption: `${number(current.sessions)} phiên mở trong ${data.period_days} ngày`,
         tooltip: "Phiên mới của đội Sale chính thức trong kỳ đã chọn.",
         trend: countTrend(current.sessions, previous.sessions),
-        icon: <ChatIcon size={21} />,
         rows: [{ label: "Kỳ hiện tại", value: current.sessions }, { label: "Kỳ trước", value: previous.sessions }],
       },
       {
@@ -539,7 +457,6 @@ export function AdminHome() {
         caption: "Phiên đã nhập tên khách hàng",
         tooltip: "Đây là số phiên có tên khách, không phải số khách hàng duy nhất.",
         trend: countTrend(current.customers, previous.customers),
-        icon: <UsersIcon size={21} />,
         rows: [{ label: "Kỳ hiện tại", value: current.customers }, { label: "Kỳ trước", value: previous.customers }],
       },
       {
@@ -548,7 +465,6 @@ export function AdminHome() {
         caption: "Gom theo ngày gửi thực tế",
         tooltip: "Tin nhắn do Sale gửi tới AI, tính theo thời điểm gửi trong múi giờ nghiệp vụ.",
         trend: countTrend(current.questions, previous.questions),
-        icon: <SearchIcon size={21} />,
         rows: [{ label: "Kỳ hiện tại", value: current.questions }, { label: "Kỳ trước", value: previous.questions }],
       },
       {
@@ -557,7 +473,6 @@ export function AdminHome() {
         caption: "Có phiên mới hoặc gửi câu hỏi",
         tooltip: "Tài khoản Sale chính thức có hoạt động tư vấn trong kỳ.",
         trend: countTrend(current.active_sales, previous.active_sales),
-        icon: <ActivityIcon size={21} />,
         rows: [{ label: "Kỳ hiện tại", value: current.active_sales }, { label: "Kỳ trước", value: previous.active_sales }],
       },
       {
@@ -566,7 +481,6 @@ export function AdminHome() {
         caption: `${number(readyCategories)} ô sẵn sàng trong bảng độ phủ`,
         tooltip: "Tài liệu hiện hành đã ingest hoàn tất và có thể dùng để truy xuất.",
         trend: { label: "Kho hiện hành", tone: "neutral" as TrendTone, description: "Chỉ số trạng thái hiện tại, không so sánh theo kỳ" },
-        icon: <DocumentIcon size={21} />,
         rows: [{ label: "Tài liệu sẵn sàng", value: current.ready_documents }, { label: "Ô sẵn sàng trong bảng", value: readyCategories }],
       },
       {
@@ -575,31 +489,28 @@ export function AdminHome() {
         caption: "Verifier trung bình trong kỳ",
         tooltip: "Điểm verifier trung bình trên các câu trả lời có chạy đánh giá.",
         trend: scoreTrend(current.verifier_avg, previous.verifier_avg),
-        icon: <ShieldCheckIcon size={21} />,
-        dark: true,
         rows: [{ label: "Kỳ hiện tại", value: percent(current.verifier_avg) }, { label: "Kỳ trước", value: percent(previous.verifier_avg) }],
       },
     ];
   }, [data, readyCategories]);
 
   return (
-    <div className={`page business-dashboard${loading ? " is-loading" : ""}`} aria-busy={loading}>
-      <div className="page-head business-dashboard-head">
+    <div className="page" aria-busy={loading}>
+      <div className="page-head">
         <div>
-          <p className="business-eyebrow">Dashboard quản trị</p>
-          <h2 className="page-title">Tổng quan hoạt động</h2>
-          <p className="page-sub">Chào {username ?? "bạn"}, đây là dữ liệu tư vấn và chất lượng AI đang ghi nhận trong SalesMate.</p>
+          <h1 className="page-title">Tổng quan hoạt động</h1>
+          <p className="page-sub">Chào {username ?? "bạn"}, đây là số liệu tư vấn và chất lượng AI trong kỳ đang chọn.</p>
         </div>
-        <div className="business-head-actions">
-          <span className="business-period">{fullDate(data.period.current_start)} - {fullDate(data.period.current_end)}</span>
-          <button type="button" className="business-refresh" onClick={() => setRefreshKey((value) => value + 1)} disabled={loading}>
+        <div className="page-actions">
+          <span className="page-stamp">{fullDate(data.period.current_start)} - {fullDate(data.period.current_end)}</span>
+          <button type="button" className="btn btn-outline" onClick={() => setRefreshKey((value) => value + 1)} disabled={loading}>
             <RefreshIcon size={16} />{loading ? "Đang cập nhật" : "Làm mới"}
           </button>
         </div>
       </div>
 
       <div className="business-toolbar" aria-label="Bộ lọc dashboard">
-        <div className="business-period-switch" aria-label="Khoảng thời gian">
+        <div className="segmented" aria-label="Khoảng thời gian">
           {[7, 14, 30].map((value) => <button type="button" key={value} className={days === value ? "is-active" : ""} onClick={() => setDays(value)}>{value} ngày</button>)}
         </div>
         <label>Dự án<select value={projectId} onChange={(event) => setProjectId(event.target.value)}><option value="">Tất cả dự án</option>{data.filter_options.projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label>
@@ -607,15 +518,18 @@ export function AdminHome() {
         {(days !== 14 || projectId || saleId) && <button type="button" className="business-reset" onClick={resetFilters}>Đặt lại</button>}
       </div>
 
-      {failed && <div className="business-notice">Không thể tải số liệu từ máy chủ. Hãy kiểm tra backend rồi bấm "Làm mới".</div>}
-      {loading && dashboard && <div className="business-updating" role="status">Đang lấy số liệu mới theo bộ lọc...</div>}
+      {failed && <div className="alert alert-danger" role="alert">Không thể tải số liệu từ máy chủ. Hãy kiểm tra máy chủ rồi chọn Làm mới.</div>}
+      {loading && dashboard && <div className="alert" role="status">Đang lấy số liệu mới theo bộ lọc...</div>}
 
-      <div className="business-kpi-grid">
+      <div className="metrics metrics--six">
         {kpis.map((kpi) => (
-          <KpiCard
+          <AdminMetricCard
             key={kpi.title}
-            {...kpi}
-            loading={!dashboard}
+            label={kpi.title}
+            value={dashboard ? kpi.value : "-"}
+            hint={kpi.caption}
+            trend={kpi.trend}
+            tooltip={`${kpi.tooltip} ${kpi.trend.description}.`}
             onClick={() => showDetail(kpi.title, `${kpi.tooltip} Kỳ so sánh: ${comparisonPeriod}.`, kpi.rows)}
           />
         ))}
@@ -624,7 +538,7 @@ export function AdminHome() {
       <div className="business-main-grid">
         <section className="business-panel business-activity-panel">
           <div className="business-panel-head">
-            <div><h3>Xu hướng tư vấn</h3><p>Phiên mới và câu hỏi gửi tới AI theo ngày</p></div>
+            <div><h2>Xu hướng tư vấn</h2><p>Phiên mới và câu hỏi gửi tới AI theo ngày</p></div>
             <div className="business-legend"><span><i className="legend-question" />Câu hỏi</span><span><i className="legend-session" />Phiên mới</span></div>
           </div>
           <div className="business-chart-summary">
@@ -637,23 +551,21 @@ export function AdminHome() {
             periodDays={data.period_days}
             onSelect={(point) => showDetail(`Hoạt động ngày ${fullDate(point.date)}`, "Số liệu theo ngày gửi thực tế", [{ label: "Phiên mới", value: point.sessions }, { label: "Câu hỏi AI", value: point.questions }])}
           />
-          <p className="business-hover-hint">Di chuột hoặc dùng Tab vào từng điểm để xem số liệu.</p>
         </section>
 
         <section className="business-panel business-feedback-panel">
-          <div className="business-panel-head"><div><h3>Phản hồi câu trả lời</h3><p>Mỗi câu trả lời lấy feedback mới nhất</p></div></div>
-          <FeedbackDonut
+          <div className="business-panel-head"><div><h2>Phản hồi câu trả lời</h2><p>Mỗi câu trả lời lấy feedback mới nhất</p></div></div>
+          <FeedbackBreakdown
             distribution={data.feedback_distribution}
             onSelect={(_key, label, count) => showDetail(`Feedback: ${label}`, "Phân bổ câu trả lời trong kỳ hiện tại", [{ label: "Số câu", value: count }, { label: "Tổng câu trả lời", value: Object.values(data.feedback_distribution).reduce((sum, value) => sum + value, 0) }])}
           />
-          <p className="business-hover-hint">Rê vào từng phần biểu đồ để làm nổi và xem tỷ lệ.</p>
         </section>
       </div>
 
       <section className="business-panel">
         <div className="business-panel-head">
           <div>
-            <h3>Lead theo mức độ sẵn sàng</h3>
+            <h2>Lead theo mức độ sẵn sàng</h2>
             <p>Chấm sau mỗi lượt khách hỏi. HOT là sẵn sàng mua, không phải chi nhiều tiền</p>
           </div>
         </div>
@@ -662,19 +574,35 @@ export function AdminHome() {
 
       <div className="business-bottom-grid">
         <section className="business-panel">
-          <div className="business-panel-head"><div><h3>Dự án được quan tâm</h3><p>Xếp theo số phiên mới có gắn dự án</p></div></div>
-          {data.top_projects.length === 0 ? <div className="business-empty">Các phiên hiện chưa ghi nhận dự án.</div> : <div className="business-ranking">{data.top_projects.map((project, index) => <button type="button" className="business-rank-row" key={project.project_id ?? "unknown"} onClick={() => { if (project.project_id) setProjectId(project.project_id); showDetail(project.name, project.project_id ? "Dashboard đã lọc theo dự án này" : "Các phiên chưa gắn dự án", [{ label: "Phiên tư vấn", value: project.sessions }]); }}><span className="business-rank-number">{index + 1}</span><span className="business-rank-main"><span><strong>{project.name}</strong><span>{project.sessions} phiên</span></span><span className="business-progress"><i style={{ width: `${project.sessions / maxProject * 100}%` }} /></span></span><span className="business-row-tooltip">Nhấn để lọc dashboard</span></button>)}</div>}
+          <div className="business-panel-head"><div><h2>Dự án được quan tâm</h2><p>Xếp theo số phiên mới có gắn dự án</p></div></div>
+          {data.top_projects.length === 0 ? <div className="panel-empty">Các phiên hiện chưa ghi nhận dự án.</div> : <div className="business-ranking">{data.top_projects.map((project, index) => <button type="button" className="business-rank-row" title="Chọn để lọc theo dự án này" key={project.project_id ?? "unknown"} onClick={() => { if (project.project_id) setProjectId(project.project_id); showDetail(project.name, project.project_id ? "Dashboard đã lọc theo dự án này" : "Các phiên chưa gắn dự án", [{ label: "Phiên tư vấn", value: project.sessions }]); }}><span className="business-rank-number">{index + 1}</span><span className="business-rank-main"><span><strong>{project.name}</strong><span>{project.sessions} phiên</span></span><span className="business-progress"><i style={{ width: `${project.sessions / maxProject * 100}%` }} /></span></span></button>)}</div>}
         </section>
 
         <section className="business-panel">
-          <div className="business-panel-head"><div><h3>Hoạt động đội Sale</h3><p>Top nhân viên theo phiên và câu hỏi trong kỳ</p></div></div>
-          {data.top_sales.length === 0 ? <div className="business-empty">Chưa có Sale hoạt động trong kỳ này.</div> : <div className="business-sale-table"><div className="business-sale-table-head"><span>Nhân viên</span><span>Khách</span><span>Phiên</span><span>Hỏi AI</span></div>{data.top_sales.map((sale) => <button type="button" className="business-sale-row" key={sale.sale_id} onClick={() => { setSaleId(String(sale.sale_id)); showDetail(sale.username, "Dashboard đã lọc theo nhân viên này", [{ label: "Phiên có tên khách", value: sale.customers }, { label: "Phiên mới", value: sale.sessions }, { label: "Câu hỏi AI", value: sale.questions }]); }}><span><i>{sale.username.slice(0, 1).toUpperCase()}</i>{sale.username}</span><strong>{sale.customers}</strong><strong>{sale.sessions}</strong><strong>{sale.questions}</strong></button>)}</div>}
+          <div className="business-panel-head"><div><h2>Hoạt động đội Sale</h2><p>Top nhân viên theo phiên và câu hỏi trong kỳ</p></div></div>
+          {data.top_sales.length === 0 ? <div className="panel-empty">Chưa có Sale hoạt động trong kỳ này.</div> : <div className="business-sale-table">
+            <div className="business-sale-head"><span>Nhân viên</span><span>Khách</span><span>Phiên</span><span>Hỏi AI</span></div>
+            {data.top_sales.map((sale) => (
+              <button
+                type="button"
+                className="business-sale-row"
+                key={sale.sale_id}
+                title="Chọn để lọc theo nhân viên này"
+                onClick={() => {
+                  setSaleId(String(sale.sale_id));
+                  showDetail(sale.username, "Dashboard đã lọc theo nhân viên này", [{ label: "Phiên có tên khách", value: sale.customers }, { label: "Phiên mới", value: sale.sessions }, { label: "Câu hỏi AI", value: sale.questions }]);
+                }}
+              >
+                <span>{sale.username}</span><strong>{sale.customers}</strong><strong>{sale.sessions}</strong><strong>{sale.questions}</strong>
+              </button>
+            ))}
+          </div>}
         </section>
       </div>
 
       <div className="business-detail-grid">
         <section className="business-panel business-quality-panel">
-          <div className="business-panel-head"><div><h3>Chất lượng tư vấn</h3><p>Các chỉ số an toàn đang ghi nhận</p></div></div>
+          <div className="business-panel-head"><div><h2>Chất lượng tư vấn</h2><p>Các chỉ số an toàn đang ghi nhận</p></div></div>
           <div className="business-quality-list">
             <button type="button" onClick={() => showDetail("Feedback hữu ích", "Chỉ tính các câu đã được đánh giá", [{ label: "Tỷ lệ", value: percent(data.summary.helpful_rate) }])}><span>Feedback hữu ích</span><strong>{percent(data.summary.helpful_rate)}</strong><small>Trên các câu có feedback</small></button>
             <button type="button" onClick={() => showDetail("Điểm verifier", "Trung bình các câu có chạy verifier", [{ label: "Điểm", value: percent(data.summary.verifier_avg) }, { label: "Ngưỡng", value: percent(data.verifier_threshold) }])}><span>Verifier trung bình</span><strong>{percent(data.summary.verifier_avg)}</strong><small>Ngưỡng hiện tại {percent(data.verifier_threshold)}</small></button>
@@ -683,26 +611,54 @@ export function AdminHome() {
         </section>
 
         <section className="business-panel">
-          <div className="business-panel-head"><div><h3>Phễu kiểm soát HITL</h3><p>Tuân thủ với nội dung giá và cam kết</p></div></div>
+          <div className="business-panel-head"><div><h2>Phễu kiểm soát HITL</h2><p>Tuân thủ với nội dung giá và cam kết</p></div></div>
           <div className="business-funnel">
-            <button type="button" style={{ width: "100%" }} onClick={() => showDetail("Câu trả lời AI", "Tổng câu trả lời trong kỳ", [{ label: "Số câu", value: data.hitl_funnel.answers }])}><span>Câu trả lời AI</span><strong>{data.hitl_funnel.answers}</strong></button>
-            <button type="button" style={{ width: `${Math.max(48, data.hitl_funnel.answers ? data.hitl_funnel.required / data.hitl_funnel.answers * 100 : 48)}%` }} onClick={() => showDetail("Cần xác nhận HITL", "Nội dung liên quan giá hoặc cam kết", [{ label: "Số câu", value: data.hitl_funnel.required }, { label: "Chưa xác nhận", value: Math.max(0, data.hitl_funnel.required - data.hitl_funnel.confirmed) }])}><span>Cần xác nhận</span><strong>{data.hitl_funnel.required}</strong></button>
-            <button type="button" style={{ width: `${Math.max(32, data.hitl_funnel.required ? data.hitl_funnel.confirmed / data.hitl_funnel.required * 100 : 32)}%` }} onClick={() => showDetail("Đã xác nhận HITL", "Nội dung đã được Sale xác nhận", [{ label: "Số câu", value: data.hitl_funnel.confirmed }])}><span>Đã xác nhận</span><strong>{data.hitl_funnel.confirmed}</strong></button>
+            {[
+              { label: "Câu trả lời AI", count: data.hitl_funnel.answers, note: "Tổng câu trả lời trong kỳ" },
+              { label: "Cần xác nhận", count: data.hitl_funnel.required, note: "Nội dung liên quan giá hoặc cam kết" },
+              { label: "Đã xác nhận", count: data.hitl_funnel.confirmed, note: "Nội dung đã được Sale xác nhận" },
+            ].map((step) => (
+              <button type="button" key={step.label} onClick={() => showDetail(step.label, step.note, [{ label: "Số câu", value: step.count }, { label: "Chưa xác nhận", value: Math.max(0, data.hitl_funnel.required - data.hitl_funnel.confirmed) }])}>
+                <span>{step.label}<strong>{number(step.count)}</strong></span>
+                <i><i style={{ width: `${data.hitl_funnel.answers ? step.count / data.hitl_funnel.answers * 100 : 0}%` }} /></i>
+              </button>
+            ))}
           </div>
         </section>
 
         <section className="business-panel business-quality-trend-panel">
-          <div className="business-panel-head"><div><h3>Xu hướng chất lượng AI</h3><p>Bám nguồn và độ liên quan theo ngày</p></div><div className="business-legend"><span><i className="legend-faith" />Bám nguồn</span><span><i className="legend-relevant" />Liên quan</span></div></div>
+          <div className="business-panel-head"><div><h2>Xu hướng chất lượng AI</h2><p>Bám nguồn và độ liên quan theo ngày</p></div><div className="business-legend"><span><i className="legend-question" />Bám nguồn</span><span><i className="legend-session" />Liên quan</span><span><i className="legend-threshold" />Ngưỡng {percent(data.verifier_threshold)}</span></div></div>
           <QualityChart points={data.quality_trend} threshold={data.verifier_threshold} onSelect={(point) => showDetail(`Chất lượng ngày ${fullDate(point.date)}`, `Ngưỡng verifier: ${percent(data.verifier_threshold)}`, [{ label: "Bám nguồn", value: percent(point.faithfulness) }, { label: "Liên quan", value: percent(point.relevancy) }])} />
         </section>
       </div>
 
       <section className="business-panel business-coverage-panel">
-        <div className="business-panel-head"><div><h3>Độ phủ tài liệu theo dự án</h3><p>Metadata xác định ô liên quan; ô sẵn sàng chỉ hiện khi tài liệu đã duyệt, ingest xong và project_id khớp để AI truy xuất</p></div><div className="business-coverage-actions"><div className="business-coverage-legend"><span><i className="coverage-ready" />Sẵn sàng</span><span><i className="coverage-pending_review" />Chờ duyệt</span><span><i className="coverage-unavailable" />Chưa sẵn sàng</span><span><i className="coverage-missing" />Chưa có</span></div><button className="btn btn-sm btn-outline business-reclassify-button" type="button" onClick={() => setReclassificationOpen(true)}><RefreshIcon size={15} />Phân loại lại bằng AI</button></div></div>
-        {data.document_coverage.length === 0 ? <div className="business-empty">Chưa có dữ liệu dự án.</div> : <div className="business-coverage-table"><div className="business-coverage-head"><span>Dự án</span>{Object.values(CATEGORY_LABELS).map((label) => <span key={label}>{label}</span>)}</div>{data.document_coverage.map((project) => <div className="business-coverage-row" key={project.project_id}><strong>{project.name}</strong>{Object.keys(CATEGORY_LABELS).map((category) => { const state = project.categories[category] ?? "missing"; const stateLabel = COVERAGE_STATE_LABELS[state]; return <Link key={category} to={`/documents?coverage_scope=${encodeURIComponent(project.project_id)}&category=${category}`} className={`coverage-cell coverage-${state}`} title={`${CATEGORY_LABELS[category]}: ${stateLabel}`} aria-label={`${CATEGORY_LABELS[category]} của ${project.name}: ${stateLabel}`}><i /></Link>; })}</div>)}</div>}
+        <div className="business-panel-head"><div><h2>Độ phủ tài liệu theo dự án</h2><p>Một ô chỉ sẵn sàng khi tài liệu đã duyệt, xử lý xong và gắn đúng dự án để AI truy xuất.</p></div><button className="btn btn-outline" type="button" onClick={() => setReclassificationOpen(true)}>Phân loại lại bằng AI</button></div>
+        {data.document_coverage.length === 0 ? <div className="panel-empty">Chưa có dữ liệu dự án.</div> : <div className="data-table-wrap"><table className="data-table coverage-table">
+          <thead><tr><th scope="col">Dự án</th>{Object.values(CATEGORY_LABELS).map((label) => <th scope="col" key={label}>{label}</th>)}</tr></thead>
+          <tbody>{data.document_coverage.map((project) => (
+            <tr key={project.project_id}>
+              <th scope="row">{project.name}</th>
+              {Object.keys(CATEGORY_LABELS).map((category) => {
+                const state = project.categories[category] ?? "missing";
+                return (
+                  <td key={category}>
+                    <Link
+                      to={`/documents?coverage_scope=${encodeURIComponent(project.project_id)}&category=${category}`}
+                      className={`coverage-cell coverage-${state}`}
+                      aria-label={`${CATEGORY_LABELS[category]} của ${project.name}: ${COVERAGE_STATE_LABELS[state]}`}
+                    >
+                      <i />{COVERAGE_STATE_LABELS[state]}
+                    </Link>
+                  </td>
+                );
+              })}
+            </tr>
+          ))}</tbody>
+        </table></div>}
       </section>
 
-      {detail && <aside className="business-detail-drawer" aria-live="polite"><div><div><p>Chi tiết dashboard</p><h3>{detail.title}</h3><span>{detail.subtitle}</span></div><button type="button" onClick={() => setDetail(null)} aria-label="Đóng chi tiết"><XIcon size={16} /></button></div><dl>{detail.rows.map((row) => <div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}</dl></aside>}
+      {detail && <aside className="detail-drawer" aria-live="polite"><div><div><h3>{detail.title}</h3><span>{detail.subtitle}</span></div><button type="button" onClick={() => setDetail(null)} aria-label="Đóng chi tiết"><XIcon size={16} /></button></div><dl>{detail.rows.map((row) => <div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}</dl></aside>}
 
       <LegacyReclassificationModal
         open={reclassificationOpen}
@@ -710,7 +666,7 @@ export function AdminHome() {
         onApplied={() => setRefreshKey((value) => value + 1)}
       />
 
-      <p className="business-footnote">Nguồn: dữ liệu MySQL của SalesMate, gom ngày theo {data.period.timezone}. Dashboard không hiển thị doanh thu, hợp đồng hay tỷ lệ chốt vì hệ thống chưa lưu các dữ liệu này.</p>
+      <p className="page-note">Nguồn: dữ liệu MySQL của hệ thống, gom ngày theo {data.period.timezone}. Dashboard không hiển thị doanh thu, hợp đồng hay tỷ lệ chốt vì hệ thống chưa lưu các dữ liệu này.</p>
     </div>
   );
 }

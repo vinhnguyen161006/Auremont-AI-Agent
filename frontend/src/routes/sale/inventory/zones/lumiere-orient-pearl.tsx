@@ -44,23 +44,23 @@ const PALMA_RENDER_PHOTOS: ImageTab[] = [
 // project data (developer, overview, location_sides...) read earlier — not invented.
 function LumiereOrientPearlSpotlight() {
   return (
-    <section className="zone-spotlight">
-      <h3 className="zone-spotlight-title">Phân khu Lumière Orient Pearl</h3>
-      <p className="zone-spotlight-subtitle">Kiến trúc lấy cảm hứng từ tàu lá cọ soi bóng mặt nước</p>
+    <section className="section-block">
+      <h2 className="section-title">Phân khu Lumière Orient Pearl</h2>
+      <p className="section-sub">Kiến trúc lấy cảm hứng từ tàu lá cọ soi bóng mặt nước</p>
 
-      <div className="zone-spotlight-grid">
-        <div className="zone-spotlight-text">
-          <p className="page-sub" style={{ maxWidth: "none" }}>
-            <strong className="zone-spotlight-lead">Lumière Orient Pearl</strong> là phân khu căn hộ do{" "}
+      <div className="split">
+        <div className="prose">
+          <p>
+            <strong>Lumière Orient Pearl</strong> là phân khu căn hộ do{" "}
             <strong>Masterise Homes</strong> phát triển tại Vinhomes Ocean Park. <strong>The Palma</strong> là dự án
             căn hộ đầu tiên ra mắt tại đây, thiết kế lấy cảm hứng từ sự riêng tư và tĩnh tại, kiến trúc gợi hình tàu
             lá cọ soi bóng trên mặt nước.
           </p>
-          <p className="page-sub" style={{ maxWidth: "none" }}>
+          <p>
             Phân khu The Palma gồm <strong>02 tòa</strong> căn hộ (~1.140 căn), cao <strong>30 tầng</strong>, tầng
             tiện ích riêng tại tầng 1 và tầng 13, với 2 tòa:
           </p>
-          <ul className="zone-spotlight-list">
+          <ul className="prose-list">
             <li>
               <strong>The Palma 1:</strong> tòa tháp thứ nhất, tầng 2 - 30.
             </li>
@@ -68,15 +68,13 @@ function LumiereOrientPearlSpotlight() {
               <strong>The Palma 2:</strong> tòa tháp thứ hai, tầng 2 - 30.
             </li>
           </ul>
-          <p className="page-sub" style={{ maxWidth: "none" }}>
+          <p>
             Căn hộ tại The Palma có diện tích từ khoảng <strong>28,6 - 93,9m²</strong> với đa dạng loại hình Studio,
             1PN, 1PN+, 2PN, 2PN+, 3PN, Duplex, Penthouse, giá bán từ khoảng <strong>3 tỷ đồng</strong>, dự kiến bàn
             giao Quý 3/2027.
           </p>
         </div>
-        <div className="zone-spotlight-media">
-          <img src="/lumiere-orient-pearl-bg-1.jpg" alt="Lumière Orient Pearl" />
-        </div>
+        <img className="split-image" src="/lumiere-orient-pearl-bg-1.jpg" alt="Lumière Orient Pearl" />
       </div>
     </section>
   );

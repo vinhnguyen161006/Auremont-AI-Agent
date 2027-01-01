@@ -309,7 +309,7 @@ export function ChatWidget() {
             <div className="chat-widget-head-actions">
               {!isSale && sessionId && messages.length > 0 && (
                 <button
-                  className="chat-widget-clear"
+                  className="icon-btn icon-btn--danger"
                   type="button"
                   onClick={clearCustomerHistory}
                   disabled={clearingHistory || loading}
@@ -319,7 +319,7 @@ export function ChatWidget() {
                   {clearingHistory ? <LoaderIcon size={15} className="icon-spin" /> : <TrashIcon size={15} />}
                 </button>
               )}
-              <button className="chat-widget-close" type="button" onClick={() => setOpen(false)} aria-label="Đóng">
+              <button className="icon-btn" type="button" onClick={() => setOpen(false)} aria-label="Đóng">
                 <XIcon size={16} />
               </button>
             </div>
@@ -332,14 +332,15 @@ export function ChatWidget() {
                 autoFocus
                 type="text"
                 placeholder="Tên của bạn (có thể bỏ trống)"
+                aria-label="Tên của bạn"
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
               />
               <div className="chat-widget-name-actions">
-                <button type="submit" className="btn btn-primary chat-widget-name-submit">
+                <button type="submit" className="btn btn-primary btn-sm">
                   Gửi câu hỏi
                 </button>
-                <button type="button" className="chat-widget-name-skip" onClick={() => confirmName()}>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => confirmName()}>
                   Bỏ qua
                 </button>
               </div>
@@ -352,7 +353,7 @@ export function ChatWidget() {
                   ? "Đang kết nối chuyên viên tư vấn cho bạn."
                   : "Bạn đang chat trực tiếp với chuyên viên tư vấn."}
               </p>
-              <Link to={fullChatHref} className="btn btn-primary chat-widget-name-submit">
+              <Link to={fullChatHref} className="btn btn-primary btn-sm">
                 Mở trợ lý đầy đủ để tiếp tục
               </Link>
             </div>
@@ -362,7 +363,7 @@ export function ChatWidget() {
                 <div className="chat-widget-suggestions">
                   {suggestions.map((s) => (
                     <button key={s} type="button" className="chat-widget-suggestion" onClick={() => sendMessage(s)}>
-                      "{s}"
+                      {s}
                     </button>
                   ))}
                 </div>
@@ -392,7 +393,7 @@ export function ChatWidget() {
                         <div key={m.id} className="chat-widget-hitl">
                           <AlertTriangleIcon size={20} />
                           <p>Câu trả lời này có thông tin giá/cam kết, cần xác nhận trước khi gửi khách.</p>
-                          <Link to={fullChatHref} className="btn btn-primary chat-widget-name-submit">
+                          <Link to={fullChatHref} className="btn btn-primary btn-sm">
                             Mở chat đầy đủ để xác nhận
                           </Link>
                         </div>
@@ -450,7 +451,8 @@ export function ChatWidget() {
               <form className="chat-widget-input" onSubmit={handleSubmit}>
                 <input
                   type="text"
-                  placeholder="Đặt câu hỏi cho Auremont AI..."
+                  placeholder="Đặt câu hỏi..."
+                  aria-label="Câu hỏi cho Auremont"
                   maxLength={2000}
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
@@ -477,7 +479,7 @@ export function ChatWidget() {
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? "Đóng trợ lý AI" : "Mở trợ lý AI"}
       >
-        {open ? <XIcon size={22} /> : <AuremontAvatar size={68} emotion="greeting" variant="face" />}
+        {open ? <XIcon size={22} /> : <AuremontAvatar size={60} emotion="greeting" variant="face" />}
       </button>
 
       {gate && (

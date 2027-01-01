@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import { Route, Routes, useNavigate } from "react-router-dom";
+import { Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { api } from "../../api/client";
 import type { ChatSessionResponse } from "../../types";
 import { ChatWindow } from "./ChatWindow";
 import { SessionList } from "./SessionList";
 import { ChatSuggestions } from "./ChatSuggestions";
+import { ChatIcon } from "../../components/Icons";
 import { AuremontAvatar } from "../../components/AuremontAvatar";
 import { useAuth } from "../../hooks/useAuth";
 
@@ -15,6 +16,10 @@ export function SalePage() {
   const navigate = useNavigate();
   const [sessions, setSessions] = useState<ChatSessionResponse[]>([]);
   const [loading, setLoading] = useState(true);
+  const [listOpen, setListOpen] = useState(false);
+  const { pathname } = useLocation();
+
+  useEffect(() => setListOpen(false), [pathname]);
 
   const reload = useCallback(() => {
     api
@@ -39,17 +44,24 @@ export function SalePage() {
 
   return (
     <div className="chat-shell">
-      <SessionList sessions={sessions} loading={loading} onChange={setSessions} />
+      {listOpen && (
+        <button type="button" className="drawer-scrim" aria-label="Đóng danh sách đoạn chat" onClick={() => setListOpen(false)} />
+      )}
+      <SessionList sessions={sessions} loading={loading} onChange={setSessions} open={listOpen} />
       <Routes>
-        <Route path="sessions/:sessionId" element={<ChatWindow onSessionsChange={reload} />} />
+        <Route path="sessions/:sessionId" element={<ChatWindow onSessionsChange={reload} onOpenList={() => setListOpen(true)} />} />
         <Route
           path="*"
           element={
             <div className="chat-page">
+              <button className="btn btn-outline btn-sm chat-list-open" type="button" onClick={() => setListOpen(true)}>
+                <ChatIcon size={15} />
+                Các đoạn chat
+              </button>
               <div className="chat-messages">
                 <div className="chat-messages-inner">
                   <div className="chat-landing">
-                    <AuremontAvatar size={64} emotion="greeting" className="chat-landing-mascot" />
+                    <AuremontAvatar size={56} emotion="greeting" className="chat-landing-mascot" />
                     <h2 className="chat-empty-title">Hỏi Auremont bằng câu nói của bạn</h2>
                     <p className="chat-empty-text">
                       Chào {username ?? "bạn"}, mô tả điều cần tra cứu (bảng giá, mặt bằng, chính sách bán hàng).

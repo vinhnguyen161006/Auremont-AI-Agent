@@ -1,5 +1,5 @@
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
-import { EyeIcon, EyeOffIcon, UserIcon, XIcon } from "../Icons";
+import { EyeIcon, EyeOffIcon, XIcon } from "../Icons";
 import { adminDashboardApi } from "../../api/adminDashboard";
 import type { SaleStatus } from "../../types/admin";
 
@@ -102,26 +102,20 @@ export function CreateSaleAccountModal({ isOpen, onClose, onCreated }: CreateSal
 
   return (
     <div
-      className="admin-modal-backdrop"
+      className="modal-backdrop"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) close();
       }}
     >
-      <section className="sale-account-dialog" role="dialog" aria-modal="true" aria-labelledby={titleId}>
-        <header className="sale-account-dialog-head">
-          <div className="sale-account-dialog-title">
-            <span><UserIcon size={20} /></span>
-            <div>
-              <small>Sales account</small>
-              <h2 id={titleId}>Tạo tài khoản Sale</h2>
-            </div>
-          </div>
-          <button type="button" className="sale-account-close" onClick={close} disabled={submitting} aria-label="Đóng">
+      <section className="modal" role="dialog" aria-modal="true" aria-labelledby={titleId}>
+        <header className="modal-head">
+          <h2 id={titleId}>Tạo tài khoản Sale</h2>
+          <button type="button" className="icon-btn" onClick={close} disabled={submitting} aria-label="Đóng">
             <XIcon size={18} />
           </button>
         </header>
 
-        <form className="sale-account-form" onSubmit={(event) => void submit(event)}>
+        <form className="modal-form" onSubmit={(event) => void submit(event)}>
           <p className="sale-account-intro">
             Tài khoản được gán cố định vai trò Sale. Mật khẩu chỉ dùng để tạo thông tin đăng nhập và không được hiển thị lại.
           </p>
@@ -213,7 +207,7 @@ export function CreateSaleAccountModal({ isOpen, onClose, onCreated }: CreateSal
             </span>
           </label>
 
-          <footer className="sale-account-dialog-actions">
+          <footer className="modal-foot">
             <button type="button" className="btn btn-outline" onClick={close} disabled={submitting}>Hủy</button>
             <button type="submit" className="btn btn-primary" disabled={submitting}>
               {submitting ? "Đang tạo..." : "Tạo tài khoản"}

@@ -1,5 +1,4 @@
 import type { LeadDetail } from "../../types";
-import { BuildingHomeIcon, TargetIcon, UsersIcon } from "../../components/Icons";
 import { plainAiText } from "../../utils/plainAiText";
 
 /** A short brief pinned above the transcript: what the AI already learned before handing
@@ -9,15 +8,15 @@ import { plainAiText } from "../../utils/plainAiText";
 export function LeadContextCard({ lead }: { lead: LeadDetail | null }) {
   if (!lead) return null;
 
-  const facts: { icon: React.ReactNode; label: string; value: string }[] = [];
+  const facts: { label: string; value: string }[] = [];
   if (lead.budgets.length > 0) {
-    facts.push({ icon: <TargetIcon size={14} />, label: "Ngân sách", value: lead.budgets.join(", ") });
+    facts.push({ label: "Ngân sách", value: lead.budgets.join(", ") });
   }
   if (lead.unit_types.length > 0) {
-    facts.push({ icon: <BuildingHomeIcon size={14} />, label: "Loại căn", value: lead.unit_types.join(", ") });
+    facts.push({ label: "Loại căn", value: lead.unit_types.join(", ") });
   }
   if (lead.projects.length > 0) {
-    facts.push({ icon: <BuildingHomeIcon size={14} />, label: "Quan tâm", value: lead.projects.join(", ") });
+    facts.push({ label: "Quan tâm", value: lead.projects.join(", ") });
   }
 
   // Nothing learned yet and nothing the model volunteered — a card saying "we know nothing"
@@ -27,15 +26,13 @@ export function LeadContextCard({ lead }: { lead: LeadDetail | null }) {
   return (
     <div className="lead-context-card">
       <div className="lead-context-head">
-        <UsersIcon size={14} />
-        <span>AI đã tìm hiểu được</span>
+        AI đã tìm hiểu được
       </div>
 
       {facts.length > 0 && (
         <div className="lead-context-facts">
           {facts.map((fact) => (
             <div className="lead-context-fact" key={fact.label}>
-              {fact.icon}
               <span className="lead-context-fact-label">{fact.label}</span>
               <strong>{fact.value}</strong>
             </div>

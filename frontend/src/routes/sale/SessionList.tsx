@@ -2,7 +2,7 @@ import { useMemo, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Link, useMatch, useNavigate } from "react-router-dom";
 import { api } from "../../api/client";
 import type { ChatSessionResponse } from "../../types";
-import { ArrowLeftIcon, ChatIcon, PlusIcon, SearchIcon, TrashIcon } from "../../components/Icons";
+import { PlusIcon, SearchIcon, TrashIcon } from "../../components/Icons";
 import { parseServerDate } from "../../utils/datetime";
 
 function formatDate(iso: string): string {
@@ -16,10 +16,12 @@ interface Props {
   sessions: ChatSessionResponse[];
   loading: boolean;
   onChange: (next: ChatSessionResponse[]) => void;
+  /** Only matters on narrow screens, where the list is a drawer. */
+  open: boolean;
 }
 
 // Sidebar: "new conversation" button + the list of past conversations.
-export function SessionList({ sessions, loading, onChange }: Props) {
+export function SessionList({ sessions, loading, onChange, open }: Props) {
   // This component sits outside <Route path="sessions/:sessionId">, so useParams()
   // would always be undefined here — use useMatch to read sessionId directly from
   // the current URL instead.
@@ -89,17 +91,9 @@ export function SessionList({ sessions, loading, onChange }: Props) {
   };
 
   return (
-    <aside className="chat-sidebar">
+    <aside className={`chat-sidebar ${open ? "chat-sidebar--open" : ""}`} aria-label="Các đoạn chat">
       <div className="chat-sidebar-head">
-        <Link to="/" className="chat-sidebar-home-link">
-          <ArrowLeftIcon size={14} />
-          Về trang chủ
-        </Link>
-
-        <div className="chat-sidebar-brand">
-          <ChatIcon size={18} />
-          Đoạn chat
-        </div>
+        <h1 className="chat-sidebar-title">Các đoạn chat</h1>
 
         {naming ? (
           <form className="chat-new-form" onSubmit={(e) => void submitNewSession(e)}>
@@ -107,21 +101,22 @@ export function SessionList({ sessions, loading, onChange }: Props) {
               autoFocus
               className="chat-new-form-input"
               placeholder="Tên khách hàng (có thể bỏ trống)"
+              aria-label="Tên khách hàng"
               value={customerName}
               onChange={(e) => setCustomerName(e.target.value)}
               onKeyDown={handleNameKeyDown}
             />
             <div className="chat-new-form-actions">
-              <button type="submit" className="btn btn-primary chat-new-form-submit">
+              <button type="submit" className="btn btn-primary btn-sm">
                 Bắt đầu
               </button>
-              <button type="button" className="chat-new-form-cancel" onClick={closeNaming}>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={closeNaming}>
                 Huỷ
               </button>
             </div>
           </form>
         ) : (
-          <button onClick={() => setNaming(true)} className="chat-new-btn" type="button">
+          <button onClick={() => setNaming(true)} className="btn btn-outline chat-new-btn" type="button">
             <PlusIcon size={17} />
             Cuộc trò chuyện mới
           </button>
@@ -133,6 +128,7 @@ export function SessionList({ sessions, loading, onChange }: Props) {
             value={historyQuery}
             onChange={(e) => setHistoryQuery(e.target.value)}
             placeholder="Tìm trong lịch sử"
+            aria-label="Tìm trong lịch sử"
           />
         </div>
       </div>

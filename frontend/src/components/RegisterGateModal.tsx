@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import { api } from "../api/client";
 import { customerApi } from "../api/customerChat";
 import { clearVisitorSession } from "../hooks/useVisitorToken";
@@ -122,30 +123,49 @@ export function RegisterGateModal({ gate, sessionId, visitorToken, onClose, onAu
     }
   };
 
-  return (
-    <div className="gate-modal-backdrop" onMouseDown={onClose}>
-      <div className="gate-modal" onMouseDown={(e) => e.stopPropagation()}>
-        <button className="gate-modal-close" type="button" onClick={onClose} aria-label="Đóng">
-          <XIcon size={18} />
-        </button>
+  // Portalled: the chat widget opens this from inside its own stacking context.
+  return createPortal(
+    <div
+      className="modal-backdrop"
+      onMouseDown={(e) => {
+        e.stopPropagation();
+        onClose();
+      }}
+    >
+      <div
+        className="modal gate-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="gate-modal-title"
+        onMouseDown={(e) => e.stopPropagation()}
+      >
+        <div className="modal-head">
+          <div>
+            <h2 id="gate-modal-title">{copy.title}</h2>
+            <p>{copy.body}</p>
+          </div>
+          <button className="icon-btn" type="button" onClick={onClose} aria-label="Đóng">
+            <XIcon size={18} />
+          </button>
+        </div>
 
-        <h2 className="gate-modal-title">{copy.title}</h2>
-        <p className="gate-modal-desc">{copy.body}</p>
-
-        <div className="gate-modal-tabs">
+        <div className="modal-body">
+        <div className="tabs">
           <button
             type="button"
-            className={`gate-modal-tab ${mode === "register" ? "gate-modal-tab--active" : ""}`}
+            className="tab"
+            aria-pressed={mode === "register"}
             onClick={() => setMode("register")}
           >
             Đăng ký
           </button>
           <button
             type="button"
-            className={`gate-modal-tab ${mode === "login" ? "gate-modal-tab--active" : ""}`}
+            className="tab"
+            aria-pressed={mode === "login"}
             onClick={() => setMode("login")}
           >
-            Đã có tài khoản? Đăng nhập
+            Đăng nhập
           </button>
         </div>
 
@@ -225,7 +245,6 @@ export function RegisterGateModal({ gate, sessionId, visitorToken, onClose, onAu
                 type="button"
                 className="login-eye"
                 onClick={() => setShowPwd((v) => !v)}
-                tabIndex={-1}
                 aria-label={showPwd ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
               >
                 {showPwd ? <EyeOffIcon size={16} /> : <EyeIcon size={16} />}
@@ -234,7 +253,7 @@ export function RegisterGateModal({ gate, sessionId, visitorToken, onClose, onAu
             {mode === "register" && <span className="field-hint">Tối thiểu 8 ký tự.</span>}
           </div>
 
-          {error && <div className="login-error">{error}</div>}
+          {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
           <button type="submit" className="btn btn-primary login-submit" disabled={!canSubmit}>
             {loading ? (
@@ -243,13 +262,15 @@ export function RegisterGateModal({ gate, sessionId, visitorToken, onClose, onAu
                 Đang xử lý...
               </>
             ) : mode === "register" ? (
-              "Đăng ký & tiếp tục trò chuyện"
+              "Đăng ký và tiếp tục trò chuyện"
             ) : (
               "Đăng nhập"
             )}
           </button>
         </form>
+        </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

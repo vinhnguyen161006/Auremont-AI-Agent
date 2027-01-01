@@ -2,6 +2,8 @@
 // the single 1866-line CategoryDetailPage; extracting them lets each zone live in
 // its own file without duplicating the layout primitives.
 import { Fragment, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowLeftIcon, ChevronLeftIcon, ChevronRightIcon } from "../../../components/Icons";
 import { fetchProjectDetail, type ProjectFullDetail } from "../../../api/projects";
 
 export interface ImageTab {
@@ -19,27 +21,47 @@ export interface MapPin {
   color?: string;
 }
 
-export function IntroCarousel({ images }: { images: string[] }) {
+/** Browsable photos. Nothing moves on its own: the visitor pages through. */
+export function PhotoViewer({ images, alt, wide = false }: { images: string[]; alt: string; wide?: boolean }) {
   const [active, setActive] = useState(0);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setActive((i) => (i + 1) % images.length);
-    }, 3500);
-    return () => clearInterval(timer);
-  }, [images.length]);
+  const step = (offset: number) => setActive((index) => (index + offset + images.length) % images.length);
 
   return (
-    <div className="intro-carousel">
-      {images.map((src, i) => (
-        <img
-          key={src}
-          src={src}
-          alt=""
-          className={`intro-carousel-slide ${i === active ? "intro-carousel-slide--active" : ""}`}
-        />
-      ))}
+    <div className={`photo-viewer ${wide ? "photo-viewer--wide" : ""}`}>
+      <img src={images[active]} alt={alt} />
+      {images.length > 1 && (
+        <div className="photo-viewer-nav">
+          <button type="button" onClick={() => step(-1)} aria-label="Ảnh trước"><ChevronLeftIcon size={18} /></button>
+          <span aria-live="polite">{active + 1} / {images.length}</span>
+          <button type="button" onClick={() => step(1)} aria-label="Ảnh sau"><ChevronRightIcon size={18} /></button>
+        </div>
+      )}
     </div>
+  );
+}
+
+/** Title, tagline and lead photo at the top of every catalogue page. */
+export function CatalogueHeader({
+  title,
+  tagline,
+  back,
+  images,
+}: {
+  title: string;
+  tagline?: string | null;
+  back: { to: string; label: string };
+  images: string[];
+}) {
+  return (
+    <header className="catalogue-head">
+      <Link to={back.to} className="detail-back">
+        <ArrowLeftIcon size={15} />
+        {back.label}
+      </Link>
+      <h1 className="catalogue-title">{title}</h1>
+      {tagline && <p className="catalogue-tagline">{tagline}</p>}
+      {images.length > 0 && <PhotoViewer key={images[0]} images={images} alt={title} wide />}
+    </header>
   );
 }
 
@@ -50,7 +72,8 @@ export function FloorPlanTabs({
   tabs,
   compact = false,
 }: {
-  title: string;
+  /** Left out when the surrounding section already carries the heading. */
+  title?: string;
   tabs: ImageTab[];
   /** true = cap the image height, for location/rendering images that are
    * unusually wide or tall, to avoid taking up too much vertical space
@@ -60,25 +83,27 @@ export function FloorPlanTabs({
   const [active, setActive] = useState(0);
 
   return (
-    <section className="floor-plan-tabs">
-      <h3 className="floor-plan-tabs-title">{title}</h3>
-      <div className="floor-plan-tabs-nav">
+    <section className="section-block">
+      {title && <h2 className="section-title">{title}</h2>}
+      <div className="tabs" role="tablist" aria-label={title ?? "Mặt bằng"}>
         {tabs.map((t, i) => (
           <button
             key={t.label}
             type="button"
-            className={`floor-plan-tab ${active === i ? "floor-plan-tab--active" : ""}`}
+            role="tab"
+            aria-selected={active === i}
+            className="tab"
             onClick={() => setActive(i)}
           >
             {t.label}
           </button>
         ))}
       </div>
-      <div className="floor-plan-tabs-body">
+      <div className="plan-sheet">
         <img
           src={tabs[active].src}
           alt={`Mặt bằng ${tabs[active].label}`}
-          className={compact ? "floor-plan-tabs-img floor-plan-tabs-img--compact" : "floor-plan-tabs-img"}
+          className={compact ? "plan-sheet-compact" : undefined}
         />
       </div>
     </section>
@@ -94,21 +119,22 @@ export function SidebarLayoutTabs({ title, tabs }: { title: string; tabs: ImageT
 
   return (
     <section className="section-block">
-      <h3 className="pricing-card-title">{title}</h3>
+      <h2 className="section-title">{title}</h2>
       <div className="layout-sidebar">
         <div className="layout-sidebar-nav">
           {tabs.map((t, i) => (
             <button
               key={i}
               type="button"
-              className={`layout-sidebar-tab ${active === i ? "layout-sidebar-tab--active" : ""}`}
+              aria-pressed={active === i}
+              className={`layout-sidebar-tab ${active === i ? "is-active" : ""}`}
               onClick={() => setActive(i)}
             >
               {t.label}
             </button>
           ))}
         </div>
-        <div className="layout-sidebar-body">
+        <div className="plan-sheet">
           <img src={tabs[active].src} alt={tabs[active].label} />
         </div>
       </div>
@@ -121,7 +147,7 @@ export function SidebarLayoutTabs({ title, tabs }: { title: string; tabs: ImageT
 export function LayoutGallery({ title, layouts }: { title: string; layouts: ImageTab[] }) {
   return (
     <section className="section-block">
-      <h3 className="pricing-card-title">{title}</h3>
+      <h2 className="section-title">{title}</h2>
       <div className="layout-gallery">
         {layouts.map((l, i) => (
           <div key={i} className="layout-gallery-card">
@@ -156,32 +182,42 @@ export function PriceTable({ projectId }: { projectId: string }) {
   const showSubZoneGroups = subZones.length > 1;
 
   return (
-    <section className="price-table-brown">
-      <h3 className="price-table-brown-title">Bảng giá {detail.name}</h3>
-      <p className="price-table-brown-note">
-        Bảng giá {detail.name} dưới đây chỉ là <strong>khoảng giá Min - Max</strong> được chủ đầu tư công bố để Quý
-        khách hàng cân đối đưa ra quyết định đặt chỗ. Giá bán chi tiết từng căn hộ sẽ phụ thuộc vào vị trí tòa,
-        khoảng tầng, hướng ban công, thời điểm ra hàng và sẽ chỉ được công bố tại thời điểm ra mắt chính thức dự án.
+    <section className="section-block">
+      <h2 className="section-title">Bảng giá {detail.name}</h2>
+      <p className="prose">
+        Đây là <strong>khoảng giá thấp nhất và cao nhất</strong> do chủ đầu tư công bố để Quý khách cân đối trước khi
+        đặt chỗ. Giá từng căn phụ thuộc vào vị trí tòa, khoảng tầng, hướng ban công và thời điểm ra hàng, và chỉ được
+        công bố khi dự án ra mắt chính thức.
       </p>
-      <div className="price-table-brown-wrap">
-        <div className="price-table-brown-row price-table-brown-row--head">
-          <span>Loại hình</span>
-          <span>Diện tích</span>
-          <span>Giá bán</span>
-        </div>
-        {detail.pricing.map((p, i) => {
-          const startsNewGroup = showSubZoneGroups && p.subZone && detail.pricing[i - 1]?.subZone !== p.subZone;
-          return (
-            <Fragment key={`${p.subZone ?? ""}-${p.apartmentType}-${i}`}>
-              {startsNewGroup && <div className="price-table-brown-subzone">{p.subZone}</div>}
-              <div className="price-table-brown-row">
-                <span>{p.apartmentType}</span>
-                <span>{p.sizeRange}</span>
-                <span>{p.priceRange}</span>
-              </div>
-            </Fragment>
-          );
-        })}
+      <div className="data-table-wrap price-table">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Loại hình</th>
+              <th scope="col">Diện tích</th>
+              <th scope="col">Giá bán</th>
+            </tr>
+          </thead>
+          <tbody>
+            {detail.pricing.map((p, i) => {
+              const startsNewGroup = showSubZoneGroups && p.subZone && detail.pricing[i - 1]?.subZone !== p.subZone;
+              return (
+                <Fragment key={`${p.subZone ?? ""}-${p.apartmentType}-${i}`}>
+                  {startsNewGroup && (
+                    <tr className="price-table-group">
+                      <th scope="colgroup" colSpan={3}>{p.subZone}</th>
+                    </tr>
+                  )}
+                  <tr>
+                    <th scope="row">{p.apartmentType}</th>
+                    <td>{p.sizeRange}</td>
+                    <td>{p.priceRange}</td>
+                  </tr>
+                </Fragment>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
     </section>
   );
@@ -195,23 +231,15 @@ export function PinnedLocationMap({
   alt,
   pins,
   title,
-  variant = "plain",
 }: {
   image: string;
   alt: string;
   pins: MapPin[];
   title?: string;
-  /** "dark" for the dark-themed tower maps (Metropolitan/Paris), "banner" for
-   * the yellow villa master-plan banner, "plain" for a bare section block. */
-  variant?: "plain" | "dark" | "banner";
 }) {
-  const wrapperClass =
-    variant === "banner" ? "villa-map-banner" : `section-block ${variant === "dark" ? "location-map-section--dark" : ""}`;
-  const titleClass = variant === "banner" ? "villa-map-banner-title" : "location-map-title";
-
   return (
-    <section className={wrapperClass}>
-      {title && <h3 className={titleClass}>{title}</h3>}
+    <section className="section-block">
+      {title && <h2 className="section-title">{title}</h2>}
       <div className="location-map-wrap">
         <img src={image} alt={alt} className="location-map-img" />
         {pins.map((loc) => (
@@ -223,6 +251,17 @@ export function PinnedLocationMap({
           </div>
         ))}
       </div>
+      {/* Phones show numbered dots only, because the name labels would cover each other. */}
+      <ul className="location-legend">
+        {pins.map((loc) => (
+          <li key={loc.name}>
+            <span className="location-pin-dot" style={loc.color ? { background: loc.color } : undefined}>
+              {loc.number}
+            </span>
+            {loc.name}
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -239,16 +278,12 @@ export function SoloImage({ src, alt }: { src: string; alt: string }) {
   );
 }
 
-// Dark banner marking the start of a new zone/sub-zone (reuses the dark theme
-// already built for MetropolitanSpotlight) — placed at the TOP of each sub-zone
-// or shop-row block so users can tell zones apart while scrolling, without
-// re-theming the content below (which keeps its light background, avoiding a
-// full re-theme of FloorPlanTabs/PriceTable etc. for a dark background).
+// Opens each sub-zone or shop-row block so readers can tell zones apart while scrolling.
 export function ZoneHeaderBanner({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
-    <div className="zone-spotlight--dark zone-header-banner">
-      <h3 className="zone-spotlight-title zone-spotlight-title--light">{title}</h3>
-      {subtitle && <p className="zone-spotlight-subtitle zone-spotlight-subtitle--light">{subtitle}</p>}
+    <div className="zone-heading">
+      <h2 className="section-title">{title}</h2>
+      {subtitle && <p className="section-sub">{subtitle}</p>}
     </div>
   );
 }
@@ -260,15 +295,10 @@ export function ZoneHeaderBanner({ title, subtitle }: { title: string; subtitle?
 export function TowerSpotlight({
   projectId,
   image,
-  oval = true,
   hideImage = false,
 }: {
   projectId: string;
   image: string;
-  /** false = plain rounded-corner rectangular image, smaller than the oval —
-   * used when a separate location/rendering image block already follows right
-   * below (e.g. Ngọc Trai), where an oval would look redundant. */
-  oval?: boolean;
   /** true = hide the image block on the right, showing only the intro text. */
   hideImage?: boolean;
 }) {
@@ -283,25 +313,12 @@ export function TowerSpotlight({
   if (!detail) return null;
 
   return (
-    <section
-      className={
-        hideImage ? "zone-spotlight-grid zone-spotlight-grid--solo section-block" : "zone-spotlight-grid section-block"
-      }
-    >
-      <div className="intro-text">
-        <h3 className="intro-title">
-          <span className="intro-title-bar" />
-          Tiểu khu {detail.name}
-        </h3>
-        <p className="page-sub" style={{ maxWidth: "none" }}>
-          {detail.description}
-        </p>
+    <section className={hideImage ? "section-block" : "split section-block"}>
+      <div className="prose">
+        <h2 className="section-title">Tiểu khu {detail.name}</h2>
+        <p>{detail.description}</p>
       </div>
-      {!hideImage && (
-        <div className={oval ? "zone-spotlight-media" : "zone-spotlight-media zone-spotlight-media--rect"}>
-          <img src={image} alt={detail.name} />
-        </div>
-      )}
+      {!hideImage && <img className="split-image" src={image} alt={detail.name} />}
     </section>
   );
 }
@@ -321,21 +338,19 @@ export function AmenityPhotoBanner({
   fit?: "cover" | "contain";
 }) {
   return (
-    <section className="amenity-banner">
-      <div className="amenity-banner-head">
-        <h3 className="amenity-banner-title">{title}</h3>
+    <section className="section-block">
+      <h2 className="section-title">{title}</h2>
+      <div className="prose">
         {paragraphs.map((p, i) => (
-          <p key={i} className="amenity-banner-text">
-            {p}
-          </p>
+          <p key={i}>{p}</p>
         ))}
       </div>
-      <div className="amenity-banner-grid">
+      <div className="amenity-grid">
         {photos.map((p) => (
-          <div key={p.label} className={`amenity-banner-card ${fit === "contain" ? "amenity-banner-card--contain" : ""}`}>
-            <img src={p.src} alt={p.label} />
-            <p>{p.label}</p>
-          </div>
+          <figure key={p.label} className={fit === "contain" ? "amenity-photo amenity-photo--contain" : "amenity-photo"}>
+            <img src={p.src} alt={p.label} loading="lazy" />
+            <figcaption>{p.label}</figcaption>
+          </figure>
         ))}
       </div>
     </section>

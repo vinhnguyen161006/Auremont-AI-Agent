@@ -18,7 +18,7 @@ export function GroupCard({ group, projectsById }: Props) {
 
   const media = cover
     ? { backgroundImage: `url(${cover})`, backgroundSize: "cover", backgroundPosition: "center" }
-    : { background: "var(--grad-primary)" };
+    : { background: "var(--bg-3)" };
 
   const priceLine = withData
     .map((p) => p.priceFrom)

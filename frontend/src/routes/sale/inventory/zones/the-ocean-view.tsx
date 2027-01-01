@@ -18,22 +18,22 @@ import { PROJECT_IMAGES_BASE_URL } from "../../../../config";
 // approach as MetropolitanSpotlight.
 function OceanViewSpotlight() {
   return (
-    <section className="zone-spotlight">
-      <h3 className="zone-spotlight-title zone-spotlight-title--amber">Phân khu The Ocean View</h3>
-      <p className="zone-spotlight-subtitle">Thiên đường nghỉ dưỡng sinh thái</p>
+    <section className="section-block">
+      <h2 className="section-title">Phân khu The Ocean View</h2>
+      <p className="section-sub">Thiên đường nghỉ dưỡng sinh thái</p>
 
-      <div className="zone-spotlight-grid">
-        <div className="zone-spotlight-text">
-          <p className="page-sub" style={{ maxWidth: "none" }}>
-            <strong className="zone-spotlight-lead">The Ocean View</strong> Vinhomes Ocean Park là phân khu chung cư
+      <div className="split">
+        <div className="prose">
+          <p>
+            <strong>The Ocean View</strong> Vinhomes Ocean Park là phân khu chung cư
             được mở bán tiếp theo phân khu The Sapphire. Được quy hoạch theo mô hình "Nghỉ dưỡng sinh thái đẳng cấp"
             giữa biển xanh khoáng đạt, The Ocean View là nơi mà cư dân có thể thư thái tận hưởng sự tiện nghi của
             thiên đường tiện ích, sự trong lành của "ốc đảo xanh" và sự yên tĩnh ngay tại một Đại đô thị sôi động.
           </p>
-          <p className="page-sub" style={{ maxWidth: "none" }}>
+          <p>
             The Ocean View bao gồm <strong>3 tiểu khu</strong> với tổng số <strong>12 tòa</strong> căn hộ, đó là:
           </p>
-          <ul className="zone-spotlight-list">
+          <ul className="prose-list">
             <li>
               <strong>The Zenpark:</strong> 4 tòa căn hộ cao cấp phong cách Nhật Bản, đánh số từ R1.01 đến R1.05.
             </li>
@@ -46,12 +46,10 @@ function OceanViewSpotlight() {
             </li>
           </ul>
         </div>
-        <div className="zone-spotlight-media">
-          <img
+        <img className="split-image"
             src={`${PROJECT_IMAGES_BASE_URL}/the-ocean-view/the-ocean-view.jpg`}
             alt="Phân khu The Ocean View"
           />
-        </div>
       </div>
     </section>
   );

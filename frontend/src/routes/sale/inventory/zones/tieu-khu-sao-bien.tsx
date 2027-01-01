@@ -27,17 +27,16 @@ export function SaoBienZone() {
       <TowerSpotlight
         projectId="sao-bien"
         image={`${PROJECT_IMAGES_BASE_URL}/sao-bien/phoi-canh-sao-bien-vinhomes-ocean-park.jpg`}
-        oval={false}
         hideImage
       />
       <FloorPlanTabs title="Vị trí & Phối cảnh Sao Biển" tabs={SAO_BIEN_LOCATION_TABS} compact />
-      <div className="intro-text" style={{ marginBottom: 20 }}>
-        <p className="page-sub" style={{ maxWidth: "none" }}>
+      <div className="prose">
+        <p>
           <strong>Tiểu khu Sao Biển</strong> bao gồm các loại biệt thự đơn lập, biệt thự song lập, biệt
           thự liền kề và nhà phố shophouse, ôm trọn hồ điều hòa trung tâm 25ha và biển hồ nước mặn 6,1ha
           của Vinhomes Ocean Park.
         </p>
-        <ul className="zone-spotlight-list">
+        <ul className="prose-list">
           {SAO_BIEN_UNIT_TYPES.map((u) => (
             <li key={u.label}>
               <strong>{u.label}:</strong> diện tích {u.size}; xây dựng {u.storeys}.

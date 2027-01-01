@@ -13,7 +13,7 @@ export function Footer() {
     <footer className="site-footer">
       <div className="container site-footer-grid">
         <div className="site-footer-brand">
-          <div className="site-footer-logo">
+          <div className="brand">
             <AuremontLogoIcon size={30} />
             <span>Auremont</span>
           </div>

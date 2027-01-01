@@ -21,28 +21,27 @@ export function SwaggerConsoleModal({ open, onClose }: SwaggerConsoleModalProps)
   const url = `${API_SERVER_URL}/${mode}`;
 
   return (
-    <div className="admin-modal-backdrop" role="presentation" onMouseDown={onClose}>
+    <div className="modal-backdrop" role="presentation" onMouseDown={onClose}>
       <section
-        className="swagger-console"
+        className="modal modal--full"
         role="dialog"
         aria-modal="true"
-        aria-label="FastAPI console"
+        aria-label="Tài liệu API"
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <header className="swagger-console-head">
+        <header className="modal-head">
           <div>
-            <span className="admin-eyebrow">FastAPI embedded console</span>
-            <h2>API Documentation</h2>
+            <h2>Tài liệu API</h2>
           </div>
-          <div className="swagger-console-actions">
-            <div className="admin-segmented">
+          <div className="modal-head-actions">
+            <div className="segmented">
               <button type="button" className={mode === "docs" ? "is-active" : ""} onClick={() => setMode("docs")}>Swagger</button>
               <button type="button" className={mode === "redoc" ? "is-active" : ""} onClick={() => setMode("redoc")}>ReDoc</button>
             </div>
             <a className="btn btn-sm btn-outline" href={url} target="_blank" rel="noreferrer">
               <ExternalLinkIcon size={14} /> Mở tab mới
             </a>
-            <button className="admin-icon-button" type="button" onClick={onClose} aria-label="Đóng console">
+            <button className="icon-btn" type="button" onClick={onClose} aria-label="Đóng console">
               <XIcon size={19} />
             </button>
           </div>
