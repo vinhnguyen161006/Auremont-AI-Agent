@@ -1,0 +1,155 @@
+/* Auremont tokens: the single source for colour, type, spacing, radius and depth.
+   Warm ivory and ink neutrals with one bronze accent, in a light and a dark theme. */
+:root {
+  --font-ui: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  /* Editorial serif for headlines only — has the Vietnamese subset, so diacritics render in-face. */
+  --font-serif: 'Cormorant Garamond', 'Iowan Old Style', 'Times New Roman', serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+
+  --ink-rgb: 22, 19, 15;
+  --ivory-rgb: 246, 241, 231;
+  --accent-rgb: 169, 135, 79;
+  --accent-light-rgb: 226, 205, 160;
+
+  --bg: #0d0c0a;
+  --bg-1: var(--bg);
+  --bg-2: #15130f;
+  --bg-3: #1e1b16;
+  --bg-glass: rgba(var(--ivory-rgb), 0.04);
+  --bg-glass-h: rgba(var(--ivory-rgb), 0.08);
+  --border: rgba(var(--ivory-rgb), 0.10);
+  --border-h: rgba(var(--ivory-rgb), 0.18);
+
+  --text-1: #f6f1e7;
+  --text-2: #cfc6b6;
+  --text-3: #8f877a;
+
+  --accent: #a9874f;
+  --accent-2: #6f5229;
+  --accent-bright: #d4b47c;
+  --accent-light: #e2cda0;
+  --accent-soft: rgba(var(--accent-rgb), 0.14);
+  --accent-softer: rgba(var(--accent-rgb), 0.08);
+  /* Secondary series colour for charts/legends only: a cream far from the accent in lightness. */
+  --teal: #e0d0b2;
+  --cyan: var(--teal);
+  /* Status colours share the warm half of the wheel with the accent: olive, ochre, clay, brick. */
+  --emerald-rgb: 127, 138, 71;
+  --amber-rgb: 201, 147, 58;
+  --clay-rgb: 208, 122, 60;
+  --rose-rgb: 203, 95, 67;
+  --emerald: rgb(var(--emerald-rgb));
+  --sage: var(--emerald);
+  --amber: rgb(var(--amber-rgb));
+  --clay: rgb(var(--clay-rgb));
+  --rose: rgb(var(--rose-rgb));
+
+  /* Fill behind white text: dark enough for 4.5:1 in both themes. */
+  --accent-fill: #8a6a38;
+  --accent-fill-h: #775a2e;
+
+  /* Chat-only background — separate from --bg (used app-wide) because --bg and --bg-2 (the
+     bot bubble) already contrast enough against each other in dark mode, but in light mode
+     they're too close for the white bubble to read as sitting "on" the page rather than
+     blending into it. */
+  --chat-bg: var(--bg);
+
+  /* Only things that float above the page (menus, dialogs, drawers) cast a shadow. */
+  --shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.3);
+
+  /* Vertical rhythm between content blocks. Zone pages stack 20+ blocks in a
+     row, so a shared scale keeps the page breathing instead of each block
+     inventing its own margin. */
+  --space-block: 64px;
+  --space-block-sm: 44px;
+  --space-inner: 28px;
+
+  /* Four radii only: panel, control group, control, chip. */
+  --radius-lg: 12px;
+  --radius: 8px;
+  --radius-sm: 6px;
+  --radius-xs: 4px;
+
+  /* Type scale. 11px is the floor, and only for metadata. */
+  --fs-2xs: 0.6875rem;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.8125rem;
+  --fs-base: 0.875rem;
+  --fs-md: 0.9375rem;
+  --fs-lg: 1rem;
+  --fs-xl: 1.125rem;
+  --fs-2xl: 1.25rem;
+  --fs-3xl: 1.5rem;
+  --fs-4xl: 1.875rem;
+  --fs-5xl: 2.375rem;
+  --fs-6xl: 3rem;
+  --fs-7xl: 3.75rem;
+
+  /* One control height for buttons, inputs and selects that share a row. */
+  --control: 36px;
+  --control-sm: 30px;
+  --control-lg: 44px;
+
+  --nav-h: 64px;
+  --sidebar-w: 248px;
+  --gutter: 32px;
+
+  --z-nav: 100;
+  --z-dropdown: 200;
+  --z-drawer: 300;
+  --z-modal: 400;
+
+  /* Local names kept by the dashboard and news rules; same accent, same tint. */
+  --dash-gold: var(--accent);
+  --dash-gold-soft: var(--accent-soft);
+  --dash-navy: #1b1813;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 0.18s var(--ease);
+  --t-base: 0.3s var(--ease);
+  --t-slow: 0.6s var(--ease);
+}
+
+/* The desktop rhythm is too generous once the viewport narrows — scale the whole
+   scale down in one place rather than per-component. */
+@media (max-width: 800px) {
+  :root {
+    --gutter: 16px;
+    --space-block: 44px;
+    --space-block-sm: 28px;
+    --space-inner: 18px;
+  }
+}
+
+[data-theme="light"] {
+  --accent-rgb: 138, 103, 49;
+
+  --bg: #f7f4ee;
+  --bg-2: #fffdf9;
+  --bg-3: #efe9df;
+  --bg-glass: rgba(var(--ink-rgb), 0.03);
+  --bg-glass-h: rgba(var(--accent-rgb), 0.07);
+  --border: rgba(var(--ink-rgb), 0.10);
+  --border-h: rgba(var(--ink-rgb), 0.18);
+
+  --text-1: #16130f;
+  --text-2: #4f483d;
+  --text-3: #6f675a;
+
+  --accent: #8a6731;
+  --accent-2: #5e4521;
+  --accent-bright: #b08a4f;
+  --accent-light: #d9c39a;
+  --accent-soft: rgba(var(--accent-rgb), 0.12);
+  --accent-softer: rgba(var(--accent-rgb), 0.06);
+  --teal: #4a3826;
+  --emerald-rgb: 95, 106, 44;
+  --amber-rgb: 150, 96, 10;
+  --clay-rgb: 176, 78, 23;
+  --rose-rgb: 160, 58, 38;
+  --accent-fill: #8a6731;
+  --accent-fill-h: #775828;
+  --shadow: 0 16px 40px -12px rgba(var(--ink-rgb), 0.22), 0 2px 6px rgba(var(--ink-rgb), 0.06);
+  --chat-bg: #f1ece3;
+}

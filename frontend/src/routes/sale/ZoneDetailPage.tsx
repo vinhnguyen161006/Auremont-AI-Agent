@@ -8,7 +8,8 @@
 import { useEffect } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { findZone, zonesInCategory } from "./inventory/registry";
-import { ArrowLeftIcon, SearchIcon } from "../../components/Icons";
+import { CatalogueHeader } from "./inventory/shared";
+import { SearchIcon } from "../../components/Icons";
 
 export function ZoneDetailPage() {
   const { categorySlug, zoneSlug } = useParams();
@@ -59,9 +60,9 @@ export function ZoneDetailPage() {
           <div className="empty-state-icon">
             <SearchIcon size={26} />
           </div>
-          <p className="empty-state-title">Không tìm thấy phân khu này</p>
+          <h1 className="empty-state-title">Không tìm thấy phân khu này</h1>
           <p className="empty-state-text">Đường dẫn có thể không đúng.</p>
-          <Link to="/home" className="btn btn-primary" style={{ marginTop: 16 }}>
+          <Link to="/home" className="btn btn-primary">
             Về trang chủ
           </Link>
         </div>
@@ -73,32 +74,23 @@ export function ZoneDetailPage() {
 
   return (
     <div className="page inv-page">
-      <div className="detail-banner">
-        <div
-          className="detail-banner-slide detail-banner-slide--active"
-          style={{ backgroundImage: `url(${zone.cover})` }}
-        />
-        <div className="detail-banner-scrim" />
-        <div className="detail-banner-content">
-          <h1 className="detail-banner-title">{zone.name}</h1>
-          <p className="detail-banner-subtitle">{zone.tagline}</p>
-        </div>
-      </div>
-
-      <Link to={`/inventory/${zone.categorySlug}`} className="detail-back">
-        <ArrowLeftIcon size={15} />
-        Tất cả phân khu
-      </Link>
+      <CatalogueHeader
+        title={zone.name}
+        tagline={zone.tagline}
+        back={{ to: `/inventory/${zone.categorySlug}`, label: "Tất cả phân khu" }}
+        images={[zone.cover]}
+      />
 
       {/* Sibling zones stay one click away, so moving between phân khu doesn't
           require going back to the category page first. */}
       {siblings.length > 1 && (
-        <nav className="zone-switcher">
+        <nav className="tabs" aria-label="Các phân khu cùng loại">
           {siblings.map((s) => (
             <Link
               key={s.slug}
               to={`/inventory/${s.categorySlug}/${s.slug}`}
-              className={`zone-switcher-item ${s.slug === zone.slug ? "zone-switcher-item--active" : ""}`}
+              className="tab"
+              aria-current={s.slug === zone.slug ? "page" : undefined}
             >
               {s.name}
             </Link>

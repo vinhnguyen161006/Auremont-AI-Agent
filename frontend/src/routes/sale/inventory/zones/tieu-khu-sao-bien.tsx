@@ -14,10 +14,10 @@ const SAO_BIEN_LOCATION_TABS: ImageTab[] = [
 // Size/storey figures for Sao Biển villa types — sourced directly from pricing
 // in sao_bien.json, no invented figures.
 const SAO_BIEN_UNIT_TYPES = [
-  { label: "Biệt thự đơn lập", size: "148,5 – 368,6m²", storeys: "3 tầng nổi và 1 tum" },
-  { label: "Biệt thự song lập", size: "127,5 – 150m²", storeys: "3 tầng nổi và 1 tum" },
-  { label: "Biệt thự liền kề", size: "71,3 – 151,9m²", storeys: "4 tầng nổi và 1 tum" },
-  { label: "Nhà phố shophouse", size: "67,5 – 173m²", storeys: "4 tầng nổi và 1 tum" },
+  { label: "Biệt thự đơn lập", size: "148,5 - 368,6m²", storeys: "3 tầng nổi và 1 tum" },
+  { label: "Biệt thự song lập", size: "127,5 - 150m²", storeys: "3 tầng nổi và 1 tum" },
+  { label: "Biệt thự liền kề", size: "71,3 - 151,9m²", storeys: "4 tầng nổi và 1 tum" },
+  { label: "Nhà phố shophouse", size: "67,5 - 173m²", storeys: "4 tầng nổi và 1 tum" },
 ];
 
 export function SaoBienZone() {
@@ -27,17 +27,16 @@ export function SaoBienZone() {
       <TowerSpotlight
         projectId="sao-bien"
         image={`${PROJECT_IMAGES_BASE_URL}/sao-bien/phoi-canh-sao-bien-vinhomes-ocean-park.jpg`}
-        oval={false}
         hideImage
       />
       <FloorPlanTabs title="Vị trí & Phối cảnh Sao Biển" tabs={SAO_BIEN_LOCATION_TABS} compact />
-      <div className="intro-text" style={{ marginBottom: 20 }}>
-        <p className="page-sub" style={{ maxWidth: "none" }}>
+      <div className="prose">
+        <p>
           <strong>Tiểu khu Sao Biển</strong> bao gồm các loại biệt thự đơn lập, biệt thự song lập, biệt
           thự liền kề và nhà phố shophouse, ôm trọn hồ điều hòa trung tâm 25ha và biển hồ nước mặn 6,1ha
           của Vinhomes Ocean Park.
         </p>
-        <ul className="zone-spotlight-list">
+        <ul className="prose-list">
           {SAO_BIEN_UNIT_TYPES.map((u) => (
             <li key={u.label}>
               <strong>{u.label}:</strong> diện tích {u.size}; xây dựng {u.storeys}.

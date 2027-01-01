@@ -46,16 +46,13 @@ export function HitlCard({ message, onConfirmed }: HitlCardProps) {
         <AlertIcon size={16} />
         <span className="hitl-title">Cảnh báo thông tin cam kết</span>
 
-        {/* Confirmation stays mandatory (spec §5.2d) — this is the same gate as before,
-            just as a corner icon instead of a full-width button. Copying still only
-            happens through it, never straight from the card body. */}
+        {/* Confirmation stays mandatory (spec §5.2d): copying only happens through this gate,
+            never straight from the card body. */}
         <button
           onClick={confirm}
           disabled={confirming || confirmed}
-          className={`hitl-copy-btn ${confirmed ? "hitl-copy-btn--done" : ""}`}
+          className={`btn btn-sm ${confirmed ? "btn-outline" : "btn-primary"}`}
           type="button"
-          title={confirmed ? "Đã xác nhận & copy" : "Xác nhận & copy gửi khách"}
-          aria-label={confirmed ? "Đã xác nhận và copy" : "Xác nhận và copy gửi khách"}
         >
           {confirming ? (
             <LoaderIcon size={15} className="icon-spin" />
@@ -64,11 +61,12 @@ export function HitlCard({ message, onConfirmed }: HitlCardProps) {
           ) : (
             <CopyIcon size={15} />
           )}
+          {confirmed ? "Đã xác nhận" : "Xác nhận và sao chép"}
         </button>
       </div>
 
       <div className="hitl-body">
-        <MessageContent content={message.content} />
+        <MessageContent content={message.content} fromAi />
       </div>
 
       {message.citations && message.citations.length > 0 && (
@@ -80,15 +78,10 @@ export function HitlCard({ message, onConfirmed }: HitlCardProps) {
         <PropertyListingCarousel listings={message.listings} />
       )}
 
-      {/* Only the confirmed state gets a line of its own — before confirming, the copy
-          icon in the header is the whole affordance and needs no caption. */}
-      {confirmed && (
-        <div className="hitl-actions">
-          <span className="hitl-confirmed">
-            <CheckIcon size={14} />
-            {copied ? "Đã xác nhận & copy vào clipboard" : "Đã xác nhận"}
-          </span>
-        </div>
+      {copied && (
+        <p className="hitl-confirmed" role="status">
+          Đã sao chép câu trả lời, bạn có thể dán gửi khách.
+        </p>
       )}
     </div>
   );

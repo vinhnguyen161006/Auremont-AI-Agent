@@ -15,10 +15,10 @@ const NGOC_TRAI_LOCATION_TABS: ImageTab[] = [
 // Size/storey figures for Ngọc Trai villa types — sourced directly from pricing
 // in ngoc_trai.json (size_min_sqm/size_max_sqm/storeys), no invented figures.
 const NGOC_TRAI_UNIT_TYPES = [
-  { label: "Biệt thự đơn lập", size: "227,5 – 347,5m²", storeys: "3 tầng nổi và 1 tum" },
-  { label: "Biệt thự song lập", size: "135 – 338m²", storeys: "3 tầng nổi và 1 tum" },
+  { label: "Biệt thự đơn lập", size: "227,5 - 347,5m²", storeys: "3 tầng nổi và 1 tum" },
+  { label: "Biệt thự song lập", size: "135 - 338m²", storeys: "3 tầng nổi và 1 tum" },
   { label: "Biệt thự liền kề", size: "70,8 - 121m²", storeys: "4 tầng nổi và 1 tum" },
-  { label: "Nhà phố shophouse", size: "67,2 – 102m²", storeys: "4 tầng nổi và 1 tum" },
+  { label: "Nhà phố shophouse", size: "67,2 - 102m²", storeys: "4 tầng nổi và 1 tum" },
 ];
 
 // Exterior rendering images for each Ngọc Trai villa type — a dedicated section
@@ -51,11 +51,10 @@ export function NgocTraiZone() {
       <TowerSpotlight
         projectId="ngoc-trai"
         image={`${PROJECT_IMAGES_BASE_URL}/ngoc-trai/vinhomes-ocean-park-ngoc-trai.jpg`}
-        oval={false}
         hideImage
       />
       <FloorPlanTabs title="Vị trí & Phối cảnh Ngọc Trai" tabs={NGOC_TRAI_LOCATION_TABS} compact />
-      <p className="page-sub" style={{ maxWidth: "none", marginTop: 16 }}>
+      <p className="prose section-block">
         <em>
           Lưu ý: Vinhomes Ocean Park là dự án có quy mô lớn, chính vì vậy các hình ảnh và bản vẽ về Mặt
           bằng chia lô chi tiết có độ phân giải và dung lượng file rất lớn. Vì vậy, quý khách hàng muốn
@@ -63,20 +62,20 @@ export function NgocTraiZone() {
           hàng sớm nhất.
         </em>
       </p>
-      <section className="section-block zone-spotlight-media-solo">
+      <section className="section-block plan-sheet">
         <img
           src={`${PROJECT_IMAGES_BASE_URL}/ngoc-trai/tien-ich-ngoc-trai.jpg`}
           alt="Tiện ích Tiểu khu Ngọc Trai"
         />
       </section>
-      <div className="intro-text" style={{ marginBottom: 20 }}>
-        <p className="page-sub" style={{ maxWidth: "none" }}>
+      <div className="prose">
+        <p>
           <strong>Tiểu khu Ngọc Trai</strong> bao gồm các loại biệt thự đơn lập, biệt thự song lập, biệt
           thự liền kề và nhà phố thương mại shophouse. Dãy phố kinh doanh shophouse được bố trí tại mặt
           trục đường chính rộng 52m của cả dự án Vinhomes Ocean Park, trong khi các loại hình đơn lập, song
           lập và liền kề nằm các vị trí riêng tư bên trong.
         </p>
-        <ul className="zone-spotlight-list">
+        <ul className="prose-list">
           {NGOC_TRAI_UNIT_TYPES.map((u) => (
             <li key={u.label}>
               <strong>{u.label}:</strong> diện tích {u.size}; xây dựng {u.storeys}.

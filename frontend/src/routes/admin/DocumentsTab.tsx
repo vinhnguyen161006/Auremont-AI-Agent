@@ -10,17 +10,14 @@ import type {
   ProjectResponse,
 } from "../../types";
 import { parseServerDate } from "../../utils/datetime";
+import { DOCUMENT_CATEGORIES } from "../../utils/documentCategory";
 import {
   AlertIcon,
   CheckIcon,
-  DocumentIcon,
-  InboxIcon,
   LoaderIcon,
   RefreshIcon,
-  ShieldCheckIcon,
   TrashIcon,
   UploadIcon,
-  WorkflowIcon,
   XIcon,
 } from "../../components/Icons";
 
@@ -38,7 +35,7 @@ const STATUS_LABEL: Record<
     badge: "badge-success",
   },
   failed: { text: "Thất bại", badge: "badge-danger" },
-  blocked: { text: "Đã chặn — cần kiểm tra", badge: "badge-danger" },
+  blocked: { text: "Đã chặn: cần kiểm tra", badge: "badge-danger" },
 };
 
 function documentStatusLabel(document: DocumentResponse): { text: string; badge: string } {
@@ -47,7 +44,7 @@ function documentStatusLabel(document: DocumentResponse): { text: string; badge:
       return { text: "Trùng tài liệu", badge: "badge-warning" };
     }
     if (document.block_reason === "prompt_injection") {
-      return { text: "Đã chặn — nghi ngờ chỉ thị AI", badge: "badge-danger" };
+      return { text: "Đã chặn: nghi ngờ chỉ thị AI", badge: "badge-danger" };
     }
     return STATUS_LABEL.blocked;
   }
@@ -59,24 +56,6 @@ function documentStatusLabel(document: DocumentResponse): { text: string; badge:
   }
   return STATUS_LABEL[document.status] ?? { text: document.status, badge: "badge-muted" };
 }
-
-// Shown in the per-row category picker. Ordered by how often an Admin actually corrects to
-// them, with "other" last — it is where the classifier puts anything it could not identify,
-// and the value a correction is normally moving away from.
-const CATEGORY_LABEL: { value: DocumentCategory; text: string }[] = [
-  { value: "sales_policy", text: "Chính sách bán hàng" },
-  { value: "price_list", text: "Bảng giá" },
-  { value: "payment_schedule", text: "Tiến độ thanh toán" },
-  { value: "floor_plan", text: "Mặt bằng" },
-  { value: "legal_document", text: "Tài liệu pháp lý" },
-  { value: "inventory_snapshot", text: "Bảng hàng / tồn kho" },
-  { value: "promotion", text: "Ưu đãi / khuyến mãi" },
-  { value: "subdivision_info", text: "Thông tin phân khu" },
-  { value: "building_info", text: "Thông tin tòa" },
-  { value: "contract_template", text: "Hợp đồng mẫu" },
-  { value: "internal_guide", text: "Tài liệu nội bộ" },
-  { value: "other", text: "Khác — chưa phân loại" },
-];
 
 const ALLOWED_EXTENSIONS = [".pdf", ".docx"];
 
@@ -313,74 +292,66 @@ export function DocumentsTab() {
   };
 
   return (
-    <div className="page admin-dashboard-page business-dashboard admin-workspace admin-documents-page">
+    <div className="page admin-documents-page">
       <AdminPageHeader
-        eyebrow="Knowledge operations"
-        title="Kho Tài liệu"
-        description="Tải PDF/DOCX, theo dõi trạng thái xử lý và quản trị nguồn tri thức được phép tham gia RAG."
+        title="Kho tài liệu"
+        description="Tải PDF/DOCX, theo dõi trạng thái xử lý và quản trị nguồn AI được phép dùng để trả lời."
         actions={
           <>
-            <Link className="btn btn-outline" to="/document-relations"><WorkflowIcon size={15} /> Quan hệ phiên bản</Link>
-            <Link className="btn btn-primary" to="/document-review"><ShieldCheckIcon size={15} /> Duyệt metadata</Link>
+            <Link className="btn btn-outline" to="/document-relations">Quan hệ phiên bản</Link>
+            <Link className="btn btn-primary" to="/document-review">Duyệt metadata</Link>
           </>
         }
       />
 
       {actionError && <div className="alert alert-danger">{actionError}</div>}
 
-      <div className="admin-metric-grid admin-workspace-metrics">
-        <AdminMetricCard label="Tổng tài liệu" value={scopedDocuments.length} hint="Trong phạm vi đang xem" icon={<DocumentIcon size={20} />} tooltip="Nhấn để hiển thị toàn bộ tài liệu trong bộ lọc dự án hiện tại." active={documentFilter === "all"} onClick={() => setDocumentFilter("all")} />
-        <AdminMetricCard label="Sẵn sàng cho AI" value={readyDocuments.length} hint="Đã duyệt và vector hóa" icon={<CheckIcon size={20} />} tone="success" tooltip="Chỉ gồm tài liệu hiện hành, đã duyệt metadata và xử lý thành công." active={documentFilter === "ready"} onClick={() => setDocumentFilter("ready")} />
-        <AdminMetricCard label="Chờ Admin duyệt" value={reviewDocuments.length} hint="Chưa chunk/embedding" icon={<ShieldCheckIcon size={20} />} tone="warning" tooltip="Tài liệu đang cách ly cho tới khi metadata được xác nhận." active={documentFilter === "review"} onClick={() => setDocumentFilter("review")} />
-        <AdminMetricCard label="Cần kiểm tra" value={attentionDocuments.length} hint="Lỗi, bị chặn hoặc cách ly" icon={<AlertIcon size={20} />} tone={attentionDocuments.length ? "danger" : "default"} tooltip="Các nguồn chưa thể tham gia trả lời và cần Admin xử lý." active={documentFilter === "attention"} onClick={() => setDocumentFilter("attention")} />
+      <div className="metrics">
+        <AdminMetricCard label="Tổng tài liệu" value={scopedDocuments.length} hint="Trong phạm vi đang xem" tooltip="Nhấn để hiển thị toàn bộ tài liệu trong bộ lọc dự án hiện tại." active={documentFilter === "all"} onClick={() => setDocumentFilter("all")} />
+        <AdminMetricCard label="Sẵn sàng cho AI" value={readyDocuments.length} hint="Đã duyệt và lập chỉ mục" tone="success" tooltip="Chỉ gồm tài liệu hiện hành, đã duyệt metadata và xử lý thành công." active={documentFilter === "ready"} onClick={() => setDocumentFilter("ready")} />
+        <AdminMetricCard label="Chờ Admin duyệt" value={reviewDocuments.length} hint="Chưa đưa vào chỉ mục" tone="warning" tooltip="Tài liệu đang cách ly cho tới khi metadata được xác nhận." active={documentFilter === "review"} onClick={() => setDocumentFilter("review")} />
+        <AdminMetricCard label="Cần kiểm tra" value={attentionDocuments.length} hint="Lỗi, bị chặn hoặc cách ly" tone={attentionDocuments.length ? "danger" : "default"} tooltip="Các nguồn chưa thể tham gia trả lời và cần Admin xử lý." active={documentFilter === "attention"} onClick={() => setDocumentFilter("attention")} />
       </div>
 
-      <section className="business-panel admin-ui-panel admin-upload-panel">
+      <section className="business-panel">
         <div className="business-panel-head">
-          <div><h3>Nạp tài liệu mới</h3><p>Chọn phạm vi, phân quyền rồi thả nhiều file vào hàng đợi xử lý.</p></div>
-          <button type="button" className="business-refresh" onClick={loadDocuments}><RefreshIcon size={15} /> Đồng bộ</button>
+          <div><h2>Nạp tài liệu mới</h2><p>Chọn phạm vi, phân quyền rồi thả nhiều file vào hàng đợi xử lý.</p></div>
+          <button type="button" className="btn btn-outline" onClick={loadDocuments}><RefreshIcon size={15} /> Đồng bộ</button>
         </div>
-      <div className="upload-project-row">
-        <label htmlFor="upload-project" className="upload-project-label">
+      <div className="form-grid">
+        <label>
           Dự án
+          <select value={projectId} onChange={(event) => setProjectId(event.target.value)}>
+            <option value="">Để AI nhận diện dự án</option>
+            {projects.map((project) => (
+              <option key={project.id} value={project.id}>
+                {project.name}
+              </option>
+            ))}
+          </select>
+          {!projectId && (
+            <small>
+              AI đối chiếu tên dự án trong tài liệu với danh mục hiện có. Nếu kết quả mơ hồ, tài liệu được
+              cách ly và chuyển sang trang Duyệt metadata.
+            </small>
+          )}
         </label>
-        <select
-          id="upload-project"
-          className="upload-project-select"
-          value={projectId}
-          onChange={(event) => setProjectId(event.target.value)}
-        >
-          <option value="">— Để AI nhận diện dự án —</option>
-          {projects.map((project) => (
-            <option key={project.id} value={project.id}>
-              {project.name}
-            </option>
-          ))}
-        </select>
-        {!projectId && (
-          <span className="upload-project-hint">
-            AI sẽ đối chiếu tên dự án/phân khu trong tài liệu với danh mục dự án hiện có. Nếu kết quả mơ hồ,
-            tài liệu được cách ly và chuyển sang trang Metadata để Admin xác nhận.
-          </span>
-        )}
 
-        <label htmlFor="upload-visibility" className="upload-project-label">
+        <label>
           Phân quyền
+          <select
+            value={uploadVisibility}
+            onChange={(event) => setUploadVisibility(event.target.value as DocumentVisibility)}
+          >
+            <option value="internal">Nội bộ (chỉ Sale/Admin)</option>
+            <option value="public">Công khai (khách xem được)</option>
+          </select>
+          <small>
+            {uploadVisibility === "internal"
+              ? "Chỉ Sale và Admin tra cứu được. Khách hỏi qua chat công khai sẽ không thấy."
+              : "Khách hỏi qua chat công khai cũng tra cứu được tài liệu này."}
+          </small>
         </label>
-        <select
-          id="upload-visibility"
-          className="upload-project-select"
-          value={uploadVisibility}
-          onChange={(event) => setUploadVisibility(event.target.value as DocumentVisibility)}
-        >
-          <option value="internal">Nội bộ — chỉ Sale/Admin</option>
-          <option value="public">Public — khách xem được</option>
-        </select>
-        <span className="upload-project-hint">
-          {uploadVisibility === "internal"
-            ? "Chỉ Sale và Admin tra cứu được tài liệu này. Khách hỏi qua chat công khai sẽ không thấy."
-            : "Khách hỏi qua chat công khai cũng tra cứu được tài liệu này."}
-        </span>
       </div>
 
       <div
@@ -397,7 +368,15 @@ export function DocumentsTab() {
           setDragActive(false);
           handleFiles(event.dataTransfer.files);
         }}
+        role="button"
+        tabIndex={0}
+        aria-label="Chọn tài liệu để tải lên"
         onClick={() => fileInputRef.current?.click()}
+        onKeyDown={(event) => {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          fileInputRef.current?.click();
+        }}
       >
         <input
           ref={fileInputRef}
@@ -429,7 +408,7 @@ export function DocumentsTab() {
         </p>
 
         <p className="upload-zone-hint">
-          hoặc bấm để chọn từ máy tính · hỗ trợ PDF và DOCX · chọn/thả được nhiều file cùng lúc
+          hoặc chọn từ máy tính. Nhận PDF và DOCX, nhiều file một lúc.
         </p>
       </div>
 
@@ -460,34 +439,28 @@ export function DocumentsTab() {
       )}
       </section>
 
-      <section className="business-panel admin-ui-panel admin-document-list-panel">
+      <section className="business-panel">
         <div className="business-panel-head">
-          <div><h3>Danh sách tài liệu</h3><p>
+          <div><h2>Danh sách tài liệu</h2><p>
           Sale tra cứu được toàn bộ nội dung trong file, không phụ thuộc loại tài liệu chọn ở đây. Loại tài liệu
           chỉ quyết định cách hệ thống cắt nội dung (bảng giá giữ nguyên hàng, văn bản luật cắt theo Điều/Khoản)
-          và cách đối chiếu mâu thuẫn. File gồm nhiều phần thì chọn phần chiếm chính, hoặc để &ldquo;Khác&rdquo;.
+          và cách đối chiếu mâu thuẫn. File gồm nhiều phần thì chọn phần chiếm chính, hoặc để "Khác".
           </p></div>
-          <span className="admin-count-badge">{filteredDocuments.length} tài liệu</span>
+          <span className="badge badge-muted">{filteredDocuments.length} tài liệu</span>
         </div>
 
-        {(searchParams.get("project_id") || coverageScope || categoryFilter) && <div className="document-filter-notice"><span>Đang xem tài liệu được chọn từ dashboard.</span><button type="button" onClick={() => setSearchParams({})}>Xóa bộ lọc</button></div>}
+        {(searchParams.get("project_id") || coverageScope || categoryFilter) && <div className="alert document-filter-notice"><span>Đang xem tài liệu được chọn từ dashboard.</span><button type="button" className="text-link" onClick={() => setSearchParams({})}>Xóa bộ lọc</button></div>}
 
         {filteredDocuments.length === 0 ? (
-          <div className="empty-state">
-            <div className="empty-state-icon">
-              <InboxIcon size={26} />
-            </div>
-            <p>Chưa có tài liệu nào được tải lên.</p>
-          </div>
+          <div className="panel-empty">Không có tài liệu nào trong phạm vi đang xem.</div>
         ) : (
           <div className="data-list">
             {filteredDocuments.map((document) => {
               const displayStatus = documentStatusLabel(document);
 
               return (
-                <div key={document.id} className="data-row">
-                  <div className="data-row-icon"><DocumentIcon size={18} /></div>
-                  <div style={{ flex: 1, minWidth: 0 }}>
+                <div key={document.id} className="data-row document-row">
+                  <div className="data-row-main">
                     {document.file_path ? (
                       <button
                         type="button"
@@ -512,7 +485,7 @@ export function DocumentsTab() {
                             <li key={`${finding.rule_id}-${finding.page ?? "document"}-${index}`}>
                               <span>
                                 {finding.description}
-                                {finding.page ? ` · Trang ${finding.page}` : ""}
+                                {finding.page ? `, trang ${finding.page}` : ""}
                               </span>
                               <q>{finding.excerpt}</q>
                             </li>
@@ -531,7 +504,7 @@ export function DocumentsTab() {
                       deliberately refuses category edits, so this is the only way to fix a
                       misclassified upload without deleting and re-uploading it. */}
                   <select
-                    className="doc-visibility-select"
+                    className="select-sm"
                     value={document.category}
                     aria-label="Loại tài liệu"
                     disabled={reclassifyingId !== null}
@@ -539,15 +512,15 @@ export function DocumentsTab() {
                       void changeCategory(document.id, event.target.value as DocumentCategory)
                     }
                   >
-                    {CATEGORY_LABEL.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.text}
+                    {DOCUMENT_CATEGORIES.map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
                       </option>
                     ))}
                   </select>
 
                   <select
-                    className="doc-visibility-select"
+                    className="select-sm"
                     value={document.visibility}
                     aria-label="Phân quyền tài liệu"
                     onChange={(event) =>
@@ -558,17 +531,17 @@ export function DocumentsTab() {
                     }
                   >
                     <option value="internal">Nội bộ</option>
-                    <option value="public">Public</option>
+                    <option value="public">Công khai</option>
                   </select>
 
                   <button
-                    className="btn btn-sm btn-danger"
+                    className="icon-btn icon-btn--danger"
                     type="button"
-                    aria-label="Xóa"
+                    aria-label={`Xóa ${document.title}`}
+                    title="Xóa tài liệu"
                     onClick={() => void removeDocument(document.id)}
                   >
-                    <TrashIcon size={14} />
-                    Xóa
+                    <TrashIcon size={16} />
                   </button>
                 </div>
               );

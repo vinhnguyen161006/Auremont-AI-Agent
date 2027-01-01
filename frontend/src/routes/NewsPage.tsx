@@ -4,10 +4,7 @@ import { Link } from "react-router-dom";
 import { fetchNews, type NewsArticle, type NewsTopic } from "../api/news";
 import {
   BuildingHomeIcon,
-  ClockIcon,
-  ExternalLinkIcon,
-  GlobeIcon,
-  PlusIcon,
+        PlusIcon,
   RefreshIcon,
   SearchIcon,
 } from "../components/Icons";
@@ -37,8 +34,7 @@ function ArticleImage({ article, featured = false }: { article: NewsArticle; fea
   if (!article.imageUrl || failed) {
     return (
       <div className={`news-image news-image--fallback ${featured ? "news-image--featured" : ""}`}>
-        <BuildingHomeIcon size={featured ? 54 : 38} />
-        <span>Tin đã kiểm duyệt</span>
+        <BuildingHomeIcon size={featured ? 40 : 28} />
       </div>
     );
   }
@@ -51,10 +47,9 @@ function ArticleImage({ article, featured = false }: { article: NewsArticle; fea
 
 function NewsMeta({ article }: { article: NewsArticle }) {
   return (
-    <div className="news-card-meta">
-      <span className="news-source"><GlobeIcon size={13} />Sale Auremont đăng</span>
-      <span><ClockIcon size={13} />{formatDate(article.publishedAt, article.fetchedAt)}</span>
-    </div>
+    <p className="news-card-meta">
+      {TOPIC_LABELS[article.topic]}, {formatDate(article.publishedAt, article.fetchedAt)}
+    </p>
   );
 }
 
@@ -64,15 +59,11 @@ function NewsCard({ article }: { article: NewsArticle }) {
       <ArticleImage article={article} />
       <div className="news-card-body">
         <NewsMeta article={article} />
-        <span className="news-topic">{TOPIC_LABELS[article.topic]}</span>
-        <h2>{article.title}</h2>
+        <h3>{article.title}</h3>
         {article.summary && <p>{article.summary}</p>}
         {article.projectNames.length > 0 && (
-          <div className="news-projects">
-            {article.projectNames.slice(0, 3).map((project) => <span key={project}>{project}</span>)}
-          </div>
+          <p className="news-projects">{article.projectNames.slice(0, 3).join(", ")}</p>
         )}
-        <span className="news-read-more">Đọc bài viết <ExternalLinkIcon size={14} /></span>
       </div>
     </Link>
   );
@@ -119,57 +110,75 @@ export function NewsPage() {
   const remaining = items.slice(1);
 
   return (
-    <main className="news-page">
-      <section className="news-hero">
+    <div className="page news-page">
+      <header className="page-head">
         <div>
-          <span className="news-eyebrow"><GlobeIcon size={15} /> Trung tâm tin tức Auremont</span>
-          <h1>Tin tức bất động sản<br /><em>đã được kiểm duyệt</em></h1>
-          <p>Cập nhật dự án Vinhomes, hạ tầng, chính sách và tiềm năng phát triển. Nội dung do đội ngũ Sale biên soạn và được Admin kiểm tra trước khi xuất bản.</p>
-          {isAuthenticated && (role === "sale" || role === "admin") && (
-            <Link className="news-manage-cta" to="/news-workspace"><PlusIcon size={16} />{role === "admin" ? "Mở hàng đợi duyệt" : "Đăng tin mới"}</Link>
-          )}
+          <h1 className="page-title">Tin tức</h1>
+          <p className="page-sub">
+            Dự án Vinhomes, hạ tầng, chính sách và tiềm năng phát triển. Đội ngũ Sale biên soạn, Admin kiểm tra trước khi
+            xuất bản.
+          </p>
         </div>
-        <div className="news-trust-card">
-          <span>QUY TRÌNH XÁC MINH</span>
-          <strong>Sale biên soạn · Admin phê duyệt</strong>
-          <p>Bản nháp và bài đang chờ duyệt không xuất hiện trên website.</p>
-        </div>
-      </section>
+        {isAuthenticated && (role === "sale" || role === "admin") && (
+          <div className="page-actions">
+            <Link className="btn btn-primary" to="/news-workspace">
+              <PlusIcon size={16} />
+              {role === "admin" ? "Mở hàng đợi duyệt" : "Đăng tin mới"}
+            </Link>
+          </div>
+        )}
+      </header>
 
       <section className="news-toolbar" aria-label="Bộ lọc tin tức">
-        <div className="news-topic-list">
+        <div className="tabs">
           {TOPICS.map((item) => (
-            <button type="button" key={item.value || "all"} className={topic === item.value ? "is-active" : ""} onClick={() => setTopic(item.value)}>{item.label}</button>
+            <button type="button" key={item.value || "all"} className="tab" aria-pressed={topic === item.value} onClick={() => setTopic(item.value)}>{item.label}</button>
           ))}
         </div>
         <form className="news-search" onSubmit={submitSearch}>
           <SearchIcon size={16} />
-          <input value={queryInput} onChange={(event) => setQueryInput(event.target.value)} placeholder="Tìm dự án, chủ đề…" aria-label="Tìm tin tức" />
-          <button type="submit">Tìm</button>
+          <input value={queryInput} onChange={(event) => setQueryInput(event.target.value)} placeholder="Tìm dự án, chủ đề..." aria-label="Tìm tin tức" />
+          <button className="btn btn-outline" type="submit">Tìm</button>
         </form>
       </section>
 
-      {error && <div className="news-state news-state--error"><p>{error}</p><button type="button" onClick={() => void load(0)}><RefreshIcon size={15} /> Thử lại</button></div>}
-      {loading && <div className="news-grid" aria-label="Đang tải tin tức">{Array.from({ length: 6 }).map((_, index) => <div className="news-skeleton" key={index} />)}</div>}
-      {!loading && !error && !featured && <div className="news-state"><GlobeIcon size={42} /><h2>Chưa có tin phù hợp</h2><p>Chưa có bài viết đã duyệt cho bộ lọc này.</p></div>}
+      {error && (
+        <div className="empty-state">
+          <p className="empty-state-text">{error}</p>
+          <button className="btn btn-outline" type="button" onClick={() => void load(0)}>
+            <RefreshIcon size={15} />
+            Thử lại
+          </button>
+        </div>
+      )}
+      {loading && <div className="news-grid" aria-label="Đang tải tin tức">{Array.from({ length: 6 }).map((_, index) => <div className="skeleton news-skeleton" key={index} />)}</div>}
+      {!loading && !error && !featured && (
+        <div className="empty-state">
+          <h2 className="empty-state-title">Chưa có tin phù hợp</h2>
+          <p className="empty-state-text">Chưa có bài viết đã duyệt cho bộ lọc này.</p>
+        </div>
+      )}
 
       {!loading && !error && featured && (
         <>
           <Link className="news-featured" to={`/news/${featured.id}`}>
             <ArticleImage article={featured} featured />
             <div className="news-featured-body">
-              <span className="news-featured-label">TIN MỚI NHẤT</span>
               <NewsMeta article={featured} />
               <h2>{featured.title}</h2>
               {featured.summary && <p>{featured.summary}</p>}
-              <span className="news-read-more">Đọc bài viết <ExternalLinkIcon size={15} /></span>
             </div>
           </Link>
-          <div className="news-section-heading"><div><span>MỚI CẬP NHẬT</span><h2>Các tin tức khác</h2></div><strong>{total} bản tin</strong></div>
+          {remaining.length > 0 && (
+            <div className="news-section-heading">
+              <h2>Các tin khác</h2>
+              <span>{total} bản tin</span>
+            </div>
+          )}
           <div className="news-grid">{remaining.map((article) => <NewsCard key={article.id} article={article} />)}</div>
-          {items.length < total && <button className="news-load-more" type="button" disabled={loadingMore} onClick={() => void load(items.length)}>{loadingMore ? "Đang tải…" : "Xem thêm tin tức"}</button>}
+          {items.length < total && <button className="btn btn-outline news-load-more" type="button" disabled={loadingMore} onClick={() => void load(items.length)}>{loadingMore ? "Đang tải..." : "Xem thêm tin tức"}</button>}
         </>
       )}
-    </main>
+    </div>
   );
 }

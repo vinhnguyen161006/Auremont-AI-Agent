@@ -95,12 +95,12 @@ export function CitationList({ citations, className, label }: Props) {
       ))}
 
       {preview && (
-        <div className="doc-preview-backdrop" onMouseDown={() => setPreview(null)}>
-          <div className="doc-preview-panel" onMouseDown={(e) => e.stopPropagation()}>
-            <div className="doc-preview-header">
+        <div className="modal-backdrop" onMouseDown={() => setPreview(null)}>
+          <div className="modal modal--full" onMouseDown={(e) => e.stopPropagation()}>
+            <div className="modal-head">
               <span className="doc-preview-title">{preview.title}</span>
               <a
-                className="doc-preview-action"
+                className="icon-btn"
                 href={preview.url}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -110,14 +110,14 @@ export function CitationList({ citations, className, label }: Props) {
               </a>
               <button
                 type="button"
-                className="doc-preview-action"
+                className="icon-btn"
                 onClick={() => setPreview(null)}
                 aria-label="Đóng"
               >
                 <XIcon size={16} />
               </button>
             </div>
-            <iframe className="doc-preview-iframe" src={preview.url} title={preview.title} />
+            <iframe className="swagger-frame" src={preview.url} title={preview.title} />
           </div>
         </div>
       )}

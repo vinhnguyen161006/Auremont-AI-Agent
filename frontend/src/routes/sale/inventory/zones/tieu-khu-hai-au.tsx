@@ -34,9 +34,9 @@ const HAI_AU_UNIT_PHOTOS: ImageTab[] = [
 // Size/storey figures for Hải Âu villa types — sourced directly from pricing in
 // hai_au.json, no invented figures.
 const HAI_AU_UNIT_TYPES = [
-  { label: "Biệt thự đơn lập", size: "141,47 – 417,52m²", storeys: "3 tầng nổi và 1 tum" },
-  { label: "Biệt thự song lập", size: "148 – 154,61m²", storeys: "3 tầng nổi và 1 tum" },
-  { label: "Biệt thự liền kề", size: "89,96 – 145m²", storeys: "4 tầng nổi và 1 tum" },
+  { label: "Biệt thự đơn lập", size: "141,47 - 417,52m²", storeys: "3 tầng nổi và 1 tum" },
+  { label: "Biệt thự song lập", size: "148 - 154,61m²", storeys: "3 tầng nổi và 1 tum" },
+  { label: "Biệt thự liền kề", size: "89,96 - 145m²", storeys: "4 tầng nổi và 1 tum" },
 ];
 
 export function HaiAuZone() {
@@ -46,11 +46,10 @@ export function HaiAuZone() {
       <TowerSpotlight
         projectId="hai-au"
         image={`${PROJECT_IMAGES_BASE_URL}/hai-au/vinhomes-ocean-park-hai-au.jpg`}
-        oval={false}
         hideImage
       />
       <FloorPlanTabs title="Vị trí & Phối cảnh Hải Âu" tabs={HAI_AU_LOCATION_TABS} compact />
-      <p className="page-sub" style={{ maxWidth: "none", marginTop: 16 }}>
+      <p className="prose section-block">
         <em>
           Lưu ý: Vinhomes Ocean Park là dự án có quy mô lớn, chính vì vậy các hình ảnh và bản vẽ về Mặt
           bằng chia lô chi tiết có độ phân giải và dung lượng file rất lớn. Vì vậy, quý khách hàng muốn
@@ -58,18 +57,18 @@ export function HaiAuZone() {
           hàng sớm nhất.
         </em>
       </p>
-      <section className="section-block zone-spotlight-media-solo">
+      <section className="section-block plan-sheet">
         <img
           src={`${PROJECT_IMAGES_BASE_URL}/hai-au/ho-dieu-hoa-bien-ho-1500x600.jpg`}
           alt="Cảnh quan Hồ điều hòa & Biển hồ Hải Âu"
         />
       </section>
-      <div className="intro-text" style={{ marginBottom: 20 }}>
-        <p className="page-sub" style={{ maxWidth: "none" }}>
+      <div className="prose">
+        <p>
           <strong>Tiểu khu Hải Âu</strong> bao gồm các loại biệt thự thương mại đơn lập, song lập và liền
           kề, được thiết kế theo hình cánh chim Hải Âu, sở hữu tầm nhìn ra hồ điều hòa và biển hồ nước mặn.
         </p>
-        <ul className="zone-spotlight-list">
+        <ul className="prose-list">
           {HAI_AU_UNIT_TYPES.map((u) => (
             <li key={u.label}>
               <strong>{u.label}:</strong> diện tích {u.size}; xây dựng {u.storeys}.

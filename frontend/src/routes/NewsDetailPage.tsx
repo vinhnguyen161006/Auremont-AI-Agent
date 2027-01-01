@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { fetchNewsArticle, type NewsArticle } from "../api/news";
-import { ClockIcon, GlobeIcon } from "../components/Icons";
+import { ArrowLeftIcon } from "../components/Icons";
 
 const TOPIC_LABELS: Record<string, string> = {
   official_update: "Thông tin chính thức",
@@ -36,26 +36,42 @@ export function NewsDetailPage() {
       .finally(() => setLoading(false));
   }, [articleId]);
 
-  if (loading) return <main className="news-detail-page"><div className="news-state">Đang tải bài viết…</div></main>;
-  if (error || !article) return <main className="news-detail-page"><div className="news-state news-state--error"><p>{error || "Không tìm thấy bài viết."}</p><Link to="/news">Quay lại Tin tức</Link></div></main>;
+  if (loading) {
+    return (
+      <div className="page">
+        <div className="empty-state">
+          <p className="empty-state-text">Đang tải bài viết...</p>
+        </div>
+      </div>
+    );
+  }
+  if (error || !article) {
+    return (
+      <div className="page">
+        <div className="empty-state">
+          <h1 className="empty-state-title">Không mở được bài viết</h1>
+          <p className="empty-state-text">{error || "Không tìm thấy bài viết."}</p>
+          <Link className="btn btn-outline" to="/news">Về trang Tin tức</Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <main className="news-detail-page">
-      <Link className="news-detail-back" to="/news">← Quay lại Tin tức</Link>
+    <div className="page news-detail-page">
+      <Link className="detail-back" to="/news"><ArrowLeftIcon size={15} /> Tin tức</Link>
       <article className="news-detail-article">
         <header>
-          <span className="news-topic">{TOPIC_LABELS[article.topic]}</span>
           <h1>{article.title}</h1>
-          <div className="news-card-meta">
-            <span className="news-source"><GlobeIcon size={14} />Sale Auremont đăng</span>
-            <span><ClockIcon size={14} />{formatDate(article.publishedAt, article.fetchedAt)}</span>
-          </div>
-          {article.projectNames.length > 0 && <div className="news-projects">{article.projectNames.map((project) => <span key={project}>{project}</span>)}</div>}
+          <p className="news-card-meta">
+            {TOPIC_LABELS[article.topic]}, {formatDate(article.publishedAt, article.fetchedAt)}, Sale Auremont đăng
+          </p>
+          {article.projectNames.length > 0 && <p className="news-projects">Dự án: {article.projectNames.join(", ")}</p>}
         </header>
         {article.imageUrl && <img className="news-detail-cover" src={article.imageUrl} alt="" />}
         {article.summary && <p className="news-detail-summary">{article.summary}</p>}
         <div className="news-detail-content">{article.content}</div>
       </article>
-    </main>
+    </div>
   );
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import type { AnswerImage } from "../../types";
-import { ChevronLeftIcon, ChevronRightIcon } from "../../components/Icons";
+import { ChevronLeftIcon, ChevronRightIcon, XIcon } from "../../components/Icons";
 import { useCarouselActiveIndex } from "../../hooks/useCarouselActiveIndex";
 
 interface Props {
@@ -114,6 +114,9 @@ export function AnswerImageStrip({ images }: Props) {
           // The click handler sits on the backdrop and the image stops propagation, so
           // clicking outside the photo closes it while clicking the photo itself does not.
           <div className="image-lightbox" onClick={() => setZoomed(null)} role="presentation">
+            <button type="button" className="lightbox-close" aria-label="Đóng ảnh">
+              <XIcon size={20} />
+            </button>
             <img src={zoomed.url} alt={zoomed.project_name} onClick={(e) => e.stopPropagation()} />
           </div>,
           document.body,

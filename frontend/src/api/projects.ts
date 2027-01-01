@@ -1,3 +1,4 @@
+import { plainAiText } from "../utils/plainAiText";
 import { api } from "./client";
 import { PROJECT_ID, type CategoryDetail, type CategorySummary } from "../types/project";
 
@@ -89,13 +90,13 @@ function toDetail(row: ApiCategoryDetail): CategoryDetail {
   return {
     slug: row.slug,
     name: row.name,
-    description: row.description,
+    description: row.description && plainAiText(row.description),
     coverImage: row.cover_image ?? undefined,
     types: row.types.map((t) => ({
       type: t.type,
       sizeRange: t.size_range,
       priceRange: t.price_range,
-      description: t.description ?? undefined,
+      description: t.description ? plainAiText(t.description) : undefined,
       storeys: t.storeys ?? undefined,
     })),
     amenities: row.amenities.map((a) => a.name),
@@ -132,7 +133,7 @@ export async function fetchProjectOverview(): Promise<ProjectOverview> {
   const row = await api.get<ApiProjectDetail>(`/projects/${PROJECT_ID}`);
   return {
     name: row.name,
-    description: row.description ?? "",
+    description: plainAiText(row.description ?? ""),
     highlights: row.highlights,
     gallery: row.gallery,
   };
@@ -216,7 +217,7 @@ function toPricingRow(row: ApiPricingRow): ProjectPricingRow {
   const sizeRange =
     row.size_min_sqm != null && row.size_max_sqm != null
       ? `${row.size_min_sqm} - ${row.size_max_sqm} m²`
-      : row.size_note ?? "—";
+      : row.size_note ?? "-";
   const priceRange =
     row.price_min != null && row.price_max != null
       ? `${billions(row.price_min)} - ${billions(row.price_max)}`
@@ -240,7 +241,7 @@ export async function fetchProjectDetail(projectId: string): Promise<ProjectFull
     id: row.id,
     name: row.name,
     location: row.location,
-    description: row.description,
+    description: row.description && plainAiText(row.description),
     type: row.type,
     priceFrom: row.price_from,
     coverImage: row.cover_image,

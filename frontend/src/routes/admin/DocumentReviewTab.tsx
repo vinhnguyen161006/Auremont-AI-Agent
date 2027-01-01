@@ -12,23 +12,9 @@ import type {
   LegalStatus,
   ProjectResponse,
 } from "../../types";
-import { AlertIcon, CheckIcon, DocumentIcon, ExternalLinkIcon, InboxIcon, LoaderIcon, RefreshIcon, ShieldCheckIcon } from "../../components/Icons";
+import { CheckIcon, ExternalLinkIcon, LoaderIcon, RefreshIcon } from "../../components/Icons";
+import { DOCUMENT_CATEGORIES, documentCategoryLabel } from "../../utils/documentCategory";
 import { getDocumentDisplayName } from "../../utils/documentDisplayName";
-
-const CATEGORIES: Array<[DocumentCategory, string]> = [
-  ["sales_policy", "Chính sách bán hàng"],
-  ["price_list", "Bảng giá"],
-  ["inventory_snapshot", "Giỏ hàng / tồn kho"],
-  ["subdivision_info", "Thông tin phân khu"],
-  ["building_info", "Thông tin tòa"],
-  ["floor_plan", "Mặt bằng"],
-  ["payment_schedule", "Tiến độ thanh toán"],
-  ["promotion", "Ưu đãi / khuyến mại"],
-  ["legal_document", "Tài liệu pháp lý"],
-  ["contract_template", "Hợp đồng / biểu mẫu"],
-  ["internal_guide", "Tài liệu nội bộ"],
-  ["other", "Khác"],
-];
 
 function asText(values: string[] | null): string {
   return values?.join(", ") ?? "";
@@ -271,65 +257,63 @@ export function DocumentReviewTab() {
   const saveDisabled = saving || pendingUnclassified || invalidDateRange || (selected?.review_status !== "pending" && !hasChanges);
 
   return (
-    <div className="page admin-dashboard-page business-dashboard admin-workspace admin-review-page">
+    <div className="page admin-review-page">
       <AdminPageHeader
-        eyebrow="Knowledge governance"
         title="Duyệt metadata"
-        description={<>Xác nhận phạm vi tài liệu trước khi hệ thống chunk, embedding, quét mâu thuẫn và cho phép AI sử dụng.</>}
+        description={<>Xác nhận phạm vi tài liệu trước khi hệ thống lập chỉ mục, quét mâu thuẫn và cho phép AI sử dụng.</>}
         actions={
           <>
-            <Link className="btn btn-outline" to="/documents"><DocumentIcon size={15} /> Kho tài liệu</Link>
-            <button className="business-refresh" type="button" disabled={loading} onClick={() => void load()}><RefreshIcon size={15} className={loading ? "is-spinning" : ""} /> Làm mới</button>
+            <Link className="btn btn-outline" to="/documents">Kho tài liệu</Link>
+            <button className="btn btn-outline" type="button" disabled={loading} onClick={() => void load()}><RefreshIcon size={15} className={loading ? "is-spinning" : ""} /> Làm mới</button>
           </>
         }
       />
 
-      {error && <div className="alert alert-danger" style={{ marginTop: 16 }}>{error}</div>}
+      {error && <div className="alert alert-danger">{error}</div>}
 
-      <div className="admin-metric-grid admin-workspace-metrics">
-        <AdminMetricCard label="Đang chờ duyệt" value={pendingDocuments.length} hint="Nguồn đang được cách ly" icon={<ShieldCheckIcon size={20} />} tone={pendingDocuments.length ? "warning" : "success"} tooltip="Nhấn để xem đúng hàng đợi chưa được đưa vào Qdrant." onClick={() => changeQueueFilter("pending")} active={queueFilter === "pending" && selected == null} />
-        <AdminMetricCard label="Chưa phân loại" value={unclassifiedDocuments.length} hint="Metadata loại Khác" icon={<AlertIcon size={20} />} tone={unclassifiedDocuments.length ? "danger" : "success"} tooltip="Tài liệu pending cần chọn loại nghiệp vụ trước khi duyệt." onClick={() => { changeQueueFilter("pending"); const target = unclassifiedDocuments[0]; if (target) select(target); }} active={selected?.review_status === "pending" && selected.category === "other"} />
-        <AdminMetricCard label="Độ tin cậy thấp" value={lowConfidenceDocuments.length} hint="Confidence dưới 75%" icon={<AlertIcon size={20} />} tone={lowConfidenceDocuments.length ? "warning" : "success"} tooltip="Tài liệu pending cần ưu tiên kiểm tra phạm vi dự án và loại tài liệu." onClick={() => { changeQueueFilter("pending"); const target = lowConfidenceDocuments[0]; if (target) select(target); }} active={selected?.review_status === "pending" && (selected.classification_confidence == null || selected.classification_confidence < 0.75)} />
-        <AdminMetricCard label="Danh mục dự án" value={projects.length} hint="Phạm vi có thể gán" icon={<DocumentIcon size={20} />} tooltip="Danh mục backend dùng để kiểm tra project_id hợp lệ." />
+      <div className="metrics">
+        <AdminMetricCard label="Đang chờ duyệt" value={pendingDocuments.length} hint="Nguồn đang được cách ly" tone={pendingDocuments.length ? "warning" : "success"} tooltip="Nhấn để xem đúng hàng đợi chưa được đưa vào Qdrant." onClick={() => changeQueueFilter("pending")} active={queueFilter === "pending" && selected == null} />
+        <AdminMetricCard label="Chưa phân loại" value={unclassifiedDocuments.length} hint="Metadata loại Khác" tone={unclassifiedDocuments.length ? "danger" : "success"} tooltip="Tài liệu chờ duyệt cần chọn loại nghiệp vụ trước khi duyệt." onClick={() => { changeQueueFilter("pending"); const target = unclassifiedDocuments[0]; if (target) select(target); }} active={selected?.review_status === "pending" && selected.category === "other"} />
+        <AdminMetricCard label="Độ tin cậy thấp" value={lowConfidenceDocuments.length} hint="Dưới 75%" tone={lowConfidenceDocuments.length ? "warning" : "success"} tooltip="Tài liệu chờ duyệt cần ưu tiên kiểm tra phạm vi dự án và loại tài liệu." onClick={() => { changeQueueFilter("pending"); const target = lowConfidenceDocuments[0]; if (target) select(target); }} active={selected?.review_status === "pending" && (selected.classification_confidence == null || selected.classification_confidence < 0.75)} />
+        <AdminMetricCard label="Danh mục dự án" value={projects.length} hint="Phạm vi có thể gán" tooltip="Danh mục backend dùng để kiểm tra dự án hợp lệ." />
       </div>
 
       {loading ? (
-        <div className="empty-state"><LoaderIcon size={24} className="icon-spin" /><p>Đang tải tài liệu…</p></div>
+        <div className="business-panel panel-empty">Đang tải tài liệu...</div>
       ) : documents.length === 0 ? (
-        <div className="empty-state"><div className="empty-state-icon"><InboxIcon size={26} /></div><p>Chưa có tài liệu nào đã ingest xong.</p></div>
+        <div className="business-panel panel-empty">Chưa có tài liệu nào xử lý xong.</div>
       ) : (
-        <div className="review-layout admin-review-layout">
-          <section className="business-panel admin-ui-panel review-queue-panel">
-            <div className="business-panel-head review-queue-head"><div><h3>{queueFilter === "pending" ? "Hàng đợi kiểm duyệt" : queueFilter === "approved" ? "Metadata đã duyệt" : "Tất cả tài liệu"}</h3><p>{queueFilter === "pending" ? "Chọn tài liệu để xác nhận đề xuất của LLM." : "Mở lại tài liệu khi cần hiệu chỉnh metadata."}</p></div><span className="admin-count-badge">{visibleDocuments.length}</span></div>
-            <div className="admin-segmented review-queue-filter" aria-label="Lọc trạng thái duyệt">
+        <div className="review-layout">
+          <section className="business-panel review-queue">
+            <div className="business-panel-head review-queue-head"><div><h2>{queueFilter === "pending" ? "Hàng đợi kiểm duyệt" : queueFilter === "approved" ? "Metadata đã duyệt" : "Tất cả tài liệu"}</h2><p>{queueFilter === "pending" ? "Chọn tài liệu để xác nhận đề xuất của LLM." : "Mở lại tài liệu khi cần hiệu chỉnh metadata."}</p></div></div>
+            <div className="segmented segmented--fill" aria-label="Lọc trạng thái duyệt">
               <button type="button" className={queueFilter === "pending" ? "is-active" : ""} aria-pressed={queueFilter === "pending"} onClick={() => changeQueueFilter("pending")}>Chờ duyệt <span>{pendingDocuments.length}</span></button>
               <button type="button" className={queueFilter === "approved" ? "is-active" : ""} aria-pressed={queueFilter === "approved"} onClick={() => changeQueueFilter("approved")}>Đã duyệt <span>{approvedDocuments.length}</span></button>
               <button type="button" className={queueFilter === "all" ? "is-active" : ""} aria-pressed={queueFilter === "all"} onClick={() => changeQueueFilter("all")}>Tất cả <span>{documents.length}</span></button>
             </div>
-            {visibleDocuments.length === 0 ? <div className="review-list-empty"><CheckIcon size={22} /><strong>Không có tài liệu trong nhóm này</strong><span>Chọn nhóm khác để xem hoặc hiệu chỉnh metadata.</span></div> : <div className="data-list review-list">
+            {visibleDocuments.length === 0 ? <div className="panel-empty"><strong>Không có tài liệu trong nhóm này</strong><span>Chọn nhóm khác để xem hoặc hiệu chỉnh metadata.</span></div> : <div className="review-list">
               {visibleDocuments.map((document) => {
                 const displayName = getDocumentDisplayName(document.title);
-                return <button className={`review-item ${selected?.id === document.id ? "review-item--active" : ""}`} type="button" key={document.id} onClick={() => select(document)} title={document.title}>
-                  <span className="review-item-heading"><span className="data-row-title">{displayName.name}</span>{displayName.extension ? <span className="review-file-type">{displayName.extension}</span> : null}</span>
-                  <span className="data-row-meta">
-                    {(document.categories.length ? document.categories : [document.category]).map((category) => CATEGORIES.find(([key]) => key === category)?.[1] ?? "Khác").join(" + ")} · {document.classification_confidence !== null ? `${Math.round(document.classification_confidence * 100)}%` : "Chưa rõ"} · {document.review_status === "pending" ? "Cần duyệt" : "Đã duyệt"}
-                  </span>
+                return <button className={`review-item ${selected?.id === document.id ? "is-active" : ""}`} type="button" key={document.id} onClick={() => select(document)} title={document.title}>
+                  <span className="review-item-heading"><strong>{displayName.name}</strong>{displayName.extension ? <span className="badge badge-muted">{displayName.extension}</span> : null}</span>
+                  <small>
+                    {(document.categories.length ? document.categories : [document.category]).map((category) => documentCategoryLabel(category)).join(" + ")}, {document.classification_confidence !== null ? `${Math.round(document.classification_confidence * 100)}%` : "chưa rõ"}, {document.review_status === "pending" ? "cần duyệt" : "đã duyệt"}
+                  </small>
                 </button>;
               })}
             </div>}
           </section>
 
           {selected && draft && (
-            <section className="review-form business-panel admin-ui-panel review-editor-panel">
-              <div className="business-panel-head review-editor-head"><div><h3 title={selected.title}>{selectedDisplayName?.name}</h3><p>Đối chiếu đề xuất AI với nội dung nguồn trước khi duyệt.</p></div><div className="review-editor-actions">{selected.file_path ? <button className="btn btn-sm btn-outline" type="button" disabled={openingSource} onClick={() => void openSource()}>{openingSource ? <LoaderIcon size={14} className="icon-spin" /> : <ExternalLinkIcon size={14} />} Mở tài liệu gốc</button> : null}<span className="ops-caption-badge">Document #{selected.id}</span></div></div>
-              <p className="review-original-name">Tên tệp gốc: <code>{selected.title}</code></p>
-              <p className="review-reason">
-                Project: <strong>{selected.project_id ?? "Chưa xác định"}</strong> · Bộ phân loại: <strong>{selected.classification_version ?? "Legacy"}</strong>
-                {selected.classification_requires_admin_review ? " · LLM yêu cầu Admin kiểm tra" : ""}
+            <section className="business-panel">
+              <div className="business-panel-head review-editor-head"><div><h2 title={selected.title}>{selectedDisplayName?.name}</h2><p>Đối chiếu đề xuất AI với nội dung nguồn trước khi duyệt.</p></div><div className="review-editor-actions">{selected.file_path ? <button className="btn btn-sm btn-outline" type="button" disabled={openingSource} onClick={() => void openSource()}>{openingSource ? <LoaderIcon size={14} className="icon-spin" /> : <ExternalLinkIcon size={14} />} Mở tài liệu gốc</button> : null}</div></div>
+                            <p className="review-reason">
+                Tài liệu #{selected.id}, tệp gốc <code>{selected.title}</code>, dự án <strong>{selected.project_id ?? "chưa xác định"}</strong>, bộ phân loại <strong>{selected.classification_version ?? "cũ"}</strong>.
+                {selected.classification_requires_admin_review ? " LLM yêu cầu Admin kiểm tra." : ""}
               </p>
               {selected.classification_reason && <p className="review-reason">Đề xuất hệ thống: {selected.classification_reason}</p>}
               <p className="review-reason">
-                Thay đổi dự án, loại tài liệu hoặc phạm vi conflict sẽ chạy lại luồng xử lý an toàn:
+                Thay đổi dự án, loại tài liệu hoặc phạm vi mâu thuẫn sẽ chạy lại luồng xử lý an toàn:
                 cách ly tài liệu, lập chỉ mục lại khi cần và quét mâu thuẫn trước khi cho AI sử dụng.
               </p>
               {selected.review_status === "pending" && draft.category === "other" && (
@@ -337,7 +321,7 @@ export function DocumentReviewTab() {
                   LLM chưa xác định được loại nghiệp vụ. Hãy chọn một loại tài liệu phù hợp trước khi duyệt.
                 </div>
               )}
-              <div className="review-grid">
+              <div className="form-grid">
                 <label>Dự án<select value={draft.project_id ?? ""} onChange={(event) => update("project_id", event.target.value || null)}>
                   <option value="">Không gắn dự án</option>
                   {draft.project_id && !projects.some((project) => project.id === draft.project_id) && (
@@ -345,7 +329,7 @@ export function DocumentReviewTab() {
                   )}
                   {projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
                 </select></label>
-                <label>Loại tài liệu chính<select value={draft.category} onChange={(event) => updatePrimaryCategory(event.target.value as DocumentCategory)}>{CATEGORIES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+                <label>Loại tài liệu chính<select value={draft.category} onChange={(event) => updatePrimaryCategory(event.target.value as DocumentCategory)}>{DOCUMENT_CATEGORIES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
                 <label>Phân loại phụ<input value={draft.subcategory ?? ""} onChange={(event) => update("subcategory", event.target.value || null)} /></label>
                 <label>Phân khu<input value={scopeText.subdivision_names} placeholder="Phân cách bằng dấu phẩy" onChange={(event) => updateScope("subdivision_names", event.target.value)} /></label>
                 <label>Tòa / block<input value={scopeText.building_codes} placeholder="Phân cách bằng dấu phẩy" onChange={(event) => updateScope("building_codes", event.target.value)} /></label>
@@ -358,25 +342,25 @@ export function DocumentReviewTab() {
                 <label>Kỳ áp dụng<input value={draft.applicable_period ?? ""} onChange={(event) => update("applicable_period", event.target.value || null)} /></label>
               </div>
 
-              <div className="review-multi-category">
-                <div className="review-multi-category-head"><strong>Nội dung có trong tài liệu</strong><span>Tự động tổng hợp từ nhãn của từng section; loại chính luôn được giữ.</span></div>
+              <div className="review-block">
+                <div className="review-block-head"><strong>Nội dung có trong tài liệu</strong><span>Tổng hợp từ nhãn của từng phần. Loại chính luôn được giữ.</span></div>
                 <div className="review-category-options">
-                  {draft.categories.map((value) => <span key={value} className="is-selected">{CATEGORIES.find(([key]) => key === value)?.[1] ?? value}{value === draft.category ? " · Chính" : ""}</span>)}
+                  {draft.categories.map((value) => <span key={value} className="badge">{documentCategoryLabel(value)}{value === draft.category ? " (Chính)" : ""}</span>)}
                 </div>
               </div>
 
-              {draft.section_classifications.length > 0 && <div className="review-sections">
-                <div className="review-multi-category-head"><strong>Phân loại theo section</strong><span>Mỗi phần chỉ embedding một lần với category riêng.</span></div>
+              {draft.section_classifications.length > 0 && <div className="review-block">
+                <div className="review-block-head"><strong>Phân loại theo phần</strong><span>Mỗi phần có một loại riêng.</span></div>
                 <div className="review-section-list">
                   {draft.section_classifications.map((section: DocumentSectionClassification) => <article key={section.section_index} className="review-section-item">
-                    <div><strong>Section #{section.section_index + 1}{section.page ? ` · Trang ${section.page}` : ""}</strong><span>{section.content_type === "table" ? "Bảng" : "Văn bản"} · {Math.round(section.confidence * 100)}%</span></div>
-                    <select value={section.category} onChange={(event) => updateSectionCategory(section.section_index, event.target.value as DocumentCategory)}>{CATEGORIES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
+                    <div><strong>Phần {section.section_index + 1}{section.page ? `, trang ${section.page}` : ""}</strong><span>{section.content_type === "table" ? "Bảng" : "Văn bản"}, {Math.round(section.confidence * 100)}%</span></div>
+                    <select className="select-sm" aria-label={`Loại của phần ${section.section_index + 1}`} value={section.category} onChange={(event) => updateSectionCategory(section.section_index, event.target.value as DocumentCategory)}>{DOCUMENT_CATEGORIES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
                     <p>{section.excerpt || section.reason || "Không có nội dung xem trước."}</p>
                   </article>)}
                 </div>
               </div>}
 
-              {draft.category === "legal_document" && <div className="review-grid review-grid--legal">
+              {draft.category === "legal_document" && <div className="form-grid">
                 <label>Loại văn bản<input value={draft.legal_document_type ?? ""} onChange={(event) => update("legal_document_type", event.target.value || null)} /></label>
                 <label>Số hiệu<input value={draft.legal_document_number ?? ""} onChange={(event) => update("legal_document_number", event.target.value || null)} /></label>
                 <label>Cơ quan ban hành<input value={draft.legal_issuer ?? ""} onChange={(event) => update("legal_issuer", event.target.value || null)} /></label>
@@ -384,14 +368,13 @@ export function DocumentReviewTab() {
                 <label>Trạng thái pháp lý<select value={draft.legal_status} onChange={(event) => update("legal_status", event.target.value as LegalStatus)}><option value="unknown">Chưa xác định</option><option value="not_yet_effective">Chưa hiệu lực</option><option value="effective">Đang hiệu lực</option><option value="expired">Hết hiệu lực</option><option value="repealed">Bị bãi bỏ</option><option value="replaced">Bị thay thế</option></select></label>
               </div>}
 
-              <label className="review-summary">Tóm tắt<textarea value={draft.document_summary ?? ""} onChange={(event) => update("document_summary", event.target.value || null)} rows={4} /></label>
+              <label className="form-grid-wide">Tóm tắt<textarea value={draft.document_summary ?? ""} onChange={(event) => update("document_summary", event.target.value || null)} rows={4} /></label>
               {invalidDateRange ? <div className="alert alert-warning">Ngày hết hiệu lực phải bằng hoặc sau ngày bắt đầu hiệu lực.</div> : null}
-              <button className="btn btn-primary review-save-button" type="button" onClick={() => void save()} disabled={saveDisabled}>{saving ? <LoaderIcon size={16} className="icon-spin" /> : <CheckIcon size={16} />} {pendingUnclassified ? "Chọn loại tài liệu trước" : invalidDateRange ? "Kiểm tra lại thời gian hiệu lực" : selected.review_status !== "pending" && !hasChanges ? "Chưa có thay đổi" : removesFromAi ? "Lưu và đưa ra khỏi phạm vi AI" : selected.review_status === "pending" ? "Duyệt, chunk và embedding" : "Lưu thay đổi"}</button>
+              <button className="btn btn-primary review-save-button" type="button" onClick={() => void save()} disabled={saveDisabled}>{saving ? <LoaderIcon size={16} className="icon-spin" /> : <CheckIcon size={16} />} {pendingUnclassified ? "Chọn loại tài liệu trước" : invalidDateRange ? "Kiểm tra lại thời gian hiệu lực" : selected.review_status !== "pending" && !hasChanges ? "Chưa có thay đổi" : removesFromAi ? "Lưu và đưa ra khỏi phạm vi AI" : selected.review_status === "pending" ? "Duyệt và đưa vào AI" : "Lưu thay đổi"}</button>
             </section>
           )}
           {!selected && (
-            <section className="business-panel admin-ui-panel review-editor-panel review-editor-empty">
-              <ShieldCheckIcon size={30} />
+            <section className="business-panel panel-empty">
               <strong>Chọn tài liệu cần xác nhận</strong>
               <span>Metadata, phạm vi và lý do phân loại sẽ xuất hiện tại đây.</span>
             </section>

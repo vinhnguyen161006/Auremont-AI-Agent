@@ -3,7 +3,7 @@ import { useLocation, useParams } from "react-router-dom";
 import { api } from "../../api/client";
 import type { MessageResponse } from "../../types";
 import { HitlCard } from "./HitlCard";
-import { BotIcon, LoaderIcon, SendIcon, TrashIcon, UserIcon } from "../../components/Icons";
+import { ChatIcon, LoaderIcon, SendIcon, TrashIcon } from "../../components/Icons";
 import { FeedbackButtons } from "../../components/FeedbackButtons";
 import { CitationList } from "../../components/CitationList";
 import { AuremontAvatar } from "../../components/AuremontAvatar";
@@ -21,10 +21,12 @@ function formatTime(iso: string): string {
 interface Props {
   /** Called when the session list may have changed (e.g. after clearing history). */
   onSessionsChange?: () => void;
+  /** Opens the conversation list, which is a drawer on narrow screens. */
+  onOpenList?: () => void;
 }
 
 // Agent Pipeline: text input -> answer + citations, or a HITL card.
-export function ChatWindow({ onSessionsChange }: Props = {}) {
+export function ChatWindow({ onSessionsChange, onOpenList }: Props = {}) {
   const { sessionId } = useParams<{ sessionId: string }>();
   const location = useLocation();
   const [messages, setMessages] = useState<MessageResponse[]>([]);
@@ -96,7 +98,7 @@ export function ChatWindow({ onSessionsChange }: Props = {}) {
       setMessages((prev) => [...prev, reply]);
       if (isFirstMessage) onSessionsChange?.();
     } catch {
-      setError("Tạm thời không tra được tồn kho — vui lòng thử lại.");
+      setError("Tạm thời không tra được tồn kho. Vui lòng thử lại.");
     } finally {
       setLoading(false);
     }
@@ -140,11 +142,11 @@ export function ChatWindow({ onSessionsChange }: Props = {}) {
     <div className="chat-page">
       <header className="chat-topbar">
         <div className="chat-topbar-info">
-          <div className="chat-topbar-icon">
-            <BotIcon size={20} />
-          </div>
+          <button className="icon-btn chat-list-toggle" type="button" onClick={onOpenList} aria-label="Mở danh sách đoạn chat">
+            <ChatIcon size={18} />
+          </button>
           <div>
-            <div className="chat-topbar-name">Trợ lý tư vấn Auremont</div>
+            <div className="chat-topbar-name">Trợ lý Auremont</div>
             <div className="chat-topbar-status">
               <span className="chat-status-dot" />
               Sẵn sàng tra cứu tài liệu &amp; tồn kho
@@ -152,9 +154,9 @@ export function ChatWindow({ onSessionsChange }: Props = {}) {
           </div>
         </div>
 
-        <button className="chat-clear-btn" onClick={clearChat} type="button">
+        <button className="btn btn-ghost btn-sm chat-clear-btn" onClick={clearChat} type="button">
           <TrashIcon size={15} />
-          Xóa chat
+          <span>Xóa chat</span>
         </button>
       </header>
 
@@ -162,7 +164,7 @@ export function ChatWindow({ onSessionsChange }: Props = {}) {
         <div className="chat-messages-inner">
           {messages.length === 0 && !loading && (
             <div className="chat-landing">
-              <AuremontAvatar size={64} emotion="greeting" className="chat-landing-mascot" />
+              <AuremontAvatar size={56} emotion="greeting" className="chat-landing-mascot" />
               <h2 className="chat-empty-title">Hỏi Auremont bằng câu nói của bạn</h2>
               <p className="chat-empty-text">
                 Ví dụ "bảng giá căn 2 ngủ The Zurich" hoặc "mặt bằng tòa BE1 The Beverly". Auremont tra tài liệu đang
@@ -193,13 +195,15 @@ export function ChatWindow({ onSessionsChange }: Props = {}) {
               !isUser && index === messages.length - 1 && !loading && !!m.suggested_questions?.length;
             return (
               <div key={m.id} className={`chat-message ${isUser ? "chat-message--user" : "chat-message--bot"}`}>
-                <div className={`chat-avatar ${isUser ? "chat-avatar--user" : "chat-avatar--bot"}`}>
-                  {isUser ? <UserIcon size={16} /> : <AuremontAvatar size={22} emotion={m.emotion ?? "idle"} variant="face" />}
-                </div>
+                {!isUser && (
+                  <div className="chat-avatar">
+                    <AuremontAvatar size={22} emotion={m.emotion ?? "idle"} variant="face" />
+                  </div>
+                )}
 
                 <div className="chat-bubble-wrap">
                   <div className={`chat-bubble ${isUser ? "chat-bubble--user" : "chat-bubble--bot"}`}>
-                    <MessageContent content={m.content} className="chat-bubble-text" />
+                    <MessageContent content={m.content} fromAi={!isUser} className="chat-bubble-text" />
 
                     {!isUser && m.citations && m.citations.length > 0 && (
                       <CitationList citations={m.citations} className="chat-citations" label="Nguồn" />
@@ -236,7 +240,7 @@ export function ChatWindow({ onSessionsChange }: Props = {}) {
 
           {loading && (
             <div className="chat-thinking">
-              <div className="chat-avatar chat-avatar--bot">
+              <div className="chat-avatar">
                 <AuremontAvatar size={22} emotion="thinking" variant="face" />
               </div>
               <div className="thinking-bubble">
@@ -256,11 +260,12 @@ export function ChatWindow({ onSessionsChange }: Props = {}) {
 
       <div className="chat-input-wrapper">
         <form className="chat-input-area" onSubmit={handleSubmit}>
-          <div className={`chat-input-box ${input.trim()? "chat-input-box--active" : ""}`}>
+          <div className={`chat-input-box ${input.trim() ? "chat-input-box--active" : ""}`}>
             <textarea
               ref={textareaRef}
               className="chat-input"
               placeholder="Nhập câu hỏi tư vấn..."
+              aria-label="Câu hỏi tư vấn"
               maxLength={2000}
               value={input}
               onChange={(e) => setInput(e.target.value)}
@@ -272,7 +277,7 @@ export function ChatWindow({ onSessionsChange }: Props = {}) {
               {loading ? <LoaderIcon size={18} className="icon-spin" /> : <SendIcon size={18} />}
             </button>
           </div>
-          <p className="chat-input-hint">Enter để gửi · Shift + Enter để xuống dòng</p>
+          <p className="chat-input-hint">Enter để gửi, Shift + Enter để xuống dòng</p>
         </form>
       </div>
     </div>

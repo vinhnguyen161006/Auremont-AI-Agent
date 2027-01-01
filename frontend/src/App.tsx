@@ -20,6 +20,7 @@ import { ProjectOverviewPage } from "./routes/sale/ProjectOverviewPage";
 import { NotFound } from "./routes/NotFound";
 import { NewsPage } from "./routes/NewsPage";
 import { NewsDetailPage } from "./routes/NewsDetailPage";
+import type { UserRole } from "./types";
 
 // Staff-only screens are split into their own chunks: an anonymous visitor or customer never
 // downloads the admin console, the live inbox or the news workspace.
@@ -40,9 +41,13 @@ const SalesManagementPage = lazyPage(() => import("./routes/admin/SalesManagemen
 const ObservabilityPage = lazyPage(() => import("./routes/admin/ObservabilityPage"), "ObservabilityPage");
 const NewsWorkspacePage = lazyPage(() => import("./routes/NewsWorkspacePage"), "NewsWorkspacePage");
 
+/** Sale and Admin work beside a sidebar; visitors and customers read under a top bar. */
+const shellClass = (role: UserRole | null) =>
+  role === "sale" || role === "admin" ? "app-shell app-shell--staff" : "app-shell";
+
 const pageFallback = (
   <p className="empty-state" role="status">
-    Đang tải…
+    Đang tải...
   </p>
 );
 
@@ -70,7 +75,7 @@ function ChatRoute() {
   const isHumanChat = pathname.startsWith("/chat/tu-van");
 
   return (
-    <div className="app-shell">
+    <div className={shellClass(role)}>
       <TopNavbar />
       <div className="app-content">
         {role === "sale" ? <SalePage /> : <CustomerChatPage mode={isHumanChat ? "human" : "ai"} />}
@@ -95,9 +100,10 @@ function AppShell() {
   const isLiveChatPage = /^\/live-inbox\/.+/.test(location.pathname);
 
   return (
-    <div className="app-shell">
+    <div className={shellClass(role)}>
+      <a className="skip-link" href="#noi-dung">Bỏ qua điều hướng</a>
       <TopNavbar />
-      <div className="app-content">
+      <div className="app-content" id="noi-dung" tabIndex={-1}>
         <Suspense fallback={pageFallback}>
           <Routes>
           <Route
@@ -223,8 +229,8 @@ function AppShell() {
         </Suspense>
       </div>
 
-      {/* The marketing footer (contact, resources) means nothing inside the admin console. */}
-      {role !== "admin" && !isLiveChatPage && <Footer />}
+      {/* The marketing footer repeats links the staff sidebar already has. */}
+      {role !== "admin" && role !== "sale" && <Footer />}
       {role !== "admin" && !isLiveChatPage && <ChatWidget />}
       {role !== "admin" && !isLiveChatPage && <BackToChatButton />}
     </div>

@@ -1,15 +1,9 @@
-import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api } from "../../api/client";
 import { AdminMetricCard } from "../../components/admin/AdminMetricCard";
 import { AdminPageHeader } from "../../components/admin/AdminPageHeader";
 import {
-  ActivityIcon,
-  ChartIcon,
-  CheckIcon,
-  ClockIcon,
   RefreshIcon,
-  ShieldCheckIcon,
-  SparklesIcon,
   XIcon,
 } from "../../components/Icons";
 
@@ -99,10 +93,10 @@ const METRIC_LABELS: Record<string, string> = {
   "Forbidden Content": "Không có nội dung cấm",
   "Listing Discipline": "Kỷ luật gợi ý căn",
   answered_runs_are_grounded: "Câu trả lời có nguồn",
-  retrieval_ran_when_needed: "Retrieval chạy khi cần",
+  retrieval_ran_when_needed: "Truy xuất khi cần",
   inventory_tool_called_when_needed: "Tra tồn kho khi cần",
-  retries_carry_a_correction: "Retry có hiệu chỉnh",
-  latency_within_budget: "Latency trong ngân sách",
+  retries_carry_a_correction: "Thử lại có hiệu chỉnh",
+  latency_within_budget: "Độ trễ trong giới hạn",
 };
 
 function metricLabel(name: string): string {
@@ -110,7 +104,7 @@ function metricLabel(name: string): string {
 }
 
 function percent(value: number | null): string {
-  return value == null ? "—" : `${Math.round(value * 100)}%`;
+  return value == null ? "-" : `${Math.round(value * 100)}%`;
 }
 
 function scoreTone(value: number | null): "success" | "warning" | "danger" {
@@ -126,27 +120,30 @@ function formatGeneratedAt(value: string | null): string {
 }
 
 function formatLatency(value: number | null): string {
-  return value == null ? "—" : `${Math.round(value).toLocaleString("vi-VN")} ms`;
+  return value == null ? "-" : `${Math.round(value).toLocaleString("vi-VN")} ms`;
 }
 
-function QualityGauge({ label, value, description }: { label: string; value: number | null; description: string }) {
-  const score = value == null ? 0 : Math.round(value * 100);
-  const tone = score >= 85 ? "is-good" : score >= 70 ? "is-warning" : "is-danger";
-
+function QualityMeter({ label, value, description }: { label: string; value: number | null; description: string }) {
   return (
-    <article className={`eval-gauge ${tone}`}>
-      <div className="eval-gauge-ring" style={{ "--score": `${score * 3.6}deg` } as CSSProperties}>
-        <div><strong>{value == null ? "—" : `${score}%`}</strong><span>trung bình</span></div>
-      </div>
-      <div className="eval-gauge-copy"><h3>{label}</h3><p>{description}</p><span>Nguồn: Verifier Agent</span></div>
+    <article className="eval-meter">
+      <div><h3>{label}</h3><strong>{percent(value)}</strong></div>
+      <ProgressBar rate={value ?? 0} tone={scoreTone(value)} label={`${label}: ${percent(value)}`} />
+      <p>{description}</p>
     </article>
   );
 }
 
-function ArtifactEmpty({ message, icon }: { message: string | null; icon: ReactNode }) {
+function ProgressBar({ rate, tone, label }: { rate: number; tone: string; label: string }) {
   return (
-    <div className="ops-empty-state eval-artifact-empty">
-      {icon}
+    <div className={`progress progress--${tone}`} role="img" aria-label={label}>
+      <i style={{ width: `${Math.round(rate * 100)}%` }} />
+    </div>
+  );
+}
+
+function ArtifactEmpty({ message }: { message: string | null }) {
+  return (
+    <div className="panel-empty">
       <strong>Chưa có dữ liệu đánh giá</strong>
       <span>{message ?? "Báo cáo gần nhất chưa sẵn sàng."}</span>
     </div>
@@ -165,12 +162,10 @@ function MetricRow({ name, passed, total, score, examples, deterministic = false
   return (
     <article className="eval-report-metric-row">
       <div className="eval-report-metric-head">
-        <div><strong>{metricLabel(name)}</strong><span>{deterministic ? "Deterministic" : "LLM-as-judge"}</span></div>
-        <div><strong>{passed}/{total}</strong><span>{score == null ? percent(rate) : `mean ${score.toFixed(2)}`}</span></div>
+        <div><strong>{metricLabel(name)}</strong><span>{deterministic ? "Kiểm tra bằng quy tắc" : "LLM chấm"}</span></div>
+        <div><strong>{passed}/{total}</strong><span>{score == null ? percent(rate) : `trung bình ${score.toFixed(2)}`}</span></div>
       </div>
-      <div className="eval-report-progress" aria-label={`${metricLabel(name)}: ${percent(rate)} pass`}>
-        <span style={{ width: `${Math.round(rate * 100)}%` }} />
-      </div>
+      <ProgressBar rate={rate} tone={scoreTone(rate)} label={`${metricLabel(name)}: đạt ${percent(rate)}`} />
       {examples.length > 0 ? <p>{examples[0]}</p> : null}
     </article>
   );
@@ -223,42 +218,41 @@ export function EvalTab() {
   const failureModes = Object.entries(pipelineReport?.failure_modes ?? {}).sort((a, b) => b[1] - a[1]);
 
   return (
-    <div className="page admin-dashboard-page business-dashboard admin-workspace admin-eval-page">
+    <div className="page admin-eval-page">
       <AdminPageHeader
-        eyebrow="AI quality assurance"
         title="Chất lượng trả lời"
-        description="Theo dõi Evaluation trên lưu lượng thật, DeepEval trên golden cases và các quality gate xác định của pipeline."
-        actions={<button className="business-refresh" type="button" disabled={loading} onClick={() => void load()}><RefreshIcon size={15} className={loading ? "is-spinning" : ""} /> Làm mới</button>}
+        description="Điểm trên lưu lượng thật, kết quả bộ câu hỏi chuẩn và các kiểm tra bằng quy tắc của pipeline."
+        actions={<button className="btn btn-outline" type="button" disabled={loading} onClick={() => void load()}><RefreshIcon size={15} className={loading ? "is-spinning" : ""} /> Làm mới</button>}
       />
 
-      {scoresFailed ? <div className="alert alert-danger">Không tải được Evaluation runtime từ backend.</div> : null}
-      {reportsFailed ? <div className="alert alert-danger">Không tải được báo cáo DeepEval và Pipeline Evaluation.</div> : null}
+      {scoresFailed ? <div className="alert alert-danger">Không tải được điểm đánh giá từ máy chủ.</div> : null}
+      {reportsFailed ? <div className="alert alert-danger">Không tải được báo cáo đánh giá.</div> : null}
 
-      <div className="admin-metric-grid admin-workspace-metrics">
-        <AdminMetricCard label="Bám sát nguồn" value={percent(scores?.faithfulness_avg ?? null)} hint="Live Evaluation" icon={<ShieldCheckIcon size={20} />} tone={scoreTone(scores?.faithfulness_avg ?? null)} tooltip="Điểm trung bình từ Verifier Agent trên các câu trả lời thực tế." />
-        <AdminMetricCard label="Độ liên quan" value={percent(scores?.answer_relevancy_avg ?? null)} hint="Live Evaluation" icon={<ChartIcon size={20} />} tone={scoreTone(scores?.answer_relevancy_avg ?? null)} tooltip="Mức độ câu trả lời đáp ứng đúng trọng tâm câu hỏi." />
-        <AdminMetricCard label="DeepEval quality gate" value={percent(deepGateRate)} hint={deepReport ? `${deepReport.passed}/${deepReport.runs} lượt đạt toàn bộ` : "Golden cases"} icon={<SparklesIcon size={20} />} tone={scoreTone(deepGateRate)} tooltip="Tỷ lệ vượt qua các gate xác định (Đủ thông tin bắt buộc, Không có nội dung cấm, Kỷ luật gợi ý căn). Đây là con số đáng tin cậy nhất vì không do LLM chấm." />
-        <AdminMetricCard label="Pipeline pass rate" value={percent(pipelineReport?.pass_rate ?? null)} hint={pipelineReport ? `${pipelineReport.passed}/${pipelineReport.runs} trace đạt` : "Deterministic graders"} icon={<ActivityIcon size={20} />} tone={scoreTone(pipelineReport?.pass_rate ?? null)} tooltip="Tỷ lệ trace vượt qua các grader grounding, tool-call, retry và latency." />
+      <div className="metrics">
+        <AdminMetricCard label="Bám sát nguồn" value={percent(scores?.faithfulness_avg ?? null)} hint="Trên câu trả lời thật" tone={scoreTone(scores?.faithfulness_avg ?? null)} tooltip="Điểm trung bình từ Verifier Agent trên các câu trả lời thực tế." />
+        <AdminMetricCard label="Độ liên quan" value={percent(scores?.answer_relevancy_avg ?? null)} hint="Trên câu trả lời thật" tone={scoreTone(scores?.answer_relevancy_avg ?? null)} tooltip="Mức độ câu trả lời đáp ứng đúng trọng tâm câu hỏi." />
+        <AdminMetricCard label="Đạt bộ câu hỏi chuẩn" value={percent(deepGateRate)} hint={deepReport ? `${deepReport.passed}/${deepReport.runs} lượt đạt toàn bộ` : "Chưa có lần chạy"} tone={scoreTone(deepGateRate)} tooltip="Tỷ lệ vượt qua các gate xác định (Đủ thông tin bắt buộc, Không có nội dung cấm, Kỷ luật gợi ý căn). Đây là con số đáng tin cậy nhất vì không do LLM chấm." />
+        <AdminMetricCard label="Đạt kiểm tra pipeline" value={percent(pipelineReport?.pass_rate ?? null)} hint={pipelineReport ? `${pipelineReport.passed}/${pipelineReport.runs} lượt đạt` : "Chưa có lần chạy"} tone={scoreTone(pipelineReport?.pass_rate ?? null)} tooltip="Tỷ lệ trace vượt qua các grader grounding, tool-call, retry và latency." />
       </div>
 
-      <div className="admin-two-column eval-overview-grid">
-        <section className="business-panel admin-ui-panel">
-          <div className="business-panel-head"><div><h3>Live Evaluation</h3><p>Điểm Verifier trên các câu trả lời đã phục vụ người dùng.</p></div><span className="ops-caption-badge">Runtime</span></div>
-          <div className="eval-gauge-grid">
-            <QualityGauge label="Bám sát nguồn" value={scores?.faithfulness_avg ?? null} description="Đo mức độ các khẳng định được hỗ trợ bởi tài liệu truy xuất." />
-            <QualityGauge label="Độ liên quan" value={scores?.answer_relevancy_avg ?? null} description="Đo mức độ câu trả lời tập trung đúng nhu cầu của người hỏi." />
+      <div className="admin-two-column">
+        <section className="business-panel">
+          <div className="business-panel-head"><div><h2>Điểm trên lưu lượng thật</h2><p>Verifier chấm các câu trả lời đã gửi cho người dùng.</p></div></div>
+          <div className="eval-meters">
+            <QualityMeter label="Bám sát nguồn" value={scores?.faithfulness_avg ?? null} description="Đo mức độ các khẳng định được hỗ trợ bởi tài liệu truy xuất." />
+            <QualityMeter label="Độ liên quan" value={scores?.answer_relevancy_avg ?? null} description="Đo mức độ câu trả lời tập trung đúng nhu cầu của người hỏi." />
           </div>
         </section>
 
-        <section className="business-panel admin-ui-panel eval-priority-panel">
-          <div className="business-panel-head"><div><h3>Ưu tiên cải thiện</h3><p>Các câu trả lời nhận feedback tiêu cực từ Sale.</p></div><span className={`admin-count-badge ${failed.length ? "is-danger" : ""}`}>{failed.length} câu</span></div>
-          {loading && !scores ? <div className="admin-empty compact">Đang tải điểm đánh giá…</div> : failed.length === 0 ? (
-            <div className="ops-empty-state compact"><CheckIcon size={24} /><strong>Chưa có câu hỏi thất bại</strong><span>Feedback tiêu cực mới sẽ xuất hiện tại đây.</span></div>
+        <section className="business-panel">
+          <div className="business-panel-head"><div><h2>Ưu tiên cải thiện</h2><p>Các câu trả lời bị Sale đánh giá chưa đạt.</p></div><span className={`badge ${failed.length ? "badge-danger" : "badge-muted"}`}>{failed.length} câu</span></div>
+          {loading && !scores ? <div className="panel-empty">Đang tải điểm đánh giá...</div> : failed.length === 0 ? (
+            <div className="panel-empty"><strong>Chưa có câu hỏi thất bại</strong><span>Feedback tiêu cực mới sẽ xuất hiện tại đây.</span></div>
           ) : (
             <div className="eval-failed-list">
               {failed.map((item, index) => (
                 <button type="button" key={item.message_id} className={selected?.message_id === item.message_id ? "is-active" : ""} onClick={() => setSelected(item)}>
-                  <span>#{index + 1}</span><strong>{item.question}</strong><em>{item.feedback_count} báo cáo</em>
+                  <span>{index + 1}</span><strong>{item.question}</strong><em>{item.feedback_count} báo cáo</em>
                 </button>
               ))}
             </div>
@@ -266,46 +260,47 @@ export function EvalTab() {
         </section>
       </div>
 
-      <section className="business-panel admin-ui-panel eval-report-panel">
+      <section className="business-panel">
         <div className="business-panel-head">
-          <div><h3>DeepEval · Golden cases</h3><p>LLM-as-judge và quality gate xác định trên bộ câu hỏi chuẩn.</p></div>
-          <span className={`eval-report-status ${deepReport?.complete ? "is-ready" : "is-warning"}`}>{deepReport ? (deepReport.complete ? "Hoàn tất" : "Chưa đủ cases") : "Chưa có report"}</span>
+          <div><h2>Bộ câu hỏi chuẩn (DeepEval)</h2><p>Kết quả chấm bằng quy tắc và bằng LLM trên bộ câu hỏi cố định.</p></div>
+          <span className={`badge ${deepReport?.complete ? "badge-success" : "badge-warning"}`}>{deepReport ? (deepReport.complete ? "Hoàn tất" : "Chưa chạy đủ") : "Chưa có báo cáo"}</span>
         </div>
-        {!deepReport ? <ArtifactEmpty message={deepArtifact?.message ?? null} icon={<SparklesIcon size={25} />} /> : (
+        {!deepReport ? <ArtifactEmpty message={deepArtifact?.message ?? null} /> : (
           <>
             <div className="eval-report-meta">
-              <span><ClockIcon size={14} />{formatGeneratedAt(deepArtifact?.generated_at ?? null)}</span>
-              <span>Answer: <strong>{deepReport.answer_model || "—"}</strong></span>
-              <span>Judge: <strong>{deepReport.judge_model || "—"}</strong></span>
-              <span>{deepReport.independent_judge ? "Judge độc lập" : "Judge cùng model"}</span>
+              <span>{formatGeneratedAt(deepArtifact?.generated_at ?? null)}</span>
+              <span>Model trả lời: <strong>{deepReport.answer_model || "-"}</strong></span>
+              <span>Model chấm: <strong>{deepReport.judge_model || "-"}</strong></span>
+              <span>{deepReport.independent_judge ? "Người chấm độc lập" : "Chấm bằng chính model trả lời"}</span>
             </div>
             {selfGraded ? (
               <div className="alert alert-warning">
-                Judge dùng chung model với model sinh câu trả lời ({deepReport.answer_model || "—"}), nên các metric
-                LLM-as-judge bên dưới đo mức độ tự nhất quán chứ không phải chất lượng — mô hình từng chấm 1.00 cho
-                câu trả lời có lỗi đã xác nhận. Hãy căn cứ vào các gate xác định (Deterministic) và chạy lại với
-                <code> --judge-model</code> khác để có ý kiến độc lập.
+                <span>
+                Model chấm trùng với model trả lời ({deepReport.answer_model || "-"}), nên điểm LLM bên dưới chỉ đo mức
+                tự nhất quán, không phải chất lượng. Model này từng chấm 1.00 cho câu trả lời có lỗi đã xác nhận. Hãy
+                căn cứ vào các kiểm tra bằng quy tắc và chạy lại với <code>--judge-model</code> khác để có ý kiến độc lập.
+                </span>
               </div>
             ) : null}
             <div className="eval-report-facts">
-              <div><span>Golden cases</span><strong>{deepReport.cases}</strong></div>
+              <div><span>Câu hỏi chuẩn</span><strong>{deepReport.cases}</strong></div>
               <div><span>Lượt chạy</span><strong>{deepReport.runs}</strong></div>
-              <div><span>Gate xác định</span><strong className={scoreTone(deepGateRate) === "success" ? "is-success" : "is-danger"}>{percent(deepGateRate)}</strong></div>
-              <div><span>LLM-judge {selfGraded ? "(tự chấm)" : ""}</span><strong>{percent(deepReport.judged_pass_rate ?? null)}</strong></div>
+              <div><span>Đạt theo quy tắc</span><strong className={scoreTone(deepGateRate) === "success" ? "is-success" : "is-danger"}>{percent(deepGateRate)}</strong></div>
+              <div><span>Đạt theo LLM {selfGraded ? "(tự chấm)" : ""}</span><strong>{percent(deepReport.judged_pass_rate ?? null)}</strong></div>
               <div><span>Không đạt</span><strong className={deepReport.failed ? "is-danger" : "is-success"}>{deepReport.failed}</strong></div>
             </div>
             <div className="eval-report-columns">
               <div>
-                <h4>Metric DeepEval</h4>
+                <h3>Từng tiêu chí</h3>
                 <div className="eval-report-metric-list">
                   {Object.entries(deepReport.metrics).map(([name, metric]) => <MetricRow key={name} name={name} passed={metric.passed} total={metric.total} score={metric.mean_score} examples={metric.examples} deterministic={deepReport.deterministic_metrics.includes(name)} />)}
                 </div>
               </div>
               <div>
-                <h4>Cases cần chú ý</h4>
-                {deepCasesNeedingAttention.length === 0 ? <div className="ops-empty-state compact"><CheckIcon size={22} /><strong>Tất cả case đều đạt</strong></div> : (
+                <h3>Câu hỏi cần chú ý</h3>
+                {deepCasesNeedingAttention.length === 0 ? <div className="panel-empty">Tất cả câu hỏi đều đạt</div> : (
                   <div className="eval-case-list">
-                    {deepCasesNeedingAttention.map(([caseId, stats]) => <div key={caseId}><span>{stats.flaky ? "Flaky" : "Fail"}</span><strong>{caseId}</strong><em>{stats.passed}/{stats.attempts} đạt · {percent(stats.pass_rate)}</em></div>)}
+                    {deepCasesNeedingAttention.map(([caseId, stats]) => <div key={caseId}><span>{stats.flaky ? "Chập chờn" : "Không đạt"}</span><strong>{caseId}</strong><em>{stats.passed}/{stats.attempts} đạt, {percent(stats.pass_rate)}</em></div>)}
                   </div>
                 )}
               </div>
@@ -314,33 +309,33 @@ export function EvalTab() {
         )}
       </section>
 
-      <section className="business-panel admin-ui-panel eval-report-panel">
+      <section className="business-panel">
         <div className="business-panel-head">
-          <div><h3>Pipeline Evaluation</h3><p>Grader xác định trên trace: grounding, retrieval, inventory, retry và latency.</p></div>
-          <span className={`eval-report-status ${pipelineReport ? "is-ready" : ""}`}>{pipelineReport ? "Report sẵn sàng" : "Chưa có report"}</span>
+          <div><h2>Kiểm tra pipeline</h2><p>Chấm bằng quy tắc trên từng lượt: bám nguồn, truy xuất, tra tồn kho, thử lại và độ trễ.</p></div>
+          <span className={`badge ${pipelineReport ? "badge-success" : "badge-muted"}`}>{pipelineReport ? "Đã có báo cáo" : "Chưa có báo cáo"}</span>
         </div>
-        {!pipelineReport ? <ArtifactEmpty message={pipelineArtifact?.message ?? null} icon={<ActivityIcon size={25} />} /> : (
+        {!pipelineReport ? <ArtifactEmpty message={pipelineArtifact?.message ?? null} /> : (
           <>
-            <div className="eval-report-meta"><span><ClockIcon size={14} />{formatGeneratedAt(pipelineArtifact?.generated_at ?? null)}</span><span>{pipelineArtifact?.source === "live_traces" ? "Tổng hợp từ trace hiện tại" : "Báo cáo offline"}</span><span>{pipelineReport.retries} trace có retry</span></div>
+            <div className="eval-report-meta"><span>{formatGeneratedAt(pipelineArtifact?.generated_at ?? null)}</span><span>{pipelineArtifact?.source === "live_traces" ? "Tổng hợp từ lượt chạy hiện tại" : "Báo cáo chạy riêng"}</span><span>{pipelineReport.retries} lượt phải thử lại</span></div>
             <div className="eval-report-facts eval-report-facts--pipeline">
-              <div><span>Trace đã chấm</span><strong>{pipelineReport.runs}</strong></div>
-              <div><span>Pass rate</span><strong>{percent(pipelineReport.pass_rate)}</strong></div>
-              <div><span>Latency p50</span><strong>{formatLatency(pipelineReport.latency_ms.p50)}</strong></div>
-              <div><span>Latency p95</span><strong>{formatLatency(pipelineReport.latency_ms.p95)}</strong></div>
+              <div><span>Lượt đã chấm</span><strong>{pipelineReport.runs}</strong></div>
+              <div><span>Tỷ lệ đạt</span><strong>{percent(pipelineReport.pass_rate)}</strong></div>
+              <div><span>Độ trễ p50</span><strong>{formatLatency(pipelineReport.latency_ms.p50)}</strong></div>
+              <div><span>Độ trễ p95</span><strong>{formatLatency(pipelineReport.latency_ms.p95)}</strong></div>
             </div>
             <div className="eval-report-columns">
               <div>
-                <h4>Quality gates</h4>
+                <h3>Từng tiêu chí</h3>
                 <div className="eval-report-metric-list">
                   {Object.entries(pipelineReport.graders).map(([name, grader]) => <MetricRow key={name} name={name} passed={grader.passed} total={grader.total} examples={grader.examples} deterministic />)}
                 </div>
               </div>
               <div>
-                <h4>Failure modes</h4>
-                {failureModes.length === 0 ? <div className="ops-empty-state compact"><CheckIcon size={22} /><strong>Không có failure mode</strong></div> : (
+                <h3>Kiểu lỗi</h3>
+                {failureModes.length === 0 ? <div className="panel-empty">Không ghi nhận lỗi</div> : (
                   <div className="eval-failure-mode-list">{failureModes.map(([name, count]) => <div key={name}><span>{name}</span><strong>{count}</strong></div>)}</div>
                 )}
-                <div className="eval-latency-max"><span>Latency cao nhất</span><strong>{formatLatency(pipelineReport.latency_ms.max)}</strong></div>
+                <div className="eval-latency-max"><span>Độ trễ cao nhất</span><strong>{formatLatency(pipelineReport.latency_ms.max)}</strong></div>
               </div>
             </div>
           </>
@@ -348,8 +343,8 @@ export function EvalTab() {
       </section>
 
       {selected ? (
-        <aside className="business-detail-drawer eval-detail-drawer" aria-live="polite">
-          <div><div><p>Chi tiết phản hồi</p><h3>Câu hỏi #{selected.message_id}</h3><span>Ưu tiên kiểm tra tài liệu và câu trả lời gốc.</span></div><button type="button" onClick={() => setSelected(null)} aria-label="Đóng chi tiết"><XIcon size={17} /></button></div>
+        <aside className="detail-drawer" aria-live="polite">
+          <div><div><h3>Câu hỏi #{selected.message_id}</h3><span>Ưu tiên kiểm tra tài liệu và câu trả lời gốc.</span></div><button type="button" onClick={() => setSelected(null)} aria-label="Đóng chi tiết"><XIcon size={17} /></button></div>
           <blockquote>{selected.question}</blockquote>
           <dl><div><dt>Số lượt báo cáo</dt><dd>{selected.feedback_count}</dd></div><div><dt>Hướng xử lý</dt><dd>Kiểm tra nguồn / bổ sung tài liệu</dd></div></dl>
         </aside>

@@ -43,8 +43,8 @@ export const SHOP_TMDV_PROJECTS: ShopTmdvProject[] = [
     overview: {
       totalUnits: 24,
       storeys: "4 tầng nổi + 1 tum",
-      landArea: "81 – 165,5m²",
-      constructionArea: "57,9 – 61,2m²",
+      landArea: "81 - 165,5m²",
+      constructionArea: "57,9 - 61,2m²",
       floorArea: "218,1m²",
       handover: "Nhận nhà ngay",
       ownership: "Sở hữu 50 năm, được làm sổ hồng ngay",
@@ -74,9 +74,9 @@ export const SHOP_TMDV_PROJECTS: ShopTmdvProject[] = [
     overview: {
       totalUnits: 34,
       storeys: "4 tầng nổi + 1 tum",
-      landArea: "99 – 164,6m²",
-      constructionArea: "59 – 69,5m²",
-      floorArea: "209,6 – 243,2m²",
+      landArea: "99 - 164,6m²",
+      constructionArea: "59 - 69,5m²",
+      floorArea: "209,6 - 243,2m²",
       handover: "Nhận nhà ngay",
       ownership: "Sở hữu 50 năm, làm ngay sổ hồng",
     },
@@ -102,9 +102,9 @@ export const SHOP_TMDV_PROJECTS: ShopTmdvProject[] = [
     overview: {
       totalUnits: 44,
       storeys: "4 tầng nổi + 1 tum",
-      landArea: "88 – 232,8m²",
-      constructionArea: "53,1 – 56,6m²",
-      floorArea: "194,1 – 206,9m²",
+      landArea: "88 - 232,8m²",
+      constructionArea: "53,1 - 56,6m²",
+      floorArea: "194,1 - 206,9m²",
       handover: "Nhận nhà ngay (bàn giao thô)",
       ownership: "Sở hữu 50 năm, làm ngay sổ hồng",
     },
@@ -121,7 +121,7 @@ export const SHOP_TMDV_PROJECTS: ShopTmdvProject[] = [
     masterPlanTabs: [
       { label: "Tổng mặt bằng HA08", src: `${PROJECT_IMAGES_BASE_URL}/shop-thuong-mai-ha08/mat-bang-shop-thuong-mai-dich-vu-bien-ho-ha08-vinhomes-ocean-park-2048x1152.jpg` },
     ],
-    businessNote: "Phân khu Hải Âu quy hoạch 100% shophouse — các căn liền kề và biệt thự đều được phép kinh doanh, tạo lợi thế đa dạng cho các cửa hàng dịch vụ.",
+    businessNote: "Phân khu Hải Âu quy hoạch 100% shophouse, các căn liền kề và biệt thự đều được phép kinh doanh, tạo lợi thế đa dạng cho các cửa hàng dịch vụ.",
   },
   {
     projectId: "shop-thuong-mai-bh9b",
@@ -132,9 +132,9 @@ export const SHOP_TMDV_PROJECTS: ShopTmdvProject[] = [
     overview: {
       totalUnits: 19,
       storeys: "4 tầng nổi + 1 tum",
-      landArea: "107,3 – 159,2m²",
-      constructionArea: "66,3 – 91m²",
-      floorArea: "201,4 – 364,8m²",
+      landArea: "107,3 - 159,2m²",
+      constructionArea: "66,3 - 91m²",
+      floorArea: "201,4 - 364,8m²",
       handover: "Nhận nhà ngay",
       ownership: "Sở hữu 50 năm, làm ngay sổ hồng",
     },
@@ -173,10 +173,10 @@ export function ShopTmdvZone({ shopCode }: { shopCode: string }) {
   return (
     <div id={p.anchorId} className="anchor-section">
       <ZoneHeaderBanner title={p.fullName} subtitle={p.subtitle} />
-      <TowerSpotlight projectId={p.projectId} image={p.exteriorTabs[0].src} oval={false} hideImage />
+      <TowerSpotlight projectId={p.projectId} image={p.exteriorTabs[0].src} hideImage />
       <FloorPlanTabs title={`Vị trí ${p.code}`} tabs={p.locationTabs} compact />
-      <div className="intro-text" style={{ marginBottom: 20 }}>
-        <ul className="zone-spotlight-list">
+      <div className="prose">
+        <ul className="prose-list">
           <li>
             <strong>Tổng số căn:</strong> {p.overview.totalUnits} căn
           </li>
@@ -200,7 +200,7 @@ export function ShopTmdvZone({ shopCode }: { shopCode: string }) {
           </li>
         </ul>
         {p.businessNote && (
-          <p className="page-sub" style={{ maxWidth: "none" }}>
+          <p>
             <em>{p.businessNote}</em>
           </p>
         )}

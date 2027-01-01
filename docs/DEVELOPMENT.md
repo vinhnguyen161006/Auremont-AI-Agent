@@ -101,6 +101,7 @@ npm run dev          # dev server at http://localhost:5173
 npm run build        # production build into frontend/dist
 npm run preview      # preview the build
 npm run lint         # oxlint
+npm test             # node --test
 ```
 
 ## Database migrations (Alembic)

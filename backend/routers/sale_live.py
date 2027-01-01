@@ -125,7 +125,7 @@ def _lead_reason(lead: Lead | None) -> str | None:
         return None
     fired = [name for name, value in (lead.signals.get("flags") or {}).items() if value]
     labels = [_SIGNAL_LABELS[name] for name in fired if name in _SIGNAL_LABELS]
-    return " · ".join(labels) if labels else None
+    return ", ".join(labels) if labels else None
 
 
 _SIGNAL_LABELS = {

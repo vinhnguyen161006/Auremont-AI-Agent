@@ -3,7 +3,7 @@ import { api } from "../../api/client";
 import { formatVnd } from "../../api/billing";
 import { AdminMetricCard } from "../../components/admin/AdminMetricCard";
 import { AdminPageHeader } from "../../components/admin/AdminPageHeader";
-import { CheckIcon, ClockIcon, RefreshIcon, XIcon } from "../../components/Icons";
+import { RefreshIcon, XIcon } from "../../components/Icons";
 
 type RequestStatus = "pending" | "contacted" | "approved" | "rejected";
 
@@ -41,6 +41,13 @@ const STATUS_LABELS: Record<RequestStatus, string> = {
   rejected: "Từ chối",
 };
 
+const STATUS_BADGES: Record<RequestStatus, string> = {
+  pending: "badge-warning",
+  contacted: "badge-muted",
+  approved: "badge-success",
+  rejected: "badge-danger",
+};
+
 const FILTERS: Array<{ value: RequestStatus | "all"; label: string }> = [
   { value: "pending", label: "Chờ duyệt" },
   { value: "contacted", label: "Đã liên hệ" },
@@ -50,9 +57,9 @@ const FILTERS: Array<{ value: RequestStatus | "all"; label: string }> = [
 ];
 
 function formatDate(value: string | null): string {
-  if (!value) return "—";
+  if (!value) return "-";
   const parsed = new Date(value);
-  return Number.isNaN(parsed.getTime()) ? "—" : parsed.toLocaleString("vi-VN");
+  return Number.isNaN(parsed.getTime()) ? "-" : parsed.toLocaleString("vi-VN");
 }
 
 export function BillingRequestsTab() {
@@ -107,13 +114,12 @@ export function BillingRequestsTab() {
     .reduce((sum, row) => sum + row.quoted_monthly_total_vnd, 0);
 
   return (
-    <div className="page admin-dashboard-page business-dashboard admin-workspace">
+    <div className="page">
       <AdminPageHeader
-        eyebrow="Doanh nghiệp"
         title="Yêu cầu đăng ký gói"
-        description="Duyệt yêu cầu từ sàn giao dịch. Kích hoạt sẽ tạo workspace, tài khoản chủ sở hữu và subscription cùng lúc."
+        description="Duyệt yêu cầu từ sàn giao dịch. Kích hoạt sẽ tạo workspace, tài khoản chủ sở hữu và gói dịch vụ cùng lúc."
         actions={
-          <button className="business-refresh" type="button" disabled={loading} onClick={() => void load()}>
+          <button className="btn btn-outline" type="button" disabled={loading} onClick={() => void load()}>
             <RefreshIcon size={15} className={loading ? "is-spinning" : ""} /> Làm mới
           </button>
         }
@@ -122,12 +128,11 @@ export function BillingRequestsTab() {
       {failed ? <div className="alert alert-danger">Không tải được danh sách yêu cầu.</div> : null}
       {actionError ? <div className="alert alert-danger">{actionError}</div> : null}
 
-      <div className="admin-metric-grid admin-workspace-metrics">
+      <div className="metrics">
         <AdminMetricCard
           label="Đang chờ duyệt"
           value={pendingCount}
           hint="Cần xử lý"
-          icon={<ClockIcon size={20} />}
           tone={pendingCount ? "warning" : "success"}
           tooltip="Số yêu cầu chưa được duyệt hoặc từ chối."
         />
@@ -135,18 +140,17 @@ export function BillingRequestsTab() {
           label="Doanh thu tháng đã kích hoạt"
           value={formatVnd(monthlyValue)}
           hint="Theo báo giá lúc đăng ký"
-          icon={<CheckIcon size={20} />}
           tone="success"
           tooltip="Tổng giá trị hàng tháng của các yêu cầu đã kích hoạt trong danh sách hiện tại."
         />
       </div>
 
-      <div className="admin-filter-row">
+      <div className="segmented">
         {FILTERS.map((option) => (
           <button
             key={option.value}
             type="button"
-            className={`admin-filter-chip ${filter === option.value ? "is-active" : ""}`}
+            className={filter === option.value ? "is-active" : ""}
             onClick={() => setFilter(option.value)}
           >
             {option.label}
@@ -154,27 +158,26 @@ export function BillingRequestsTab() {
         ))}
       </div>
 
-      <section className="business-panel admin-ui-panel">
+      <section className="business-panel">
         {loading && rows.length === 0 ? (
-          <div className="admin-empty compact">Đang tải yêu cầu…</div>
+          <div className="panel-empty">Đang tải yêu cầu...</div>
         ) : rows.length === 0 ? (
-          <div className="ops-empty-state compact">
-            <CheckIcon size={24} />
+          <div className="panel-empty">
             <strong>Không có yêu cầu nào</strong>
             <span>Yêu cầu đăng ký mới sẽ xuất hiện tại đây.</span>
           </div>
         ) : (
-          <div className="admin-table-wrap">
-            <table className="admin-table">
+          <div className="data-table-wrap">
+            <table className="data-table">
               <thead>
                 <tr>
                   <th>Doanh nghiệp</th>
                   <th>Gói</th>
-                  <th>Seat</th>
+                  <th>Số chỗ</th>
                   <th>Giá trị / tháng</th>
                   <th>Trạng thái</th>
                   <th>Gửi lúc</th>
-                  <th />
+                  <th><span className="sr-only">Thao tác</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -182,16 +185,15 @@ export function BillingRequestsTab() {
                   <tr key={row.id}>
                     <td>
                       <strong>{row.company_name}</strong>
-                      <br />
                       <small>
-                        {row.contact_name} · {row.contact_email}
+                        {row.contact_name}, {row.contact_email}
                       </small>
                     </td>
                     <td>{row.plan_id}</td>
                     <td>{row.seats}</td>
                     <td>{formatVnd(row.quoted_monthly_total_vnd)}</td>
                     <td>
-                      <span className={`admin-status-badge is-${row.status}`}>{STATUS_LABELS[row.status]}</span>
+                      <span className={`badge ${STATUS_BADGES[row.status]}`}>{STATUS_LABELS[row.status]}</span>
                     </td>
                     <td>{formatDate(row.created_at)}</td>
                     <td>
@@ -215,12 +217,11 @@ export function BillingRequestsTab() {
       </section>
 
       {selected ? (
-        <aside className="business-detail-drawer" aria-live="polite">
+        <aside className="detail-drawer" aria-live="polite">
           <div>
             <div>
-              <p>Yêu cầu #{selected.id}</p>
-              <h3>{selected.company_name}</h3>
-              <span>{STATUS_LABELS[selected.status]}</span>
+                            <h3>{selected.company_name}</h3>
+              <span>Yêu cầu #{selected.id}, {STATUS_LABELS[selected.status].toLowerCase()}</span>
             </div>
             <button type="button" onClick={() => setSelected(null)} aria-label="Đóng chi tiết">
               <XIcon size={17} />
@@ -241,14 +242,14 @@ export function BillingRequestsTab() {
               <dd>{selected.contact_phone}</dd>
             </div>
             <div>
-              <dt>Gói / seat</dt>
+              <dt>Gói và số chỗ</dt>
               <dd>
-                {selected.plan_id} · {selected.seats} seat
+                {selected.plan_id}, {selected.seats} chỗ
               </dd>
             </div>
             <div>
               <dt>Đơn giá</dt>
-              <dd>{formatVnd(selected.quoted_price_per_seat_vnd)} / seat</dd>
+              <dd>{formatVnd(selected.quoted_price_per_seat_vnd)} mỗi chỗ</dd>
             </div>
             <div>
               <dt>Tổng mỗi tháng</dt>
@@ -256,11 +257,11 @@ export function BillingRequestsTab() {
             </div>
             <div>
               <dt>Mã số thuế</dt>
-              <dd>{selected.tax_code ?? "—"}</dd>
+              <dd>{selected.tax_code ?? "-"}</dd>
             </div>
             <div>
               <dt>Địa chỉ hoá đơn</dt>
-              <dd>{selected.billing_address ?? "—"}</dd>
+              <dd>{selected.billing_address ?? "-"}</dd>
             </div>
             {selected.note ? (
               <div>
@@ -277,21 +278,20 @@ export function BillingRequestsTab() {
           </dl>
 
           {selected.status === "approved" ? (
-            <p className="admin-drawer-hint">
+            <p className="page-note">
               Workspace đã được tạo. Tài khoản chủ sở hữu đăng nhập bằng chính email và mật khẩu họ đã đăng ký.
             </p>
           ) : (
             <>
-              <label className="login-label">
+              <label className="field">
                 Ghi chú duyệt (hiển thị nội bộ)
                 <textarea
-                  className="login-input"
                   rows={3}
                   value={reviewNote}
                   onChange={(event) => setReviewNote(event.target.value)}
                 />
               </label>
-              <div className="register-business-actions">
+              <div className="detail-drawer-actions">
                 <button
                   type="button"
                   className="btn btn-outline"

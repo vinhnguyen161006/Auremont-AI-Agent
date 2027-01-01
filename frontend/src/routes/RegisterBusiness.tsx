@@ -3,10 +3,6 @@ import { Link, useSearchParams } from "react-router-dom";
 import { billingApi, formatVnd, type Plan, type PlanId, type Quote } from "../api/billing";
 import { AuremontLogoIcon, CheckCircleIcon, LoaderIcon } from "../components/Icons";
 import { PHONE_ERROR, isValidPhone, normalisePhone } from "../utils/phone";
-import { PROJECT_IMAGES_BASE_URL } from "../config";
-
-const HERO_IMAGE_URL =
-  `${PROJECT_IMAGES_BASE_URL}/vinhomes-ocean-park/masteri-grand-coast-bg-homepage.jpg`;
 
 // Business sign-up, deliberately separate from /register.
 //
@@ -111,20 +107,16 @@ export function RegisterBusiness() {
   };
 
   return (
-    <div className="login-page" style={{ "--hero-image-url": `url(${HERO_IMAGE_URL})` } as React.CSSProperties}>
-      <div className="login-page-scrim" />
-
-      <div className="login-card register-business-card">
-        <div className="login-logo">
-          <AuremontLogoIcon size={36} />
-          <span className="logo-text" style={{ fontSize: "1.25rem" }}>
-            Auremont
-          </span>
-        </div>
+    <div className="register-business">
+      <div className="register-business-card">
+        <Link to="/" className="login-logo">
+          <AuremontLogoIcon size={30} />
+          <span className="logo-text">Auremont</span>
+        </Link>
 
         {step === "done" ? (
           <div className="register-business-done">
-            <CheckCircleIcon size={44} />
+            <CheckCircleIcon size={28} />
             <h1 className="login-title">Đã nhận yêu cầu đăng ký</h1>
             <p className="login-subtitle">
               Bộ phận kinh doanh sẽ liên hệ với <strong>{email.trim()}</strong> trong vòng 1 ngày làm việc để xác nhận
@@ -143,7 +135,7 @@ export function RegisterBusiness() {
             </p>
 
             <ol className="register-business-steps" aria-label="Các bước đăng ký">
-              <li className={step === "plan" ? "is-active" : "is-done"}>Chọn gói</li>
+              <li className={step === "plan" ? "is-active" : "is-done"} aria-current={step === "plan" ? "step" : undefined}>Chọn gói</li>
               <li className={step === "details" ? "is-active" : step === "review" ? "is-done" : ""}>
                 Thông tin doanh nghiệp
               </li>
@@ -153,7 +145,7 @@ export function RegisterBusiness() {
             {plansError ? <div className="alert alert-danger">{plansError}</div> : null}
             {error ? <div className="alert alert-danger">{error}</div> : null}
 
-            {step === "plan" ? (
+            {step === "plan" && plans.length > 0 ? (
               <div className="register-business-plans">
                 {plans.map((plan) => (
                   <button
@@ -178,12 +170,12 @@ export function RegisterBusiness() {
             ) : null}
 
             {step === "details" && selectedPlan ? (
-              <form className="login-form" onSubmit={goToReview}>
+              <form className="login-form register-business-form" onSubmit={goToReview}>
                 <div className="register-business-chosen">
                   <span>
-                    Gói <strong>{selectedPlan.name}</strong> — {formatVnd(selectedPlan.price_per_seat_vnd)}/seat/tháng
+                    Gói <strong>{selectedPlan.name}</strong>: {formatVnd(selectedPlan.price_per_seat_vnd)}/seat/tháng
                   </span>
-                  <button type="button" className="link-button" onClick={() => setStep("plan")}>
+                  <button type="button" className="business-reset" onClick={() => setStep("plan")}>
                     Đổi gói
                   </button>
                 </div>

@@ -29,34 +29,32 @@ const SENIQUE_AMENITY_PHOTOS: ImageTab[] = [
 // as SapphireSpotlight since this is also an independent zone (not a sub-zone).
 function SeniqueSpotlight() {
   return (
-    <section className="zone-spotlight">
-      <h3 className="zone-spotlight-title">Phân khu The Senique Hanoi</h3>
-      <p className="zone-spotlight-subtitle">Compound khép kín đầu tiên tại Ocean Park</p>
+    <section className="section-block">
+      <h2 className="section-title">Phân khu The Senique Hanoi</h2>
+      <p className="section-sub">Compound khép kín đầu tiên tại Ocean Park</p>
 
-      <div className="zone-spotlight-grid">
-        <div className="zone-spotlight-text">
-          <p className="page-sub" style={{ maxWidth: "none" }}>
-            <strong className="zone-spotlight-lead">The Senique Hanoi</strong> là khu căn hộ cao cấp tọa lạc tại vị
+      <div className="split">
+        <div className="prose">
+          <p>
+            <strong>The Senique Hanoi</strong> là khu căn hộ cao cấp tọa lạc tại vị
             trí trung tâm Vinhomes Ocean Park, do <strong>CapitaLand Development</strong> (qua Công ty Cổ phần đầu tư
-            phát triển kinh doanh Bình Minh) phát triển — dự án đầu tiên theo mô hình{" "}
+            phát triển kinh doanh Bình Minh) phát triển, là dự án đầu tiên theo mô hình{" "}
             <strong>Compound (khu khép kín)</strong> tại Ocean Park.
           </p>
-          <p className="page-sub" style={{ maxWidth: "none" }}>
-            Dự án gồm <strong>3 tòa</strong> căn hộ cao <strong>37 tầng</strong> — <strong>The Senique 1</strong>,{" "}
+          <p>
+            Dự án gồm <strong>3 tòa</strong> căn hộ cao <strong>37 tầng</strong>: <strong>The Senique 1</strong>,{" "}
             <strong>The Senique 2</strong> và <strong>The Senique Premier</strong>, tổng số khoảng{" "}
             <strong>2.152 căn</strong>.
           </p>
-          <p className="page-sub" style={{ maxWidth: "none" }}>
+          <p>
             Căn hộ đa dạng loại hình 1PN, 2PN, 3PN, 4PN, Duplex, Penthouse, giá bán từ khoảng{" "}
             <strong>68 triệu đồng/m²</strong>, sở hữu không thời hạn, dự kiến bàn giao <strong>Quý 2/2027</strong>.
           </p>
         </div>
-        <div className="zone-spotlight-media">
-          <img
+        <img className="split-image"
             src={`${PROJECT_IMAGES_BASE_URL}/the-senique-hanoi/the-senique-hanoi-phoi-canh.jpg`}
             alt="Phân khu The Senique Hanoi"
           />
-        </div>
       </div>
     </section>
   );
@@ -136,25 +134,16 @@ export function TheSeniqueHanoiZone() {
       <SeniqueSpotlight />
       <PriceTable projectId="the-senique-hanoi" />
       <SeniqueLayoutGallery />
-      <div id="the-senique-1" className="anchor-section section-block">
-        <h3 className="intro-title">
-          <span className="intro-title-bar" />
-          Tòa The Senique 1
-        </h3>
+      <div id="the-senique-1" className="anchor-section">
+        <h2 className="section-title">Tòa The Senique 1</h2>
         <FloorPlanTabs title="Mặt bằng theo tầng" tabs={SENIQUE_1_FLOOR_PLANS} />
       </div>
-      <div id="the-senique-2" className="anchor-section section-block">
-        <h3 className="intro-title">
-          <span className="intro-title-bar" />
-          Tòa The Senique 2
-        </h3>
+      <div id="the-senique-2" className="anchor-section">
+        <h2 className="section-title">Tòa The Senique 2</h2>
         <FloorPlanTabs title="Mặt bằng theo tầng" tabs={SENIQUE_2_FLOOR_PLANS} />
       </div>
       <div className="section-block">
-        <h3 className="intro-title">
-          <span className="intro-title-bar" />
-          Tòa The Senique Premier
-        </h3>
+        <h2 className="section-title">Tòa The Senique Premier</h2>
         <FloorPlanTabs title="Mặt bằng theo tầng" tabs={SENIQUE_PREMIER_FLOOR_PLANS} />
       </div>
       <FloorPlanTabs title="Tổng mặt bằng & Vị trí" tabs={SENIQUE_MASTER_PLANS} />

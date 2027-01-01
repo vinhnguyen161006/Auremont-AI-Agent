@@ -87,7 +87,7 @@ def test_observability_aggregates_trace_tokens_logs_and_fallbacks(client, db_ses
     assert body["logs"][0]["severity"] == "ERROR"
     assert body["traces"][0]["run_id"] == "trace-123"
     assert body["fallback_alerts"][0]["severity"] == "critical"
-    assert next(row for row in body["budget_intents"] if row["label"] == "3–5 tỷ")["count"] == 1
+    assert next(row for row in body["budget_intents"] if row["label"] == "3 - 5 tỷ")["count"] == 1
 
     trace_response = test_client.get("/api/v1/admin/observability/traces/trace-123")
     assert trace_response.status_code == 200

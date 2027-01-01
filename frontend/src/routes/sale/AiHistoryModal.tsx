@@ -6,9 +6,9 @@ import { AnswerImageStrip } from "./AnswerImageStrip";
 import { PropertyListingCarousel } from "../PropertyListingCarousel";
 import { MessageContent } from "../../components/MessageContent";
 import { CitationList } from "../../components/CitationList";
-import { AuremontAvatar } from "../../components/AuremontAvatar";
+import { } from "../../components/AuremontAvatar";
 import { parseServerDate } from "../../utils/datetime";
-import { LoaderIcon, UserIcon, XIcon } from "../../components/Icons";
+import { LoaderIcon, XIcon } from "../../components/Icons";
 
 function formatTime(iso: string): string {
   const d = parseServerDate(iso);
@@ -46,7 +46,7 @@ export function AiHistoryModal({ sessionId, open, onClose }: AiHistoryModalProps
         startTransition(() => setHistory({ sessionId, messages: result }));
       })
       .catch(() => {
-        if (!cancelled) setError("Không tải được hội thoại AI — vui lòng thử lại.");
+        if (!cancelled) setError("Không tải được hội thoại AI. Vui lòng thử lại.");
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -66,7 +66,7 @@ export function AiHistoryModal({ sessionId, open, onClose }: AiHistoryModalProps
   if (!open) return null;
 
   return createPortal(
-    <div className="admin-modal-backdrop ai-history-backdrop" role="presentation" onMouseDown={onClose}>
+    <div className="modal-backdrop ai-history-backdrop" role="presentation" onMouseDown={onClose}>
       <section
         className="chat-page ai-history-modal"
         role="dialog"
@@ -78,10 +78,10 @@ export function AiHistoryModal({ sessionId, open, onClose }: AiHistoryModalProps
           <div className="chat-topbar-info">
             <div>
               <div className="chat-topbar-name">Hội thoại với Auremont AI</div>
-              <div className="chat-topbar-status">Chỉ xem — trước khi khách yêu cầu gặp chuyên viên</div>
+              <div className="chat-topbar-status">Chỉ xem, trước khi khách yêu cầu gặp chuyên viên</div>
             </div>
           </div>
-          <button className="btn btn-ghost btn-sm" type="button" onClick={onClose} aria-label="Đóng">
+          <button className="icon-btn" type="button" onClick={onClose} aria-label="Đóng">
             <XIcon size={16} />
           </button>
         </header>
@@ -104,13 +104,10 @@ export function AiHistoryModal({ sessionId, open, onClose }: AiHistoryModalProps
                   key={m.id}
                   className={`chat-message ai-history-message ${isCustomer ? "chat-message--bot" : "chat-message--user"}`}
                 >
-                  <div className={`chat-avatar ${isCustomer ? "chat-avatar--bot" : "chat-avatar--user"}`}>
-                    {isCustomer ? <UserIcon size={16} /> : <AuremontAvatar size={20} emotion={m.emotion ?? "idle"} variant="face" />}
-                  </div>
                   <div className="chat-bubble-wrap">
                     {!isCustomer && <span className="chat-sale-label">Auremont AI</span>}
                     <div className={`chat-bubble ${isCustomer ? "chat-bubble--bot" : "chat-bubble--user"}`}>
-                      <MessageContent content={m.content} className="chat-bubble-text" />
+                      <MessageContent content={m.content} fromAi={m.sender === "agent"} className="chat-bubble-text" />
                       {!isCustomer && m.citations && m.citations.length > 0 && (
                         <CitationList citations={m.citations} className="chat-citations" label="Nguồn" />
                       )}

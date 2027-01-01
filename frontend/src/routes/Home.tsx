@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { CategoryCard } from "../components/CategoryCard";
 import { PricingSection } from "../components/PricingSection";
@@ -7,15 +7,7 @@ import { FloorPlanTabs } from "./sale/inventory/shared";
 import { fetchCategories, fetchProjectOverview } from "../api/projects";
 import type { ProjectOverview } from "../api/projects";
 import type { CategorySummary } from "../types/project";
-import {
-  ArrowRightIcon,
-  ChatIcon,
-  DatabaseIcon,
-  LayersIcon,
-  SearchIcon,
-  ShieldCheckIcon,
-  SparklesIcon,
-} from "../components/Icons";
+import { ArrowRightIcon } from "../components/Icons";
 import { PROJECT_IMAGES_BASE_URL } from "../config";
 
 const HERO_IMAGE_URL =
@@ -37,44 +29,37 @@ const MASTER_PLAN_TABS = [
 
 const MAP_EMBED_SRC = "https://www.google.com/maps?q=Vinhomes+Ocean+Park,+Gia+L%C3%A2m,+H%C3%A0+N%E1%BB%99i&output=embed";
 
-const STATS = [
-  { label: "Luôn sẵn sàng trả lời 24/7", icon: <ChatIcon size={18} /> },
-  { label: "Tồn kho cập nhật tức thời", icon: <DatabaseIcon size={18} /> },
-  { label: "Luôn có nguồn trích dẫn", icon: <LayersIcon size={18} /> },
-  { label: "Kiểm chứng trước khi gửi khách", icon: <ShieldCheckIcon size={18} /> },
+const EXAMPLE_QUESTIONS = [
+  "Căn 2 phòng ngủ The Zurich giá bao nhiêu?",
+  "The Sapphire còn căn nào trống?",
+  "Chính sách thanh toán hiện tại thế nào?",
 ];
 
 const FEATURES = [
   {
-    title: "Tìm đúng thông tin trong kho tài liệu",
-    desc: "Auremont hiểu ngữ cảnh câu hỏi và tìm đúng đoạn thông tin liên quan nhất trong bảng giá, mặt bằng, chính sách bán hàng — không cần nhớ chính xác từ khoá.",
-    iconClass: "fi-emerald",
-    icon: <SearchIcon size={22} />,
+    title: "Tìm đúng đoạn trong kho tài liệu",
+    desc: "Bảng giá, mặt bằng, chính sách bán hàng. Hỏi bằng câu nói thường ngày, không cần nhớ từ khoá.",
   },
   {
-    title: "Tồn kho cập nhật theo thời gian thực",
-    desc: "Mọi câu trả lời về tình trạng căn đều lấy trực tiếp từ hệ thống tồn kho tại thời điểm hỏi, không dùng dữ liệu cũ đã lưu sẵn.",
-    iconClass: "fi-accent-2",
-    icon: <LayersIcon size={22} />,
+    title: "Tồn kho lấy tại thời điểm hỏi",
+    desc: "Tình trạng căn đọc trực tiếp từ hệ thống tồn kho, không dùng dữ liệu đã lưu sẵn.",
   },
   {
-    title: "Trả lời tức thì, kèm nguồn trích dẫn",
-    desc: "AI tổng hợp câu trả lời rõ ràng và luôn dẫn tới đúng tài liệu gốc, giúp bạn kiểm tra lại nhanh chóng khi cần.",
-    iconClass: "fi-accent",
-    icon: <SparklesIcon size={22} />,
+    title: "Câu trả lời kèm nguồn",
+    desc: "Mỗi câu dẫn tới tài liệu gốc để bạn kiểm tra lại khi cần.",
   },
   {
-    title: "Kiểm chứng trước khi gửi khách",
-    desc: "Câu trả lời liên quan tới giá hoặc cam kết sẽ được hệ thống tự kiểm tra và yêu cầu bạn xác nhận trước khi gửi, tránh sai sót đáng tiếc.",
-    iconClass: "fi-teal",
-    icon: <ShieldCheckIcon size={22} />,
+    title: "Giá và cam kết phải được xác nhận",
+    desc: "Nội dung về giá hoặc cam kết được kiểm chứng và chờ chuyên viên xác nhận trước khi gửi khách.",
   },
 ];
 
-// Home page for SALE only — ADMIN uses AdminHome (the admin dashboard) instead.
+/** Home page for visitors, customers and Sale. Admin uses AdminHome instead. */
 export function Home() {
-  const { username } = useAuth();
+  const { username, role } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
+  const [question, setQuestion] = useState("");
   const [categories, setCategories] = useState<CategorySummary[]>([]);
   const [overview, setOverview] = useState<ProjectOverview | null>(null);
 
@@ -93,214 +78,136 @@ export function Home() {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [location.hash]);
 
-  const actions = [
-    {
-      to: "/chat",
-      icon: <ChatIcon size={22} />,
-      title: "Chat với Auremont AI",
-      desc: "Hỏi nhanh về bảng giá, mặt bằng và tồn kho",
-      primary: true,
-    },
-    {
-      // Scrolls straight to the "Project lookup" section on this same page instead
-      // of navigating away, since that section already lives here (see onClick below).
-      to: "#tra-cuu-du-an",
-      icon: <SearchIcon size={22} />,
-      title: "Tra cứu dự án",
-      desc: "Xem danh sách phân khu, mặt bằng và bảng giá từng loại hình",
-      primary: false,
-    },
-  ];
-
-  const scrollToProjectLookup = (e: React.MouseEvent) => {
-    e.preventDefault();
-    document.getElementById("tra-cuu-du-an")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const ask = (event: React.FormEvent) => {
+    event.preventDefault();
+    navigate("/chat", { state: { prefill: question.trim() } });
   };
 
   return (
-    <div className="home home-compact">
-      <section className="hero home-hero">
-        <div
-          className="hero-media"
-          style={{ "--hero-image-url": `url(${HERO_IMAGE_URL})` } as React.CSSProperties}
-        />
-        <div className="hero-grid" />
-
-        <div className="container hero-inner">
-          <h1 className="hero-title">
-            Mọi thông tin,
-            <br />
-            một chạm
-          </h1>
-
-          <p className="hero-subtitle">
-            Chào {username ?? "bạn"}, giá bán, mặt bằng, tồn kho — không cần lục nhiều nguồn, mọi thứ ở ngay đây.
+    <div className="home">
+      <section className="container home-hero">
+        <div className="home-hero-text">
+          <h1 className="home-hero-title">Mọi thông tin, <span>một chạm</span></h1>
+          <p className="home-hero-lead">
+            Chào {username ?? "bạn"}, giá bán, mặt bằng và tồn kho Vinhomes Ocean Park đều ở đây, kèm nguồn để kiểm
+            tra lại.
           </p>
 
-          <div className="hero-nav-cards home-action-grid">
-            {actions.map((a) => (
-              <Link
-                key={a.to}
-                to={a.to}
-                onClick={a.to.startsWith("#") ? scrollToProjectLookup : undefined}
-                className={`hero-nav-card ${a.primary ? "hero-nav-card--primary" : ""}`}
-              >
-                <div className="hero-nav-card-icon">{a.icon}</div>
-                <div>
-                  <p className="hero-nav-card-title">{a.title}</p>
-                  <p className="hero-nav-card-desc">{a.desc}</p>
-                </div>
-                <ArrowRightIcon size={16} className="hero-nav-card-arrow" />
-              </Link>
-            ))}
+          {role === "sale" ? (
+            <div className="home-hero-actions">
+              <Link to="/live-inbox" className="btn btn-primary btn-lg">Xem khách đang chờ</Link>
+              <Link to="/chat" className="btn btn-outline btn-lg">Hỏi Auremont AI</Link>
+            </div>
+          ) : (
+            <>
+              <form className="home-ask" onSubmit={ask}>
+                <input
+                  value={question}
+                  onChange={(event) => setQuestion(event.target.value)}
+                  placeholder="Hỏi về giá, mặt bằng, tồn kho"
+                  aria-label="Câu hỏi cho Auremont AI"
+                />
+                <button type="submit" className="btn btn-primary">Hỏi Auremont</button>
+              </form>
+              <ul className="home-examples">
+                {EXAMPLE_QUESTIONS.map((example) => (
+                  <li key={example}>
+                    <Link to="/chat" state={{ prefill: example }}>{example}</Link>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+        <img className="home-hero-image" src={HERO_IMAGE_URL} alt="Phối cảnh khu căn hộ bên hồ, Vinhomes Ocean Park" />
+      </section>
+
+      <section className="container home-section" id="tra-cuu-du-an">
+        <div className="home-section-head">
+          <h2 className="home-section-title">Tra cứu theo loại hình</h2>
+          <Link to="/inventory/chung-cu" className="text-link">
+            Xem toàn bộ danh sách
+            <ArrowRightIcon size={14} />
+          </Link>
+        </div>
+        <div className="inv-grid">
+          {categories.map((category) => (
+            <CategoryCard key={category.slug} category={category} />
+          ))}
+        </div>
+      </section>
+
+      {overview && (
+        <section className="container home-section home-intro-grid">
+          <div>
+            <h2 className="home-section-title">{overview.name}</h2>
+            <p className="home-prose">{overview.description}</p>
+            {overview.highlights.length > 0 && (
+              <dl className="home-facts">
+                {overview.highlights.slice(0, 6).map((highlight) => {
+                  const [lead, ...rest] = highlight.split(" - ");
+                  return (
+                    <div key={highlight}>
+                      <dt>{lead}</dt>
+                      {rest.length > 0 && <dd>{rest.join(" - ")}</dd>}
+                    </div>
+                  );
+                })}
+              </dl>
+            )}
           </div>
+          <img
+            className="home-intro-image"
+            src={OVERVIEW_IMAGE_URL}
+            alt={overview.name}
+            onError={(event) => {
+              event.currentTarget.style.display = "none";
+            }}
+          />
+        </section>
+      )}
+
+      <section className="container home-section">
+        <h2 className="home-section-title">Tổng mặt bằng dự án</h2>
+        <p className="home-prose">
+          420 ha chia thành hai khu chức năng: khu chung cư khoảng 66 tòa căn hộ, xây theo từng giai đoạn; khu thấp
+          tầng gần 3.000 căn biệt thự, liền kề, shophouse và shop thương mại dịch vụ.
+        </p>
+        <FloorPlanTabs tabs={MASTER_PLAN_TABS} />
+      </section>
+
+      <section className="container home-section">
+        <h2 className="home-section-title">Bản đồ giao thông</h2>
+        <iframe
+          className="home-map"
+          src={MAP_EMBED_SRC}
+          title="Bản đồ vị trí Vinhomes Ocean Park"
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+        />
+      </section>
+
+      <section className="home-band">
+        <div className="container home-assist">
+          <div>
+            <h2 className="home-section-title">Auremont trả lời thế nào</h2>
+            <p className="home-prose">
+              Không chỉ tìm theo từ khoá: Auremont đối chiếu tài liệu với tồn kho rồi tự kiểm chứng trước khi trả lời.
+            </p>
+            <Link to="/chat" className="btn btn-primary btn-lg">Mở trợ lý AI</Link>
+          </div>
+          <dl className="home-assist-list">
+            {FEATURES.map((feature) => (
+              <div key={feature.title}>
+                <dt>{feature.title}</dt>
+                <dd>{feature.desc}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
       <PricingSection />
-
-      {overview && (
-        <section className="home-intro">
-          <div className="container home-intro-grid">
-            <div className="home-intro-text">
-              <h2 className="home-intro-title">{overview.name.toUpperCase()}</h2>
-              <p className="home-intro-desc">{overview.description}</p>
-
-              {overview.highlights.length > 0 && (
-                <ul className="home-intro-list">
-                  {overview.highlights.slice(0, 6).map((h) => {
-                    const [lead, ...rest] = h.split(" - ");
-                    const restText = rest.join(" - ");
-                    return (
-                      <li key={h}>
-                        <strong>{lead}</strong>
-                        {restText ? ` - ${restText}` : ""}
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </div>
-
-            <div className="home-intro-media">
-              <img
-                src={OVERVIEW_IMAGE_URL}
-                alt={overview.name}
-                onError={(e) => {
-                  e.currentTarget.style.display = "none";
-                  e.currentTarget.parentElement?.classList.add("home-intro-media--fallback");
-                }}
-              />
-            </div>
-          </div>
-        </section>
-      )}
-
-      <section className="home-plan">
-        <div className="container">
-          <h2 className="home-intro-title">Tổng mặt bằng dự án</h2>
-          <p className="home-intro-desc">
-            Với quy mô diện tích 420 ha, Vinhomes Ocean Park được quy hoạch thành 2 phân khu chức năng chính:
-          </p>
-          <ul className="home-intro-list home-plan-list">
-            <li>
-              <strong>Khu chung cư:</strong> khoảng 66 tòa căn hộ, chia thành nhiều phân khu theo từng giai đoạn.
-            </li>
-            <li>
-              <strong>Khu thấp tầng:</strong> khoảng gần 3.000 căn biệt thự, liền kề, shophouse và shop thương mại
-              dịch vụ.
-            </li>
-          </ul>
-          <FloorPlanTabs title="Quy hoạch & Vị trí" tabs={MASTER_PLAN_TABS} />
-        </div>
-      </section>
-
-      <section className="home-map">
-        <div className="home-map-banner">
-          <p className="home-map-title">Bản đồ giao thông Vinhomes Ocean Park</p>
-        </div>
-        <div className="container">
-          <div className="home-map-frame">
-            <iframe
-              src={MAP_EMBED_SRC}
-              title="Bản đồ vị trí Vinhomes Ocean Park"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
-          </div>
-        </div>
-      </section>
-
-      <section className="home-featured" id="tra-cuu-du-an">
-        <div className="container">
-          <div className="home-featured-head">
-            <div>
-              <p className="section-eyebrow">Tra cứu dự án</p>
-              <h2 className="home-section-title">Loại hình sản phẩm</h2>
-            </div>
-            <Link to="/inventory/chung-cu" className="home-featured-viewall">
-              Xem toàn bộ danh sách
-              <ArrowRightIcon size={14} />
-            </Link>
-          </div>
-          <div className="inv-grid">
-            {categories.map((c) => (
-              <CategoryCard key={c.slug} category={c} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="home-summary">
-        <div className="container home-summary-inner">
-          <div className="home-stats-row">
-            {STATS.map((s) => (
-              <div key={s.label} className="home-stat-pill">
-                <span className="home-stat-icon">{s.icon}</span>
-                <span>{s.label}</span>
-              </div>
-            ))}
-          </div>
-
-          <div className="home-feature-panel">
-            <div className="home-feature-head">
-              <p className="section-eyebrow">Cách Auremont hỗ trợ bạn</p>
-              <h2 className="home-section-title">Bốn điều Auremont làm cho bạn</h2>
-              <p className="section-subtitle">
-                Không chỉ tìm theo từ khoá — Auremont hiểu ngữ cảnh câu hỏi, đối chiếu tồn kho thực tế và tự kiểm
-                chứng câu trả lời trước khi đưa tới bạn.
-              </p>
-            </div>
-
-            <div className="home-feature-grid">
-              {FEATURES.map((f) => (
-                <article key={f.title} className="home-feature-item">
-                  <div className={`feature-icon-wrap ${f.iconClass}`}>{f.icon}</div>
-                  <div>
-                    <h3 className="feature-title">{f.title}</h3>
-                    <p className="feature-desc">{f.desc}</p>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="home-cta">
-        <div className="container home-cta-inner">
-          <div>
-            <p className="section-eyebrow">Bắt đầu ngay</p>
-            <h2 className="home-cta-title">Chưa biết bắt đầu từ đâu? Hỏi Auremont AI</h2>
-            <p className="home-cta-desc">
-              Mô tả nhu cầu khách hàng, Auremont gợi ý dự án phù hợp và tra cứu tồn kho tức thời cho bạn.
-            </p>
-          </div>
-          <Link to="/chat" className="btn btn-primary home-cta-btn">
-            Mở trợ lý AI
-          </Link>
-        </div>
-      </section>
     </div>
   );
 }

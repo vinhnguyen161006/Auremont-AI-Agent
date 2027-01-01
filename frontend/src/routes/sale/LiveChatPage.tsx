@@ -10,7 +10,7 @@ import { LeadInsightPanel } from "./LeadInsightPanel";
 import { AiHistoryModal } from "./AiHistoryModal";
 import { PropertyListingCarousel } from "../PropertyListingCarousel";
 import { parseServerDate } from "../../utils/datetime";
-import { AuremontAvatar } from "../../components/AuremontAvatar";
+import { } from "../../components/AuremontAvatar";
 import { MessageContent } from "../../components/MessageContent";
 import { CitationList } from "../../components/CitationList";
 import {
@@ -22,17 +22,17 @@ import {
 import {
   AlertTriangleIcon,
   ArrowLeftIcon,
+  ChatIcon,
   ClipboardListIcon,
   ClockIcon,
   LoaderIcon,
   RefreshIcon,
   SendIcon,
   ShieldCheckIcon,
-  SparklesIcon,
   UserIcon,
-  UsersIcon,
-  XIcon,
+    XIcon,
 } from "../../components/Icons";
+import { plainAiText } from "../../utils/plainAiText";
 
 function formatTime(iso: string): string {
   const d = parseServerDate(iso);
@@ -71,6 +71,7 @@ export function LiveChatPage() {
   const [ending, setEnding] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showAiHistory, setShowAiHistory] = useState(false);
+  const [showLeadPanel, setShowLeadPanel] = useState(false);
   // Holds an AI draft that tripped the price/commitment detector and has not been
   // acknowledged yet. Replies here reach the customer directly, with none of the HITL card
   // the AI-consult flow puts in the way, so an AI-authored commitment gets the same
@@ -163,7 +164,7 @@ export function LiveChatPage() {
       setSummaryError(
         requestError instanceof Error
           ? requestError.message
-          : "Không cập nhật được tóm tắt khách hàng — bản cũ vẫn được giữ nguyên.",
+          : "Không cập nhật được tóm tắt khách hàng. Bản cũ vẫn được giữ nguyên.",
       );
     } finally {
       setSummaryLoading(false);
@@ -195,7 +196,7 @@ export function LiveChatPage() {
       setMessages((prev) => [...prev, reply]);
       setUnacknowledgedDraft(null);
     } catch {
-      setError("Không gửi được tin nhắn — vui lòng thử lại.");
+      setError("Không gửi được tin nhắn. Vui lòng thử lại.");
     } finally {
       setLoading(false);
     }
@@ -212,7 +213,7 @@ export function LiveChatPage() {
         setUnacknowledgedDraft(requires_hitl ? draft : null);
       } else setError("AI chưa có đủ ngữ cảnh để gợi ý câu trả lời.");
     } catch {
-      setError("Không lấy được gợi ý — vui lòng thử lại.");
+      setError("Không lấy được gợi ý. Vui lòng thử lại.");
     } finally {
       setSuggesting(false);
     }
@@ -227,7 +228,7 @@ export function LiveChatPage() {
       await saleLiveApi.end(Number(sessionId));
       navigate("/live-inbox");
     } catch {
-      setError("Không kết thúc được phiên — vui lòng thử lại.");
+      setError("Không kết thúc được phiên. Vui lòng thử lại.");
     } finally {
       setEnding(false);
     }
@@ -285,28 +286,29 @@ export function LiveChatPage() {
     <div className="chat-page chat-page--standalone">
       <header className="chat-topbar">
         <div className="chat-topbar-info">
-          <button className="btn btn-ghost btn-sm" type="button" onClick={() => navigate("/live-inbox")}>
-            <ArrowLeftIcon size={14} />
+          <button className="icon-btn" type="button" onClick={() => navigate("/live-inbox")} aria-label="Về danh sách khách">
+            <ArrowLeftIcon size={16} />
           </button>
-          <div className="chat-topbar-icon">
-            <UsersIcon size={20} />
-          </div>
           <div>
-            <div className="chat-topbar-name">{topbarName}</div>
+            <h1 className="chat-topbar-name">{topbarName}</h1>
             <div className="chat-topbar-status">
               <span className="chat-status-dot" />
-              Bạn đang chat trực tiếp — AI không tự trả lời trong phiên này
+              AI không tự trả lời trong phiên này
             </div>
           </div>
         </div>
 
         <div className="chat-topbar-actions">
-          <button className="btn btn-outline" type="button" onClick={summarizeCustomer} disabled={summaryLoading}>
+          <button className="btn btn-outline btn-sm lead-panel-toggle" type="button" onClick={() => setShowLeadPanel(true)}>
+            <UserIcon size={15} />
+            Thông tin khách
+          </button>
+          <button className="btn btn-outline btn-sm" type="button" onClick={summarizeCustomer} disabled={summaryLoading}>
             {summaryLoading ? <LoaderIcon size={15} className="icon-spin" /> : <ClipboardListIcon size={15} />}
             Tóm tắt khách
           </button>
           <button
-            className="btn btn-outline"
+            className="btn btn-outline btn-sm"
             type="button"
             onClick={() => {
               setSummaryOpen(false);
@@ -316,7 +318,7 @@ export function LiveChatPage() {
             <ClockIcon size={15} />
             Xem lại hội thoại AI
           </button>
-          <button className="btn btn-outline" type="button" onClick={endChat} disabled={ending}>
+          <button className="btn btn-outline btn-sm" type="button" onClick={endChat} disabled={ending}>
             {ending ? <LoaderIcon size={15} className="icon-spin" /> : null}
             Kết thúc chat
           </button>
@@ -335,12 +337,12 @@ export function LiveChatPage() {
           <aside className="customer-summary-drawer" aria-label="Tóm tắt khách hàng">
             <div className="customer-summary-head">
               <div>
-                <span className="customer-summary-eyebrow">Auremont AI · hồ sơ bàn giao</span>
                 <h2>{summary?.customer_label ?? "Tóm tắt khách hàng"}</h2>
+                <p>Auremont AI tổng hợp từ hội thoại trước khi bàn giao</p>
               </div>
               <button
                 type="button"
-                className="customer-summary-close"
+                className="icon-btn"
                 onClick={() => setSummaryOpen(false)}
                 aria-label="Đóng"
               >
@@ -358,7 +360,7 @@ export function LiveChatPage() {
             {summaryLoading && !summary ? (
               <div className="customer-summary-loading">
                 <LoaderIcon size={24} className="icon-spin" />
-                <strong>Đang tổng hợp hội thoại…</strong>
+                <strong>Đang tổng hợp hội thoại...</strong>
                 <span>AI chỉ đọc các tin nhắn mới kể từ lần tóm tắt gần nhất.</span>
               </div>
             ) : summary ? (
@@ -382,7 +384,7 @@ export function LiveChatPage() {
                       <span className="customer-summary-signal">{summary.metadata.sentiment}</span>
                     )}
                   </div>
-                  <p>{summary.summary_text}</p>
+                  <p>{plainAiText(summary.summary_text)}</p>
                 </section>
 
                 <section className="customer-summary-section">
@@ -395,14 +397,14 @@ export function LiveChatPage() {
                       <div>
                         <span>Ngân sách</span>
                         <strong>
-                          {formatBudget(summary.metadata.needs.budget_min) ?? "—"} – {formatBudget(summary.metadata.needs.budget_max) ?? "—"}
+                          {formatBudget(summary.metadata.needs.budget_min) ?? "-"} - {formatBudget(summary.metadata.needs.budget_max) ?? "-"}
                         </strong>
                       </div>
                     )}
                     {(summary.metadata.needs.area_min_m2 !== null || summary.metadata.needs.area_max_m2 !== null) && (
                       <div>
                         <span>Diện tích</span>
-                        <strong>{summary.metadata.needs.area_min_m2 ?? "—"}–{summary.metadata.needs.area_max_m2 ?? "—"} m²</strong>
+                        <strong>{summary.metadata.needs.area_min_m2 ?? "-"}-{summary.metadata.needs.area_max_m2 ?? "-"} m²</strong>
                       </div>
                     )}
                     {summary.metadata.needs.purchase_timeline && (
@@ -443,7 +445,7 @@ export function LiveChatPage() {
                   <section className="customer-summary-section">
                     <h3>Chờ xử lý</h3>
                     <ul className="customer-summary-checklist">
-                      {summary.metadata.pending_questions.map((item) => <li key={item}>{item}</li>)}
+                      {summary.metadata.pending_questions.map((item) => <li key={item}>{plainAiText(item)}</li>)}
                     </ul>
                   </section>
                 )}
@@ -452,7 +454,7 @@ export function LiveChatPage() {
                   <section className="customer-summary-section">
                     <h3>Băn khoăn của khách</h3>
                     <ul className="customer-summary-checklist customer-summary-checklist--warning">
-                      {summary.metadata.objections.map((item) => <li key={item}>{item}</li>)}
+                      {summary.metadata.objections.map((item) => <li key={item}>{plainAiText(item)}</li>)}
                     </ul>
                   </section>
                 )}
@@ -461,7 +463,7 @@ export function LiveChatPage() {
                   <section className="customer-summary-section">
                     <h3>Cam kết của Sale</h3>
                     <ul className="customer-summary-checklist">
-                      {summary.metadata.commitments.map((item) => <li key={item.content}>{item.content}</li>)}
+                      {summary.metadata.commitments.map((item) => <li key={item.content}>{plainAiText(item.content)}</li>)}
                     </ul>
                   </section>
                 )}
@@ -470,7 +472,7 @@ export function LiveChatPage() {
                   <section className="customer-summary-section customer-summary-section--actions">
                     <h3>Việc nên làm tiếp theo</h3>
                     <ol>
-                      {summary.metadata.next_best_actions.map((item) => <li key={item}>{item}</li>)}
+                      {summary.metadata.next_best_actions.map((item) => <li key={item}>{plainAiText(item)}</li>)}
                     </ol>
                   </section>
                 )}
@@ -486,7 +488,7 @@ export function LiveChatPage() {
             <div className="customer-summary-footer">
               <span className="customer-summary-private">
                 <ShieldCheckIcon size={14} />
-                Chỉ Sale nhìn thấy · khách hàng không nhận được lệnh hoặc bản tóm tắt này.
+                Chỉ Sale nhìn thấy, khách hàng không nhận được lệnh hoặc bản tóm tắt này.
               </span>
               <button
                 type="button"
@@ -515,22 +517,12 @@ export function LiveChatPage() {
             const isSaleMessage = m.sender === "sale";
             return (
               <div key={m.id} className={`chat-message ${isCustomer ? "chat-message--bot" : "chat-message--user"}`}>
-                <div className={`chat-avatar ${isCustomer ? "chat-avatar--bot" : "chat-avatar--user"}`}>
-                  {isCustomer ? (
-                    <UserIcon size={16} />
-                  ) : isSaleMessage ? (
-                    <UsersIcon size={16} />
-                  ) : (
-                    <AuremontAvatar size={20} emotion={m.emotion ?? "idle"} variant="face" />
-                  )}
-                </div>
-
                 <div className="chat-bubble-wrap">
                   {!isCustomer && (
                     <span className="chat-sale-label">{isSaleMessage ? "Bạn" : "Auremont AI (trước khi chuyển giao)"}</span>
                   )}
                   <div className={`chat-bubble ${isCustomer ? "chat-bubble--bot" : "chat-bubble--user"}`}>
-                    <MessageContent content={m.content} className="chat-bubble-text" />
+                    <MessageContent content={m.content} fromAi={m.sender === "agent"} className="chat-bubble-text" />
 
                     {!isCustomer && m.citations && m.citations.length > 0 && (
                       <CitationList citations={m.citations} className="chat-citations" label="Nguồn" />
@@ -567,16 +559,7 @@ export function LiveChatPage() {
         <form className="chat-input-area" onSubmit={handleSubmit}>
           {showCommandSuggestions && (
             <div className="chat-command-menu" id="auremont-command-menu" role="listbox" aria-label="Lệnh Auremont">
-              <div className="chat-command-menu-head">
-                <div>
-                  <span className="chat-command-menu-kicker">Auremont AI</span>
-                  <strong>Gợi ý lệnh nội bộ</strong>
-                </div>
-                <span className="chat-command-prefix" aria-label="Tiền tố lệnh">@</span>
-              </div>
-              <div className="chat-command-menu-label">
-                {filteredCommands.length > 0 ? `Thường dùng · ${filteredCommands.length} lệnh` : "Không có kết quả"}
-              </div>
+              <p className="chat-command-menu-label">Lệnh nội bộ, khách không nhìn thấy</p>
               <div className="chat-command-results">
                 {filteredCommands.length > 0 ? (
                   filteredCommands.map((command, index) => (
@@ -590,25 +573,21 @@ export function LiveChatPage() {
                       onMouseEnter={() => setActiveCommandIndex(index)}
                       onClick={() => chooseCommand(command)}
                     >
-                      <span className="chat-command-icon"><ClipboardListIcon size={18} /></span>
                       <span className="chat-command-copy">
                         <strong>{command.trigger}</strong>
                         <small>{command.description}</small>
-                      </span>
-                      <span className="chat-command-privacy">
-                        <ShieldCheckIcon size={12} /> Chỉ Sale
                       </span>
                     </button>
                   ))
                 ) : (
                   <div className="chat-command-empty">
                     <strong>Không tìm thấy lệnh phù hợp</strong>
-                    <span>Thử gõ “@”, “@Auremont” hoặc một từ khóa khác.</span>
+                    <span>Thử gõ "@", "@Auremont" hoặc một từ khóa khác.</span>
                   </div>
                 )}
               </div>
               <div className="chat-command-menu-footer" aria-hidden="true">
-                <span><kbd>↑</kbd><kbd>↓</kbd> di chuyển</span>
+                <span><kbd>Lên</kbd><kbd>Xuống</kbd> di chuyển</span>
                 <span><kbd>Enter</kbd> chọn</span>
                 <span><kbd>Esc</kbd> đóng</span>
               </div>
@@ -618,7 +597,8 @@ export function LiveChatPage() {
             <textarea
               ref={textareaRef}
               className="chat-input"
-              placeholder="Nhập tin gửi khách hoặc gõ @ để mở lệnh Auremont…"
+              aria-label="Tin nhắn gửi khách"
+              placeholder="Nhập tin gửi khách hoặc gõ @ để mở lệnh Auremont..."
               maxLength={2000}
               value={input}
               onChange={(e) => {
@@ -641,10 +621,10 @@ export function LiveChatPage() {
               {loading ? <LoaderIcon size={18} className="icon-spin" /> : <SendIcon size={18} />}
             </button>
           </div>
-          <div className="chat-input-hint" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <span>Enter để gửi · Shift + Enter để xuống dòng</span>
-            <button type="button" className="btn btn-sm btn-outline" onClick={suggest} disabled={suggesting}>
-              {suggesting ? <LoaderIcon size={13} className="icon-spin" /> : <SparklesIcon size={13} />}
+          <div className="chat-input-hint">
+            <span>Enter để gửi, Shift + Enter để xuống dòng</span>
+            <button type="button" className="btn btn-sm btn-ghost" onClick={suggest} disabled={suggesting}>
+              {suggesting ? <LoaderIcon size={13} className="icon-spin" /> : <ChatIcon size={13} />}
               Gợi ý AI
             </button>
           </div>
@@ -652,7 +632,10 @@ export function LiveChatPage() {
       </div>
     </div>
 
-      <LeadInsightPanel lead={lead} loading={leadLoading} />
+      {showLeadPanel && (
+        <button type="button" className="drawer-scrim" aria-label="Đóng thông tin khách" onClick={() => setShowLeadPanel(false)} />
+      )}
+      <LeadInsightPanel lead={lead} loading={leadLoading} open={showLeadPanel} />
     </div>
   );
 }

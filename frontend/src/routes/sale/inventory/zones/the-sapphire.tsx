@@ -11,23 +11,23 @@ const IMG = `${PROJECT_IMAGES_BASE_URL}/the-sapphire`;
 // heading like OceanViewSpotlight, plus a CTA button, rather than TowerSpotlight.
 function SapphireSpotlight() {
   return (
-    <section className="zone-spotlight">
-      <h3 className="zone-spotlight-title">Phân khu The Sapphire</h3>
-      <p className="zone-spotlight-subtitle">Tâm điểm của thành phố biển hồ</p>
+    <section className="section-block">
+      <h2 className="section-title">Phân khu The Sapphire</h2>
+      <p className="section-sub">Tâm điểm của thành phố biển hồ</p>
 
-      <div className="zone-spotlight-grid">
-        <div className="zone-spotlight-text">
-          <p className="page-sub" style={{ maxWidth: "none" }}>
-            <strong className="zone-spotlight-lead">The Sapphire</strong> Vinhomes Ocean Park là phân khu căn hộ
+      <div className="split">
+        <div className="prose">
+          <p>
+            <strong>The Sapphire</strong> Vinhomes Ocean Park là phân khu căn hộ
             được mở bán đầu tiên của dự án, chính vì vậy mà hiện tại các tòa căn hộ Sapphire đã đạt tỉ lệ lấp kín
-            khoảng <strong>70 – 80%</strong>. Sở hữu vị trí trung tâm của dự án, The Sapphire là tâm điểm của nhịp
-            sống hiện đại năng động, là tâm điểm cảnh quan với bộ đôi Biển – Hồ và là tâm điểm vị trí — nơi cư dân có
+            khoảng <strong>70 - 80%</strong>. Sở hữu vị trí trung tâm của dự án, The Sapphire là tâm điểm của nhịp
+            sống hiện đại năng động, là tâm điểm cảnh quan với bộ đôi Biển Hồ và là tâm điểm vị trí, nơi cư dân có
             thể dễ dàng kết nối muôn nơi với các trục đường huyết mạch.
           </p>
-          <p className="page-sub" style={{ maxWidth: "none" }}>
-            Phân khu The Sapphire bao gồm <strong>27 tòa</strong> căn hộ cao từ 26 – 28 tầng với 2 tiểu khu là:
+          <p>
+            Phân khu The Sapphire bao gồm <strong>27 tòa</strong> căn hộ cao từ 26 - 28 tầng với 2 tiểu khu là:
           </p>
-          <ul className="zone-spotlight-list">
+          <ul className="prose-list">
             {/* Real jump targets for the chat's listing cards (PropertyListingCarousel.tsx)
                 and the navbar's zone sub-menu (see subAnchors in registry.tsx) — Sapphire
                 has no separate S1/S2 page section, so this intro line is the closest
@@ -39,19 +39,17 @@ function SapphireSpotlight() {
               <strong>The Sapphire 2 (S2):</strong> 16 tòa căn hộ đánh số từ S2.01 đến S2.19.
             </li>
           </ul>
-          <p className="page-sub" style={{ maxWidth: "none" }}>
+          <p>
             Các căn hộ tại phân khu The Sapphire là phân khúc căn hộ có giá bán thấp nhất tại dự án Vinhomes Ocean
-            Park, chỉ khoảng <strong>30 – 40 triệu/m²</strong> với tiêu chuẩn bàn giao nội thất tiêu chuẩn. Căn hộ có
-            diện tích từ khoảng 25 – 98,5m² với các loại hình căn hộ Studio, 1 ngủ, 1 ngủ + 1, 2 ngủ, 2 ngủ + 1 và 3
+            Park, chỉ khoảng <strong>30 - 40 triệu/m²</strong> với tiêu chuẩn bàn giao nội thất tiêu chuẩn. Căn hộ có
+            diện tích từ khoảng 25 - 98,5m² với các loại hình căn hộ Studio, 1 ngủ, 1 ngủ + 1, 2 ngủ, 2 ngủ + 1 và 3
             ngủ.
           </p>
         </div>
-        <div className="zone-spotlight-media">
-          <img
+        <img className="split-image"
             src={`${IMG}/phan-khu-sapphire-vinhomes-ocean-park.jpg`}
             alt="Phân khu The Sapphire"
           />
-        </div>
       </div>
     </section>
   );
