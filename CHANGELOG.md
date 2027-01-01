@@ -17,7 +17,7 @@ All notable changes to this project are documented in this file. The format foll
 ### Added
 
 - Locked dependencies: `requirements.in` and `requirements-dev.in` are compiled to exact versions.
-- Dependabot and pre-commit configuration, plus `docs/deployment.md` and `docs/security.md`.
+- pre-commit configuration, plus `docs/deployment.md` and `docs/security.md`.
 
 - `/auth/login` is throttled per client address (10 attempts per 5 minutes) in its own bucket, separate from the
   anonymous chat budget.

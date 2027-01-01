@@ -44,7 +44,7 @@ How the application protects data, what the scans found, and what is still open.
 
 ### Build and supply chain
 
-- Python and Node dependencies are locked. Dependabot proposes updates monthly.
+- Python and Node dependencies are locked. Updates are made by hand.
 - The API container runs as a normal user. `.env` files are excluded from the image.
 - In Docker Compose, the data stores listen on `127.0.0.1` only.
 - CI has read-only repository permissions and runs on GitHub-hosted machines.
