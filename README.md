@@ -6,9 +6,9 @@
   <p>Answers questions about projects, prices and live stock from approved documents, cites its sources,<br/>and asks a person to confirm anything that touches a price or a commitment.</p>
 
   <img alt="Python 3.11" src="https://img.shields.io/badge/Python-3.11-5e4521?logo=python&logoColor=white" />
-  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-8f6b34?logo=fastapi&logoColor=white" />
+  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-8a6731?logo=fastapi&logoColor=white" />
   <img alt="React 19" src="https://img.shields.io/badge/React-19-5e4521?logo=react&logoColor=white" />
-  <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-8f6b34" />
+  <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-8a6731" />
 </div>
 
 **Status:** working prototype, built by a team of four during the AI20K Build Phase (Cohort 3). It runs end to end
@@ -56,6 +56,7 @@ configure yourself; there is no connection to a real sales system.
 One FastAPI application (a modular monolith), one React single-page app and four data stores.
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#f7f4ed", "primaryTextColor": "#2b2118", "primaryBorderColor": "#8a6731", "lineColor": "#a07c45", "edgeLabelBackground": "#f7f4ed"}}}%%
 flowchart LR
     SPA["React SPA<br/>Sale, Customer, Admin"] -->|"REST /api/v1"| API["FastAPI<br/>routers"]
     API --> SVC["Services<br/>chat, documents, leads"]
@@ -71,6 +72,7 @@ flowchart LR
 A question passes through one LangGraph graph:
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#f7f4ed", "primaryTextColor": "#2b2118", "primaryBorderColor": "#8a6731", "lineColor": "#a07c45", "edgeLabelBackground": "#f7f4ed"}}}%%
 flowchart LR
     Q(["Question"]) --> P["Preflight<br/>policy, injection"] --> S["Resolve<br/>project scope"] --> C{"Answer<br/>cached?"}
     C -->|yes| A(["Answer"])
